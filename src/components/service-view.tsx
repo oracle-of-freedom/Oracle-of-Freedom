@@ -12,7 +12,8 @@ import { VideoGrid } from "@/components/video-grid";
 import { TrackedLink } from "@/components/tracked-link";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
-import { gallery, settings, siteUrl } from "@/lib/content";
+import { gallery } from "@/lib/content";
+import { professionalServiceRef } from "@/lib/business-schema";
 import { festivalFilmSpan } from "@/lib/delivery-copy";
 import { applyTokens, buildTokenMap, displayTiming } from "@/lib/delivery";
 import type { ReviewPageId } from "@/lib/live-content";
@@ -116,9 +117,8 @@ export async function ServiceView({
         data={{
           "@context": "https://schema.org",
           "@type": "Service",
-          name: applyTokens(copy.subtitle || copy.title, tokens),
-          provider: { "@type": "ProfessionalService", name: settings.brand, url: siteUrl() },
-          areaServed: ["Europe", "Latin America"],
+          name: copy.title,
+          provider: professionalServiceRef(),
           offers,
         }}
       />
@@ -140,7 +140,7 @@ export async function ServiceView({
             alt={hero.alt[locale]}
             fill
             priority
-            sizes="100vw"
+            sizes="(max-width: 767px) 100vw, 2048px"
             placeholder="blur"
             blurDataURL={hero.blur}
             className="object-cover"
@@ -151,6 +151,9 @@ export async function ServiceView({
         <div className="relative z-10 mx-auto flex min-h-[78svh] max-w-6xl flex-col justify-end px-4 pt-24 pb-12 md:px-6">
           <p className="fx-enter text-xs tracking-[0.22em] text-ember uppercase">{copy.eyebrow}</p>
           <h1 className="fx-enter fx-d1 mt-3 max-w-4xl font-serif text-4xl leading-[1.05] text-white md:text-6xl">{copy.title}</h1>
+          {copy.tagline ? (
+            <p className="fx-enter fx-d1 mt-3 max-w-2xl font-quote text-xl text-sand/90 md:text-2xl">{copy.tagline}</p>
+          ) : null}
           {copy.subtitle ? (
             <p className="fx-enter fx-d2 mt-4 max-w-2xl text-lg text-sand">{applyTokens(copy.subtitle, tokens)}</p>
           ) : null}

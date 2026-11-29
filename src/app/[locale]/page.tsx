@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { preload } from "react-dom";
 import { Link } from "@/i18n/navigation";
 import { GalleryGrid } from "@/components/gallery";
 import { OmMark } from "@/components/om-mark";
@@ -47,7 +48,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const mobile = imageById(settings.mobileHeroImageId);
   const about = imageById(settings.aboutImageId);
   const aboutTeaser = {
-    src: "/images/portfolio/home-about-dog.jpg",
+    src: "/images/portfolio/agota-standing-with-dog-hills.jpg",
     width: 1300,
     height: 2006,
     alt: {
@@ -88,6 +89,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     },
   ];
 
+  // Preload only the hero that shows at each breakpoint (avoids double LCP fetch).
+  preload(mobile.src, { as: "image", media: "(max-width: 767px)", fetchPriority: "high" });
+  preload(hero.src, { as: "image", media: "(min-width: 768px)", fetchPriority: "high" });
+
   return (
     <>
       <section className="relative min-h-[100svh] overflow-hidden">
@@ -95,8 +100,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           src={hero.src}
           alt={hero.alt[loc]}
           fill
-          priority
-          sizes="100vw"
+          sizes="(max-width: 767px) 1px, 100vw"
           placeholder="blur"
           blurDataURL={hero.blur}
           className="hidden object-cover object-[center_30%] md:block"
@@ -105,8 +109,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           src={mobile.src}
           alt={mobile.alt[loc]}
           fill
-          priority
-          sizes="100vw"
+          sizes="(max-width: 767px) 100vw, 1px"
           placeholder="blur"
           blurDataURL={mobile.blur}
           className="object-cover object-center md:hidden"

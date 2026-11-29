@@ -83,7 +83,7 @@ test("review second slot and image survive parseProposal", () => {
           service: "Portrait",
           sourceReviewId: "india",
           metricsNote: "",
-          image: { src: "/images/portfolio/portrait-01.jpg", alt: "First" },
+          image: { src: "/images/portfolio/agota-laughing-stone-terrace-white-crochet.jpg", alt: "First" },
           second: {
             quote: "Second quote",
             name: "Second",
@@ -99,7 +99,7 @@ test("review second slot and image survive parseProposal", () => {
   assert.ok(review && review.type === "review");
   if (!review || review.type !== "review") return;
   assert.equal(review.data.quote, "First quote");
-  assert.equal(review.data.image?.src, "/images/portfolio/portrait-01.jpg");
+  assert.equal(review.data.image?.src, "/images/portfolio/agota-laughing-stone-terrace-white-crochet.jpg");
   assert.equal(review.data.second?.quote, "Second quote");
   assert.equal(review.data.second?.sourceReviewId, "rewild");
   assert.equal(reviewSectionHasContent(review.data), true);

@@ -1,18 +1,13 @@
 import { Link } from "@/i18n/navigation";
 import { StayDateChips } from "@/components/stay-date-chips";
 import { getCopy } from "@/content";
-import { JsonLd } from "@/components/json-ld";
 import { getSettings } from "@/lib/offers";
-import { absoluteUrl } from "@/lib/seo";
-import { getPathname } from "@/i18n/navigation";
-import { settings } from "@/lib/content";
 import { calendarToday, studioTimeZone } from "@/lib/calendar-config";
 import { readCalendarConfig } from "@/lib/calendar-config-store";
 import {
   placeDetail,
   placeTitle,
   shortWhen,
-  stayEvents,
   visibleStays,
 } from "@/lib/presence";
 import type { Locale } from "@/i18n/routing";
@@ -106,32 +101,6 @@ export async function StayBanners({
           {copy.elsewhere}
         </Link>
       ) : null}
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@graph": stays.flatMap((stay) =>
-            stayEvents(locale, stay).map((event) => ({
-              "@type": "Event",
-              name: event.name,
-              startDate: stay.starts,
-              endDate: stay.ends,
-              eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-              eventStatus: "https://schema.org/EventScheduled",
-              location: {
-                "@type": "Place",
-                name: event.placeName,
-                address: {
-                  "@type": "PostalAddress",
-                  ...(event.locality ? { addressLocality: event.locality } : {}),
-                  addressCountry: event.code,
-                },
-              },
-              organizer: { "@type": "Person", name: settings.founder },
-              url: absoluteUrl(getPathname({ locale, href: "/inquire" })),
-            })),
-          ),
-        }}
-      />
     </div>
   );
 }

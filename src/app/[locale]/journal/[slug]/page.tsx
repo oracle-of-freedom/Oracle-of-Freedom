@@ -87,17 +87,18 @@ export default async function JournalPostPage({
       <div className="mt-10">
         <Markdown text={body} />
       </div>
-      <p className="mt-8 text-sm">
-        <Link href={post.servicePath} className="text-terracotta-ink underline underline-offset-4">
-          {loc === "en" ? "Related service" : loc === "es" ? "Servicio relacionado" : "Serviço relacionado"}
-        </Link>
-      </p>
-      <div className="mt-12">
+      <div className="mt-12 flex flex-wrap items-center gap-4">
         <Button asChild>
-          <Link href={{ pathname: "/inquire", query: { service: post.id === "ericeira" ? "couple" : post.id === "retreat" ? "retreat" : "elopement" } }}>
-            {copy.journal.cta}
+          <Link href={post.servicePath}>
+            {loc === "en" ? "See this service" : loc === "es" ? "Ver este servicio" : "Ver este serviço"}
           </Link>
         </Button>
+        <Link
+          href={{ pathname: "/inquire", query: { service: post.id === "ericeira" ? "couple" : post.id === "retreat" ? "retreat" : "elopement" } }}
+          className="text-sm text-terracotta-ink underline underline-offset-4"
+        >
+          {copy.journal.cta}
+        </Link>
       </div>
       <aside className="mt-16 border-t border-ink/10 pt-8">
         <h2 className="font-serif text-3xl">{copy.journal.related}</h2>
