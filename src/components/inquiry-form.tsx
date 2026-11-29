@@ -12,6 +12,7 @@ import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { rememberPromoCode, rememberWish } from "@/components/whatsapp-link";
 import { COUNTRY_CODES, countryOptionLabel, internationalPhone } from "@/lib/country-codes";
+import { trackEvent } from "@/lib/track";
 
 type FormCopy = Copy["form"];
 
@@ -202,6 +203,10 @@ export function InquiryForm({
       return;
     }
     const data = (await response.json()) as { emailed?: boolean };
+    trackEvent({
+      name: "Enquiry sent",
+      props: { service: values.package?.trim() || values.service, locale },
+    });
     router.push(`${thankYouPath}?sent=${data.emailed ? "1" : "0"}`);
   }
 

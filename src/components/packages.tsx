@@ -1,7 +1,7 @@
-import { Link } from "@/i18n/navigation";
 import type { PackageCopy } from "@/content/types";
 import { TokenText } from "@/components/token-text";
 import { WhatsAppLink } from "@/components/whatsapp-link";
+import { TrackedPackageInquiryLink } from "@/components/tracked-package-inquiry-link";
 import { Button } from "@/components/ui/button";
 import { formatEuro, formatFrom } from "@/lib/content";
 import { packageDelivery, resolvePackageItems } from "@/lib/delivery";
@@ -83,6 +83,7 @@ export function PackageCards({
   wishLabel,
   className,
   deliveries,
+  pageId,
 }: {
   locale: string;
   items: PricedPackage[];
@@ -97,6 +98,7 @@ export function PackageCards({
   wishLabel?: string;
   className?: string;
   deliveries?: LiveSettings["deliveries"];
+  pageId?: string;
 }) {
   return (
     <div className={cn("grid gap-4 md:grid-cols-2 xl:grid-cols-3", className)}>
@@ -142,15 +144,22 @@ export function PackageCards({
             {item.personalize && personalizeCta ? (
               <div className="mt-6 flex flex-col items-start gap-3">
                 <Button asChild>
-                  <Link href={{ pathname: "/inquire", query: { service: item.inquiry, package: item.id } }}>
+                  <TrackedPackageInquiryLink
+                    href={{ pathname: "/inquire", query: { service: item.inquiry, package: item.id } }}
+                    locale={locale}
+                    pageId={pageId}
+                    itemId={item.id}
+                  >
                     {personalizeCta}
-                  </Link>
+                  </TrackedPackageInquiryLink>
                 </Button>
                 {whatsappText && whatsappLabel ? (
                   <WhatsAppLink
                     text={whatsappText}
                     codeLabel={codeLabel || "Promo code"}
                     wishLabel={wishLabel}
+                    placement={`package_card:${item.id}`}
+                    locale={locale}
                     className="text-sm font-medium text-terracotta-ink underline underline-offset-4"
                   >
                     {whatsappLabel}
@@ -158,12 +167,15 @@ export function PackageCards({
                 ) : null}
               </div>
             ) : (
-              <Link
+              <TrackedPackageInquiryLink
                 href={{ pathname: "/inquire", query: { service: item.inquiry, package: item.id } }}
+                locale={locale}
+                pageId={pageId}
+                itemId={item.id}
                 className="fx-cta-link mt-6 text-sm font-medium text-terracotta-ink underline underline-offset-4 transition-colors duration-300 hover:text-terracotta"
               >
                 {cta}
-              </Link>
+              </TrackedPackageInquiryLink>
             )}
           </article>
         );

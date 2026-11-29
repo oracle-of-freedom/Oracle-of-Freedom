@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { StaticPathname } from "@/i18n/routing";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { TrackedAnchor } from "@/components/tracked-anchor";
 import { settings, whatsappHref } from "@/lib/content";
 import { isPlaceholder } from "@/lib/utils";
 
@@ -27,27 +28,42 @@ export function SiteFooter({
         </div>
         <div className="space-y-2 text-sm text-sand/80">
           <p>
-            <a className="fx-link-line transition-colors duration-300 hover:text-white" href={`mailto:${settings.email}`}>
+            <TrackedAnchor
+              eventName="Email tap"
+              placement="footer"
+              locale={locale}
+              className="fx-link-line transition-colors duration-300 hover:text-white"
+              href={`mailto:${settings.email}`}
+            >
               {settings.email}
-            </a>
+            </TrackedAnchor>
           </p>
           <p>
-            <a
+            <TrackedAnchor
+              eventName="Instagram tap"
+              placement="footer"
+              locale={locale}
               className="fx-link-line transition-colors duration-300 hover:text-white"
               href={settings.instagramUrl}
               rel="noopener noreferrer"
             >
               Instagram @{settings.instagram}
-            </a>
+            </TrackedAnchor>
           </p>
           <p>
-            <a className="fx-link-line transition-colors duration-300 hover:text-white" href={whatsappHref(whatsappMessage)}>
+            <TrackedAnchor
+              eventName="WhatsApp tap"
+              placement="footer"
+              locale={locale}
+              className="fx-link-line transition-colors duration-300 hover:text-white"
+              href={whatsappHref(whatsappMessage)}
+            >
               WhatsApp{" "}
               <span className={isPlaceholder(settings.whatsappDisplay) || settings.whatsappIsPlaceholder ? "placeholder-chip" : undefined}>
                 {settings.whatsappDisplay}
                 {settings.whatsappIsPlaceholder ? " · PLACEHOLDER" : ""}
               </span>
-            </a>
+            </TrackedAnchor>
           </p>
           <div className="pt-3">
             <LanguageSwitcher locale={locale} tone="light" />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { whatsappHref } from "@/lib/content";
+import { trackEvent } from "@/lib/track";
 
 export const PROMO_CODE_KEY = "oof-promo";
 export const WISH_KEY = "oof-wish";
@@ -64,6 +65,8 @@ export function WhatsAppLink({
   className,
   children,
   ariaLabel,
+  placement = "unknown",
+  locale = "unknown",
 }: {
   text: string;
   codeLabel: string;
@@ -71,11 +74,18 @@ export function WhatsAppLink({
   className?: string;
   children: React.ReactNode;
   ariaLabel?: string;
+  placement?: string;
+  locale?: string;
 }) {
   const code = useRememberedPromoCode();
   const wish = useRememberedWish();
   return (
-    <a href={whatsappHref(messageWithPromo(text, codeLabel, code, wishLabel, wish))} className={className} aria-label={ariaLabel}>
+    <a
+      href={whatsappHref(messageWithPromo(text, codeLabel, code, wishLabel, wish))}
+      className={className}
+      aria-label={ariaLabel}
+      onClick={() => trackEvent({ name: "WhatsApp tap", props: { placement, locale } })}
+    >
       {children}
     </a>
   );

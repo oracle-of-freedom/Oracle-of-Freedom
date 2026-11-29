@@ -4,6 +4,8 @@ import { GalleryGrid } from "@/components/gallery";
 import { OmMark } from "@/components/om-mark";
 import { StayBanners } from "@/components/stay-banners";
 import { Testimonials } from "@/components/testimonials";
+import { TrackedAnchor } from "@/components/tracked-anchor";
+import { TrackedLink } from "@/components/tracked-link";
 import { WorkedWithStrip } from "@/components/worked-with-strip";
 import { Button } from "@/components/ui/button";
 import { getCopy } from "@/content";
@@ -122,7 +124,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
           <div className="fx-enter fx-d4 mt-6 flex flex-wrap gap-3">
             <Button asChild variant="light" size="lg">
-              <Link href="/inquire">{copy.common.checkAvailability}</Link>
+              <TrackedLink href="/inquire" placement="home_hero" locale={loc}>
+                {copy.common.checkAvailability}
+              </TrackedLink>
             </Button>
             <Button asChild variant="ghost" size="lg">
               <Link href="/portfolio">{copy.common.seeWork}</Link>
@@ -261,10 +265,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <h2 className="font-serif text-4xl md:text-6xl">{copy.home.closingTitle}</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild variant="light">
-              <Link href="/inquire">{copy.common.checkAvailability}</Link>
+              <TrackedLink href="/inquire" placement="home_closing" locale={loc}>
+                {copy.common.checkAvailability}
+              </TrackedLink>
             </Button>
             <Button asChild variant="ghost">
-              <a href={settings.instagramUrl}>{copy.home.follow}</a>
+              <TrackedAnchor
+                eventName="Instagram tap"
+                placement="home_closing"
+                locale={loc}
+                href={settings.instagramUrl}
+              >
+                {copy.home.follow}
+              </TrackedAnchor>
             </Button>
           </div>
         </div>
@@ -273,18 +286,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
         <div className="mb-6 flex items-end justify-between">
           <h2 className="font-serif text-3xl">Instagram</h2>
-          <a href={settings.instagramUrl} className="text-sm text-terracotta-ink underline underline-offset-4">
+          <TrackedAnchor
+            eventName="Instagram tap"
+            placement="home_instagram_header"
+            locale={loc}
+            href={settings.instagramUrl}
+            className="text-sm text-terracotta-ink underline underline-offset-4"
+          >
             @{settings.instagram}
-          </a>
+          </TrackedAnchor>
         </div>
         <p className="mb-4 text-sm text-ink/60">{copy.home.igNote}</p>
         <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
           {featured
             .slice(0, 6)
             .map((image) => (
-              <a key={image.id} href={settings.instagramUrl} className="group relative aspect-square overflow-hidden rounded-2xl">
+              <TrackedAnchor
+                key={image.id}
+                eventName="Instagram tap"
+                placement="home_instagram_grid"
+                locale={loc}
+                href={settings.instagramUrl}
+                className="group relative aspect-square overflow-hidden rounded-2xl"
+              >
                 <Image src={image.src} alt={image.alt[loc]} fill sizes="16vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]" />
-              </a>
+              </TrackedAnchor>
             ))}
         </div>
       </section>

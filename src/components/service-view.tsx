@@ -9,6 +9,7 @@ import { WhatsAppLink } from "@/components/whatsapp-link";
 import { Testimonials } from "@/components/testimonials";
 import { TokenText } from "@/components/token-text";
 import { VideoGrid } from "@/components/video-grid";
+import { TrackedLink } from "@/components/tracked-link";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { gallery, settings, siteUrl } from "@/lib/content";
@@ -168,15 +169,21 @@ export async function ServiceView({
           ) : null}
           <div className="fx-enter fx-d4 mt-6 flex flex-wrap items-center gap-4">
             <Button asChild variant="light">
-              <Link href={{ pathname: "/inquire", query: { service: copy.inquiry } }}>
+              <TrackedLink
+                href={{ pathname: "/inquire", query: { service: copy.inquiry } }}
+                placement={`service_hero:${group}`}
+                locale={locale}
+              >
                 {copy.personalizeCta || copy.cta}
-              </Link>
+              </TrackedLink>
             </Button>
             {copy.personalizeCta ? (
               <WhatsAppLink
                 text={whatsappText}
                 codeLabel={locale === "en" ? "Promo code" : "Código promocional"}
                 wishLabel={locale === "en" ? "What I would like" : locale === "es" ? "Qué me gustaría" : "O que gostava"}
+                placement={`service_hero:${group}`}
+                locale={locale}
                 className="text-sm text-sand underline decoration-white/40 underline-offset-4"
               >
                 {copy.personalizeWhatsapp}
@@ -221,6 +228,7 @@ export async function ServiceView({
             codeLabel={locale === "en" ? "Promo code" : "Código promocional"}
             wishLabel={locale === "en" ? "What I would like" : locale === "es" ? "Qué me gustaría" : "O que gostava"}
             deliveries={stored.deliveries}
+            pageId={group}
           />
           <PackageSection
             title={copy.filmsTitle || (locale === "en" ? "Film" : "Vídeo")}
@@ -381,13 +389,19 @@ export async function ServiceView({
             <p className="mt-4 text-sand/80">{common.closingBody}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button asChild variant="light">
-                <Link href={{ pathname: "/inquire", query: { service: copy.inquiry } }}>
+                <TrackedLink
+                  href={{ pathname: "/inquire", query: { service: copy.inquiry } }}
+                  placement={`service_closing:${group}`}
+                  locale={locale}
+                >
                   {copy.personalizeCta || (copy.inquiry === "place" ? copy.cta : common.closingPrimary)}
-                </Link>
+                </TrackedLink>
               </Button>
               <WhatsAppLink
                 text={whatsappText}
                 codeLabel={locale === "en" ? "Promo code" : "Código promocional"}
+                placement={`service_closing:${group}`}
+                locale={locale}
                 wishLabel={
                   copy.personalizeCta
                     ? locale === "en"
@@ -426,6 +440,7 @@ function PackageSection({
   wishLabel,
   cardsClassName,
   deliveries,
+  pageId,
 }: {
   title: string;
   note?: string;
@@ -444,6 +459,7 @@ function PackageSection({
   wishLabel?: string;
   cardsClassName?: string;
   deliveries?: LiveSettings["deliveries"];
+  pageId?: string;
 }) {
   if (!items.length) return null;
   return (
@@ -469,6 +485,7 @@ function PackageSection({
           wishLabel={wishLabel}
           className={cardsClassName}
           deliveries={deliveries}
+          pageId={pageId}
         />
       </div>
     </div>

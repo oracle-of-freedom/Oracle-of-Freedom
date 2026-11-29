@@ -4,6 +4,7 @@ import { OmMark } from "@/components/om-mark";
 import { ProposalPdfButton } from "@/components/proposals/proposal-pdf-button";
 import { ProposalProofGrid } from "@/components/proposals/proposal-proof-grid";
 import { ProposalVideoBlock } from "@/components/proposals/proposal-video";
+import { TrackedAnchor } from "@/components/tracked-anchor";
 import {
   backgroundStyleVars,
   resolveBackground,
@@ -756,9 +757,21 @@ function renderSection(
           </div>
           {section.data.ctaLabel.trim() ? (
             <div className={`proposal-cta-row ${alignClass(position, "left")}`}>
-              <a className="proposal-cta" href={section.data.ctaHref || "mailto:agota@oracleoffreedom.com"}>
-                {section.data.ctaLabel}
-              </a>
+              {(() => {
+                const href = section.data.ctaHref || "mailto:agota@oracleoffreedom.com";
+                if (href.startsWith("mailto:")) {
+                  return (
+                    <TrackedAnchor eventName="Email tap" placement="proposal_next_step" locale="unknown" className="proposal-cta" href={href}>
+                      {section.data.ctaLabel}
+                    </TrackedAnchor>
+                  );
+                }
+                return (
+                  <a className="proposal-cta" href={href}>
+                    {section.data.ctaLabel}
+                  </a>
+                );
+              })()}
             </div>
           ) : null}
           <ExtraPhotos section={section} />
@@ -933,13 +946,28 @@ function renderSection(
           {buttons.length ? (
             <div className={`proposal-cta-row ${alignClass(position, "left")}`}>
               {buttons.map((button) => (
-                <a
-                  key={button.id}
-                  className="proposal-cta"
-                  href={button.href.trim() || "mailto:agota@oracleoffreedom.com"}
-                >
-                  {button.label}
-                </a>
+                (() => {
+                  const href = button.href.trim() || "mailto:agota@oracleoffreedom.com";
+                  if (href.startsWith("mailto:")) {
+                    return (
+                      <TrackedAnchor
+                        key={button.id}
+                        eventName="Email tap"
+                        placement="proposal_cta"
+                        locale="unknown"
+                        className="proposal-cta"
+                        href={href}
+                      >
+                        {button.label}
+                      </TrackedAnchor>
+                    );
+                  }
+                  return (
+                    <a key={button.id} className="proposal-cta" href={href}>
+                      {button.label}
+                    </a>
+                  );
+                })()
               ))}
             </div>
           ) : null}

@@ -7,6 +7,7 @@ import type { BookingCopy } from "@/content/booking";
 import type { PublicBookingType } from "@/lib/calendar-config";
 import type { AvailableSlot } from "@/lib/availability";
 import type { Locale } from "@/i18n/routing";
+import { trackEvent } from "@/lib/track";
 import { cn } from "@/lib/utils";
 import {
   visitorTimeZone,
@@ -131,6 +132,7 @@ export function BookingWidget({
       }
       return;
     }
+    trackEvent({ name: "Call booked", props: { locale } });
     setResult(data);
   }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { OmMark } from "@/components/om-mark";
+import { TrackedAnchor } from "@/components/tracked-anchor";
 import { Button } from "@/components/ui/button";
 import { settings, whatsappHref } from "@/lib/content";
 
@@ -23,17 +24,26 @@ export function ProposalExpired({ clientName }: { clientName?: string }) {
         </p>
         <ul className="mt-10 space-y-3 text-base">
           <li>
-            <a className="text-terracotta underline-offset-4 hover:underline" href={`mailto:${settings.email}`}>
+            <TrackedAnchor
+              eventName="Email tap"
+              placement="proposal_expired"
+              locale="unknown"
+              className="text-terracotta underline-offset-4 hover:underline"
+              href={`mailto:${settings.email}`}
+            >
               {settings.email}
-            </a>
+            </TrackedAnchor>
           </li>
           <li>
-            <a
+            <TrackedAnchor
+              eventName="WhatsApp tap"
+              placement="proposal_expired"
+              locale="unknown"
               className="text-terracotta underline-offset-4 hover:underline"
               href={whatsappHref(hello)}
             >
               WhatsApp {settings.whatsappDisplay}
-            </a>
+            </TrackedAnchor>
           </li>
           <li>
             <Link className="text-terracotta underline-offset-4 hover:underline" href="https://oracleoffreedom.com">
@@ -43,7 +53,9 @@ export function ProposalExpired({ clientName }: { clientName?: string }) {
         </ul>
         <div className="mt-10">
           <Button asChild>
-            <a href={whatsappHref(hello)}>Message Agota</a>
+            <TrackedAnchor eventName="WhatsApp tap" placement="proposal_expired" locale="unknown" href={whatsappHref(hello)}>
+              Message Agota
+            </TrackedAnchor>
           </Button>
         </div>
       </div>
