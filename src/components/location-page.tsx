@@ -3,12 +3,13 @@ import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import type { LocationPageCopy } from "@/content/locations";
-import { imageById } from "@/lib/content";
+import { imageById, type GalleryImage } from "@/lib/content";
+import { getGallery } from "@/lib/live-public";
 import { professionalServiceRef } from "@/lib/business-schema";
 import { formatPhotoCreditLine, resolvePhotoAlt } from "@/lib/photo-credit";
 import type { Locale } from "@/i18n/routing";
 
-export function LocationPageView({
+export async function LocationPageView({
   locale,
   copy,
   photoIds,
@@ -19,8 +20,12 @@ export function LocationPageView({
   photoIds: readonly string[];
   serviceName: string;
 }) {
+  // Use the live gallery so captions saved in Studio show here too.
+  const live = await getGallery();
   const photos = photoIds
-    .map((id) => {
+    .map((id): GalleryImage | null => {
+      const fromStudio = live.find((image) => image.id === id);
+      if (fromStudio) return fromStudio;
       try {
         return imageById(id);
       } catch {
