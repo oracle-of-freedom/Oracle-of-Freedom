@@ -146,6 +146,7 @@ export function livePhotoToImage(photo: LivePhoto): GalleryImage {
       es: photo.alt.es.trim() || photo.alt.en.trim() || "Fotografía de Agota Urbikaite",
       pt: photo.alt.pt.trim() || photo.alt.en.trim() || "Fotografia de Agota Urbikaite",
     },
+    credit: photo.credit,
     source: "Agota Urbikaite",
   };
 }
@@ -189,6 +190,7 @@ export function applyPhotoTweak(image: GalleryImage, tweak: PhotoTweak | undefin
       es: tweak.alt.es.trim() || image.alt.es,
       pt: tweak.alt.pt.trim() || image.alt.pt,
     },
+    credit: tweak.credit,
   };
 }
 

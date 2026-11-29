@@ -4,6 +4,7 @@ import { AdminHeader } from "@/components/admin-header";
 import { PhotosManager, type AdminPhoto } from "@/components/admin-content/photos-manager";
 import { isAdmin } from "@/lib/admin-auth";
 import { emptyLiveContent, mediaSrc } from "@/lib/live-content";
+import { emptyPhotoCredit } from "@/lib/photo-credit";
 import { readLiveContent } from "@/lib/live-content-store";
 import { builtInPlacement, editableBundledPhotos } from "@/lib/live-public";
 import { storageMode } from "@/lib/store";
@@ -32,6 +33,7 @@ export default async function PhotosPage() {
       first: photo.first,
       alt: photo.alt,
       defaultAlt: "",
+      credit: photo.credit ?? emptyPhotoCredit(),
     }));
 
   const older: AdminPhoto[] = editableBundledPhotos().map((image) => {
@@ -48,6 +50,7 @@ export default async function PhotosPage() {
       first: tweak?.first === true,
       alt: tweak ? tweak.alt : blank,
       defaultAlt: image.alt.en,
+      credit: tweak?.credit ?? emptyPhotoCredit(),
     };
   });
 

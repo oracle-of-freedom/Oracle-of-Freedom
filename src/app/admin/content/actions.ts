@@ -14,6 +14,7 @@ import {
   GALLERY_STYLES,
   LIMITS,
   PHOTO_PAGE_IDS,
+  PHOTO_SERVICE_IDS,
   PORTFOLIO_TAB_IDS,
   REVIEW_PAGE_IDS,
   VIDEO_PAGE_IDS,
@@ -28,8 +29,9 @@ import {
   type LocalText,
   type WorkedWithClient,
 } from "@/lib/live-content";
+import { normalizePhotoCredit } from "@/lib/photo-credit";
 import { readLiveContent, writeLiveContent } from "@/lib/live-content-store";
-import { bundledFilms, bundledReviews, editableBundledPhotos } from "@/lib/live-public";
+import { bundledFilms, bundledReviews, builtInPlacement, editableBundledPhotos } from "@/lib/live-public";
 import { deleteMedia, saveMedia } from "@/lib/media-store";
 import {
   JOURNAL_SERVICE_PATHS,
@@ -84,6 +86,15 @@ function picked(formData: FormData, name: string, allowed: readonly string[]) {
 
 function checked(formData: FormData, name: string) {
   return formData.get(name) === "on";
+}
+
+function creditField(formData: FormData) {
+  const serviceRaw = String(formData.get("creditService") || "").trim();
+  return normalizePhotoCredit({
+    location: field(formData, "creditLocation", LIMITS.location),
+    client: field(formData, "creditClient", LIMITS.client),
+    service: (PHOTO_SERVICE_IDS as readonly string[]).includes(serviceRaw) ? serviceRaw : "",
+  });
 }
 
 type Update = (content: LiveContent) => string | null | void;
@@ -189,6 +200,7 @@ export async function addPhotos(_state: ActionState, formData: FormData): Promis
   if (pages.length === 0) return { error: t.content.errors.pages };
   const tabs = picked(formData, "tabs", PORTFOLIO_TAB_IDS);
   const alt = localField(formData, "alt", LIMITS.alt);
+  const credit = creditField(formData);
   const first = formData.get("position") === "first";
 
   return change((content) => {
@@ -207,6 +219,7 @@ export async function addPhotos(_state: ActionState, formData: FormData): Promis
         tabs,
         first,
         alt,
+        credit,
       });
     });
   });
@@ -221,19 +234,51 @@ export async function savePhoto(_state: ActionState, formData: FormData): Promis
   if (pages.length === 0 && !hidden) return { error: t.content.errors.pages };
   const tabs = pages.includes("portfolio") ? picked(formData, "tabs", PORTFOLIO_TAB_IDS) : [];
   const alt = localField(formData, "alt", LIMITS.alt);
+  const credit = creditField(formData);
   const first = formData.get("position") === "first";
 
   if (formData.get("bundled") === "1") {
     if (!editableBundledPhotos().some((image) => image.id === id)) return { error: t.content.errors.missing };
     return change((content) => {
-      content.photoTweaks[id] = { pages, tabs, alt, hidden, first };
+      content.photoTweaks[id] = { pages, tabs, alt, hidden, first, credit };
     });
   }
 
   return change((content) => {
     const photo = content.photos.find((item) => item.id === id);
     if (!photo) return t.content.errors.missing;
-    Object.assign(photo, { pages, tabs, alt, first });
+    Object.assign(photo, { pages, tabs, alt, first, credit });
+  });
+}
+
+/** Save only the optional portfolio caption fields, for quick list editing. */
+export async function savePhotoCredit(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await guard();
+  const t = studioCopy(await studioLang());
+  const id = field(formData, "id", 64);
+  const credit = creditField(formData);
+
+  if (formData.get("bundled") === "1") {
+    const image = editableBundledPhotos().find((item) => item.id === id);
+    if (!image) return { error: t.content.errors.missing };
+    const built = builtInPlacement(image);
+    return change((content) => {
+      const previous = content.photoTweaks[id];
+      content.photoTweaks[id] = {
+        pages: previous?.pages ?? built.pages,
+        tabs: previous?.tabs ?? built.tabs,
+        alt: previous?.alt ?? { en: "", es: "", pt: "" },
+        hidden: previous?.hidden === true,
+        first: previous?.first === true,
+        credit,
+      };
+    });
+  }
+
+  return change((content) => {
+    const photo = content.photos.find((item) => item.id === id);
+    if (!photo) return t.content.errors.missing;
+    photo.credit = credit;
   });
 }
 
