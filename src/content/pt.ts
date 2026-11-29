@@ -155,7 +155,7 @@ export const pt: Copy = {
   common: {
     explore: "Descobrir",
     viewPortfolio: "Ver portefólio",
-    readGuides: "Ler os guias",
+    readGuides: "Ver todos os guias",
     meet: "Conhecer a Agota",
     from: "Desde",
     priceNote: "Preços desde, em EUR. Casamentos, alojamentos e festivais confirmam-se com um orçamento.",

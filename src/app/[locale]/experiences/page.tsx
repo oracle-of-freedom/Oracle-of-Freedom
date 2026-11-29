@@ -6,6 +6,7 @@ import { VideoGrid } from "@/components/video-grid";
 import { getCopy } from "@/content";
 import type { Locale } from "@/i18n/routing";
 import { formatEuro, type GalleryImage } from "@/lib/content";
+import { getJournalPostsForService } from "@/lib/journal-public";
 import { getFilms, getGalleryLayout, getImagesForPage } from "@/lib/live-public";
 import { getCatalog } from "@/lib/offers";
 import { openingPrice } from "@/lib/pricing";
@@ -46,6 +47,7 @@ export default async function ExperiencesPage({ params }: { params: Promise<{ lo
     getFilms("experiences"),
     getGalleryLayout("experiences"),
   ]);
+  const relatedGuide = (await getJournalPostsForService(loc, "experiences"))[0];
   const retreatFrom = openingPrice(catalog, "retreats") ?? 400;
   const artistFrom = openingPrice(catalog, "festivals") ?? 190;
   const doors: {
@@ -74,6 +76,16 @@ export default async function ExperiencesPage({ params }: { params: Promise<{ lo
         <p className="text-xs tracking-[0.22em] text-terracotta-ink uppercase">{copy.nav.experiences}</p>
         <h1 className="mt-3 max-w-4xl font-serif text-5xl leading-[1.05] md:text-7xl">{copy.experiences.title}</h1>
         <p className="mt-5 max-w-2xl text-lg text-ink/80">{copy.experiences.dek}</p>
+        {relatedGuide ? (
+          <p className="mt-4 text-sm">
+            <Link
+              href={{ pathname: "/journal/[slug]", params: { slug: relatedGuide.slugs[loc] } }}
+              className="text-terracotta-ink underline underline-offset-4"
+            >
+              {loc === "en" ? "Related guide" : loc === "es" ? "Guía relacionada" : "Guia relacionado"}: {relatedGuide.title[loc]}
+            </Link>
+          </p>
+        ) : null}
         <StayBanners locale={loc} tone="page" />
       </header>
       <section className="mx-auto max-w-6xl px-4 pb-16 md:px-6">

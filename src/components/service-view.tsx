@@ -16,6 +16,7 @@ import { gallery, settings, siteUrl } from "@/lib/content";
 import { festivalFilmSpan } from "@/lib/delivery-copy";
 import { applyTokens, buildTokenMap, displayTiming } from "@/lib/delivery";
 import type { ReviewPageId } from "@/lib/live-content";
+import { getJournalPostsForService } from "@/lib/journal-public";
 import { getFilms, getGalleryLayout, getImagesForPage, getReviews } from "@/lib/live-public";
 import { getSettings } from "@/lib/offers";
 import { mergeCatalog, type LiveSettings, type PricedPackage } from "@/lib/pricing";
@@ -61,6 +62,7 @@ export async function ServiceView({
     getSettings(),
     getGalleryLayout(page),
   ]);
+  const relatedGuide = (await getJournalPostsForService(locale, group))[0];
   // The hero stays one of the photos that ship with the site, so new uploads never replace it.
   const hero =
     (heroId ? gallery.find((image) => image.id === heroId) : undefined) ??
@@ -379,6 +381,16 @@ export async function ServiceView({
               className="text-terracotta-ink underline underline-offset-4"
             >
               {copy.guide.label}
+            </Link>
+          </p>
+        ) : null}
+        {relatedGuide ? (
+          <p className="mx-auto max-w-3xl px-4 pb-8 text-sm md:px-6">
+            <Link
+              href={{ pathname: "/journal/[slug]", params: { slug: relatedGuide.slugs[locale] } }}
+              className="text-terracotta-ink underline underline-offset-4"
+            >
+              {locale === "en" ? "Related guide" : locale === "es" ? "Guía relacionada" : "Guia relacionado"}: {relatedGuide.title[locale]}
             </Link>
           </p>
         ) : null}

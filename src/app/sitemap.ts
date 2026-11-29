@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { posts } from "@/content/journal";
 import { getPathname } from "@/i18n/navigation";
 import { routing, staticPathnames, type Locale, type StaticPathname } from "@/i18n/routing";
 import { siteUrl } from "@/lib/content";
+import { hasLocaleContent } from "@/lib/journal-live";
+import { getPublishedJournalPosts } from "@/lib/journal-public";
 
 function absolute(path: string) {
   if (path === "/") return siteUrl();
@@ -19,7 +20,7 @@ function languages(hrefForLocale: (locale: Locale) => StaticPathname | { pathnam
   return map;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = staticPathnames
     .filter((pathname) => pathname !== "/thank-you")
     .map((pathname) => ({
@@ -27,16 +28,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: languages(() => pathname) },
     }));
 
-  const journal = posts.map((post) => ({
-    url: absolute(getPathname({ locale: "en", href: { pathname: "/journal/[slug]", params: { slug: post.slugs.en } } })),
-    lastModified: post.date,
-    alternates: {
-      languages: languages((locale) => ({
-        pathname: "/journal/[slug]",
-        params: { slug: post.slugs[locale] },
-      })),
-    },
-  }));
+  const journalPosts = await getPublishedJournalPosts();
+  const journal = journalPosts
+    .filter((post) => hasLocaleContent(post, "en"))
+    .map((post) => {
+      const alternates: Record<string, string> = {};
+      for (const locale of routing.locales) {
+        if (!hasLocaleContent(post, locale)) continue;
+        const key = locale === "pt" ? "pt-PT" : locale;
+        alternates[key] = absolute(
+          getPathname({ locale, href: { pathname: "/journal/[slug]", params: { slug: post.slugs[locale] } } }),
+        );
+      }
+      alternates["x-default"] = alternates.en;
+      return {
+        url: absolute(getPathname({ locale: "en", href: { pathname: "/journal/[slug]", params: { slug: post.slugs.en } } })),
+        lastModified: post.updatedAt,
+        alternates: { languages: alternates },
+      };
+    });
 
   return [...pages, ...journal];
 }

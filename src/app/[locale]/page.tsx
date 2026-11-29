@@ -9,9 +9,10 @@ import { TrackedLink } from "@/components/tracked-link";
 import { WorkedWithStrip } from "@/components/worked-with-strip";
 import { Button } from "@/components/ui/button";
 import { getCopy } from "@/content";
-import { posts } from "@/content/journal";
 import type { Locale } from "@/i18n/routing";
 import { formatEuro, imageById, settings } from "@/lib/content";
+import { getPublishedJournalPosts } from "@/lib/journal-public";
+import { homepageJournalPosts } from "@/lib/journal-live";
 import { getFeaturedImages, getGalleryLayout, getReviews, getWorkedWith } from "@/lib/live-public";
 import { getCatalog } from "@/lib/offers";
 import { openingPrice } from "@/lib/pricing";
@@ -41,6 +42,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getGalleryLayout("home"),
     getWorkedWith(),
   ]);
+  const journalPosts = homepageJournalPosts(await getPublishedJournalPosts(), loc);
   const hero = imageById(settings.heroImageId);
   const mobile = imageById(settings.mobileHeroImageId);
   const about = imageById(settings.aboutImageId);
@@ -247,12 +249,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Link>
         </div>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {posts.map((post) => (
+          {journalPosts.map((post) => (
             <Link
               key={post.id}
               href={{ pathname: "/journal/[slug]", params: { slug: post.slugs[loc] } }}
               className="fx-action-card rounded-3xl bg-clay/50 p-6 hover:bg-clay"
             >
+              {post.coverMediaId ? (
+                <Image
+                  src={`/api/media/${post.coverMediaId}`}
+                  alt={post.coverAlt[loc] || post.title[loc]}
+                  width={1200}
+                  height={700}
+                  unoptimized
+                  className="mb-4 h-auto w-full rounded-2xl"
+                />
+              ) : null}
               <h3 className="font-serif text-2xl">{post.title[loc]}</h3>
               <p className="mt-3 text-sm text-ink/75">{post.description[loc]}</p>
             </Link>

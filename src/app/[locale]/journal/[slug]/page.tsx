@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { getCopy } from "@/content";
-import { postBySlug, posts } from "@/content/journal";
-import { routing, type Locale } from "@/i18n/routing";
+import type { Locale } from "@/i18n/routing";
 import { applyTokens } from "@/lib/delivery";
 import { liveTokenMap } from "@/components/token-text";
-import { pageMetadata } from "@/lib/seo";
-
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => posts.map((post) => ({ locale, slug: post.slugs[locale] })));
-}
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { getJournalPostBySlug, getPublishedJournalPosts } from "@/lib/journal-public";
 
 export async function generateMetadata({
   params,
@@ -22,18 +20,24 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
-  const post = postBySlug(loc, slug);
+  const post = await getJournalPostBySlug(loc, slug);
   if (!post) return {};
-  return pageMetadata({
+  const metadata = await pageMetadata({
     locale,
     title: post.title[loc],
     description: post.description[loc],
     keywords: post.keywords[loc],
-    hrefForLocale: (target) => ({
-      pathname: "/journal/[slug]",
-      params: { slug: post.slugs[target] },
-    }),
+    hrefForLocale: (target) => (post.slugs[target] ? { pathname: "/journal/[slug]", params: { slug: post.slugs[target] } } : "/journal"),
   });
+  const image = post.coverMediaId ? absoluteUrl(`/api/media/${post.coverMediaId}`) : undefined;
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      ...(image ? { images: [{ url: image, alt: post.coverAlt[loc] || post.title[loc] }] } : {}),
+    },
+  };
 }
 
 export default async function JournalPostPage({
@@ -44,14 +48,30 @@ export default async function JournalPostPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
-  const post = postBySlug(loc, slug);
+  const post = await getJournalPostBySlug(loc, slug);
   if (!post) notFound();
   const copy = getCopy(locale);
   const body = applyTokens(post.body[loc], await liveTokenMap(loc));
-  const related = posts.filter((item) => item.id !== post.id);
+  const related = (await getPublishedJournalPosts(loc)).filter((item) => item.id !== post.id).slice(0, 3);
+  const postUrl = absoluteUrl(`/${loc}/journal/${post.slugs[loc]}`);
+  const image = post.coverMediaId ? absoluteUrl(`/api/media/${post.coverMediaId}`) : undefined;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 md:px-6 md:py-24">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title[loc],
+          description: post.description[loc],
+          datePublished: post.date,
+          dateModified: post.updatedAt,
+          author: { "@type": "Person", name: "Agota Urbikaite" },
+          inLanguage: loc,
+          ...(image ? { image } : {}),
+          url: postUrl,
+        }}
+      />
       <p className="text-xs tracking-[0.22em] text-terracotta-ink uppercase">
         <Link href="/journal">{copy.nav.journal}</Link>
       </p>
@@ -59,9 +79,19 @@ export default async function JournalPostPage({
       <time dateTime={post.date} className="mt-4 block text-sm text-ink/50">
         {post.date}
       </time>
+      {post.coverMediaId ? (
+        <div className="mt-8 overflow-hidden rounded-3xl">
+          <Image src={`/api/media/${post.coverMediaId}`} alt={post.coverAlt[loc] || post.title[loc]} width={1600} height={900} className="h-auto w-full" unoptimized />
+        </div>
+      ) : null}
       <div className="mt-10">
         <Markdown text={body} />
       </div>
+      <p className="mt-8 text-sm">
+        <Link href={post.servicePath} className="text-terracotta-ink underline underline-offset-4">
+          {loc === "en" ? "Related service" : loc === "es" ? "Servicio relacionado" : "Serviço relacionado"}
+        </Link>
+      </p>
       <div className="mt-12">
         <Button asChild>
           <Link href={{ pathname: "/inquire", query: { service: post.id === "ericeira" ? "couple" : post.id === "retreat" ? "retreat" : "elopement" } }}>

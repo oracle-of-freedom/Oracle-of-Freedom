@@ -162,7 +162,7 @@ export const en: Copy = {
   common: {
     explore: "Explore",
     viewPortfolio: "View the portfolio",
-    readGuides: "Read the guides",
+    readGuides: "Read all guides",
     meet: "Meet Agota",
     from: "From",
     priceNote: "From prices in EUR. Weddings, stays and festivals are confirmed with a quote.",

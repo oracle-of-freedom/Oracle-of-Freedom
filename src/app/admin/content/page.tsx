@@ -24,6 +24,7 @@ export default async function ContentPage() {
       ...t.content.cards.layouts,
       count: live ? Object.keys(live.galleryLayouts || {}).length || undefined : undefined,
     },
+    { href: "/admin/content/journal", ...t.content.cards.journal, count: undefined },
   ];
 
   return (

@@ -16,6 +16,7 @@ const sectionIds = [
   { href: "/admin/prices", id: "prices" },
   { href: "/admin/content", id: "content" },
   { href: "/admin/proposals", id: "proposals" },
+  { href: "/admin/content/journal", id: "journal" },
 ] as const;
 
 export type StudioSection = (typeof sectionIds)[number]["id"];
@@ -77,6 +78,14 @@ function TabIcon({ id }: { id: StudioSection }) {
       <svg {...common}>
         <path d="M7 4h10v16H7z" />
         <path d="M9 8h6M9 12h6M9 16h4" />
+      </svg>
+    );
+  }
+  if (id === "journal") {
+    return (
+      <svg {...common}>
+        <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
       </svg>
     );
   }
@@ -153,7 +162,7 @@ export async function AdminHeader({ current, title }: { current: StudioSection; 
         style={{ height: "var(--studio-nav)", paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label={t.nav.menu}
       >
-        <ul className="grid h-full grid-cols-8">
+        <ul className="grid h-full grid-cols-9">
           {links.map((link) => {
             const active = link.id === current;
             return (
