@@ -101,8 +101,6 @@ export default async function CostaRicaPortfolioPage({ params }: { params: Promi
         </div>
       ) : null}
 
-      <p className="mt-10 max-w-2xl rounded-3xl bg-white/50 px-5 py-4 text-sm text-ink/70">{copy.moreSoon}</p>
-
       <div className="mt-10 flex flex-wrap gap-4">
         <Button asChild>
           <Link href="/inquire">{copy.inquireLabel}</Link>

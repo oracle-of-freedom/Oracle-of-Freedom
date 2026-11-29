@@ -24,7 +24,6 @@ export type CostaRicaCopy = {
   title: string;
   dek: string;
   body: string[];
-  moreSoon: string;
   inquireLabel: string;
   backToPortfolio: string;
 };
@@ -58,7 +57,7 @@ const torrevieja: Record<Locale, LocationPageCopy> = {
     ],
     ctaLabel: "Get in touch",
     ctaHref: "/inquire",
-    photoNote: "A few frames from coastal sessions. More from this shore can be added in Studio.",
+    photoNote: "A few frames from coastal sessions.",
   },
   es: {
     eyebrow: "Torrevieja · Costa Blanca",
@@ -88,7 +87,7 @@ const torrevieja: Record<Locale, LocationPageCopy> = {
     ],
     ctaLabel: "Escríbeme",
     ctaHref: "/inquire",
-    photoNote: "Algunas fotos de sesiones junto al mar. Se pueden añadir más de esta costa desde el Studio.",
+    photoNote: "Algunas fotos de sesiones junto al mar.",
   },
   pt: {
     eyebrow: "Torrevieja · Costa Blanca",
@@ -118,7 +117,7 @@ const torrevieja: Record<Locale, LocationPageCopy> = {
     ],
     ctaLabel: "Escreve-me",
     ctaHref: "/inquire",
-    photoNote: "Alguns fotogramas de sessões junto ao mar. Podem acrescentar-se mais desta costa no Studio.",
+    photoNote: "Alguns fotogramas de sessões junto ao mar.",
   },
 };
 
@@ -232,7 +231,7 @@ const portugal: Record<Locale, LocationPageCopy> = {
     ],
     ctaLabel: "Tell me about Portugal",
     ctaHref: "/inquire",
-    photoNote: "Coastal and forest frames that suit a Portugal day. More can be added in Studio.",
+    photoNote: "Coastal and forest frames that suit a Portugal day.",
   },
   es: {
     eyebrow: "Parejas y elopements en Portugal",
@@ -262,7 +261,7 @@ const portugal: Record<Locale, LocationPageCopy> = {
     ],
     ctaLabel: "Cuéntame sobre Portugal",
     ctaHref: "/inquire",
-    photoNote: "Fotos de costa y bosque para un día en Portugal. Se pueden añadir más desde el Studio.",
+    photoNote: "Fotos de costa y bosque para un día en Portugal.",
   },
   pt: {
     eyebrow: "Casais e elopements em Portugal",
@@ -292,7 +291,7 @@ const portugal: Record<Locale, LocationPageCopy> = {
     ],
     ctaLabel: "Conta-me sobre Portugal",
     ctaHref: "/inquire",
-    photoNote: "Fotogramas de costa e floresta para um dia em Portugal. Podem acrescentar-se mais no Studio.",
+    photoNote: "Fotogramas de costa e floresta para um dia em Portugal.",
   },
 };
 
@@ -303,9 +302,7 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
     dek: "Photographs made in Costa Rica: gatherings, festivals, couples and places already shot, kept here as stories from the road.",
     body: [
       "These frames are from past work in Costa Rica, including retreats, festivals, couples and places photographed there.",
-      "This page is a portfolio of what happened, not a booking page for new dates in Costa Rica.",
     ],
-    moreSoon: "More Costa Rica photographs can be added from Studio when Agota uploads them.",
     inquireLabel: "Planning something? Get in touch",
     backToPortfolio: "Back to portfolio",
   },
@@ -315,9 +312,7 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
     dek: "Fotografías hechas en Costa Rica: encuentros, festivales, parejas y lugares ya fotografiados, guardados aquí como historias del camino.",
     body: [
       "Estas fotos son de trabajo pasado en Costa Rica, incluidos retiros, festivales, parejas y lugares fotografiados allí.",
-      "Esta página es un portafolio de lo que ya ocurrió, no una página de reservas para nuevas fechas en Costa Rica.",
     ],
-    moreSoon: "Se pueden añadir más fotografías de Costa Rica desde el Studio cuando Agota las suba.",
     inquireLabel: "¿Planeáis algo? Escríbeme",
     backToPortfolio: "Volver al portafolio",
   },
@@ -327,9 +322,7 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
     dek: "Fotografias feitas na Costa Rica: encontros, festivais, casais e lugares já fotografados, guardados aqui como histórias da estrada.",
     body: [
       "Estes fotogramas são de trabalho passado na Costa Rica, incluindo retiros, festivais, casais e lugares fotografados lá.",
-      "Esta página é um portefólio do que já aconteceu, não uma página de reservas para novas datas na Costa Rica.",
     ],
-    moreSoon: "Podem acrescentar-se mais fotografias da Costa Rica no Studio quando a Agota as carregar.",
     inquireLabel: "A planear algo? Escreve-me",
     backToPortfolio: "Voltar ao portefólio",
   },
