@@ -1,8 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { getCopy } from "@/content";
-import { posts } from "@/content/journal";
 import type { Locale } from "@/i18n/routing";
+import { getPublishedJournalPosts } from "@/lib/journal-public";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -22,6 +23,7 @@ export default async function JournalPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
   const copy = getCopy(locale);
+  const posts = await getPublishedJournalPosts(loc);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 md:px-6 md:py-24">
@@ -31,6 +33,11 @@ export default async function JournalPage({ params }: { params: Promise<{ locale
       <div className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
         {posts.map((post) => (
           <article key={post.id} className="py-8">
+            {post.coverMediaId ? (
+              <Link href={{ pathname: "/journal/[slug]", params: { slug: post.slugs[loc] } }} className="mb-4 block overflow-hidden rounded-3xl">
+                <Image src={`/api/media/${post.coverMediaId}`} alt={post.coverAlt[loc] || post.title[loc]} width={1600} height={900} className="h-auto w-full" unoptimized />
+              </Link>
+            ) : null}
             <time dateTime={post.date} className="text-xs tracking-[0.16em] text-ink/50 uppercase">
               {post.date}
             </time>

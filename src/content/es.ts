@@ -155,7 +155,7 @@ export const es: Copy = {
   common: {
     explore: "Descubrir",
     viewPortfolio: "Ver portfolio",
-    readGuides: "Leer las guías",
+    readGuides: "Ver todas las guías",
     meet: "Conóceme",
     from: "Desde",
     priceNote: "Precios desde, en EUR. Bodas, alojamientos y festivales se confirman con un presupuesto.",

@@ -1,17 +1,49 @@
 import { Fragment, type ReactNode } from "react";
 
 function inline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
+  const nodes: ReactNode[] = [];
+  const pattern = /(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  let last = 0;
+  let index = 0;
+  for (const match of text.matchAll(pattern)) {
+    const token = match[0];
+    const start = match.index ?? 0;
+    if (start > last) nodes.push(<Fragment key={`t-${index++}`}>{text.slice(last, start)}</Fragment>);
+    if (token.startsWith("![") && token.endsWith(")")) {
+      const parts = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(token);
+      if (parts) {
+        nodes.push(<img key={`i-${index++}`} src={parts[2]} alt={parts[1]} className="mt-3 mb-3 h-auto w-full rounded-2xl" />);
+      } else {
+        nodes.push(<Fragment key={`t-${index++}`}>{token}</Fragment>);
+      }
+    } else if (token.startsWith("[") && token.endsWith(")")) {
+      const parts = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
+      if (parts) {
+        nodes.push(
+          <a key={`a-${index++}`} href={parts[2]} className="text-terracotta-ink underline underline-offset-4">
+            {parts[1]}
+          </a>,
+        );
+      } else {
+        nodes.push(<Fragment key={`t-${index++}`}>{token}</Fragment>);
+      }
+    } else if (token.startsWith("**") && token.endsWith("**")) {
+      nodes.push(<strong key={`b-${index++}`}>{token.slice(2, -2)}</strong>);
+    } else if (token.startsWith("*") && token.endsWith("*")) {
+      nodes.push(<em key={`e-${index++}`}>{token.slice(1, -1)}</em>);
+    } else {
+      nodes.push(<Fragment key={`t-${index++}`}>{token}</Fragment>);
     }
-    return <Fragment key={index}>{part}</Fragment>;
-  });
+    last = start + token.length;
+  }
+  if (last < text.length) nodes.push(<Fragment key={`t-${index++}`}>{text.slice(last)}</Fragment>);
+  return nodes;
 }
 
 export function Markdown({ text }: { text: string }) {
-  const blocks = text.trim().split(/\n\n+/);
+  const source = text.trim();
+  if (!source) return <div className="space-y-5" />;
+  const blocks = source.split(/\n\n+/);
   const nodes: ReactNode[] = [];
   let list: string[] = [];
 

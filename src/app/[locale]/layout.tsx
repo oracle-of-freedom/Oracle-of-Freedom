@@ -74,7 +74,6 @@ export default async function LocaleLayout({
     { href: "/places", label: copy.nav.places },
     { href: "/portfolio", label: copy.nav.portfolio },
     { href: "/about", label: copy.nav.about },
-    { href: "/journal", label: copy.nav.journal },
   ];
 
   return (
