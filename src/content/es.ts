@@ -804,7 +804,7 @@ export const es: Copy = {
     ],
   },
   portfolio: {
-    title: "Portfolio",
+    title: "Portafolio",
     dek: "Momentos reales de las almas indómitas.",
     filters: [
       { id: "all", label: "Todo" },
