@@ -4,15 +4,17 @@ import { GalleryGrid } from "@/components/gallery";
 import { OmMark } from "@/components/om-mark";
 import { StayBanners } from "@/components/stay-banners";
 import { Testimonials } from "@/components/testimonials";
+import { WorkedWithStrip } from "@/components/worked-with-strip";
 import { Button } from "@/components/ui/button";
 import { getCopy } from "@/content";
 import { posts } from "@/content/journal";
 import type { Locale } from "@/i18n/routing";
 import { formatEuro, imageById, settings } from "@/lib/content";
-import { getFeaturedImages, getGalleryLayout, getReviews } from "@/lib/live-public";
+import { getFeaturedImages, getGalleryLayout, getReviews, getWorkedWith } from "@/lib/live-public";
 import { getCatalog } from "@/lib/offers";
 import { openingPrice } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
+import { shouldShowWorkedWith } from "@/lib/worked-with";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -30,11 +32,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
   const copy = getCopy(locale);
-  const [catalog, featured, reviews, galleryLayout] = await Promise.all([
+  const [catalog, featured, reviews, galleryLayout, workedWith] = await Promise.all([
     getCatalog(),
     getFeaturedImages(),
     getReviews("home"),
     getGalleryLayout("home"),
+    getWorkedWith(),
   ]);
   const hero = imageById(settings.heroImageId);
   const mobile = imageById(settings.mobileHeroImageId);
@@ -200,6 +203,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           }}
         />
       </section>
+
+      {shouldShowWorkedWith(workedWith) ? (
+        <WorkedWithStrip locale={loc} workedWith={workedWith} />
+      ) : null}
 
       <Testimonials
         items={reviews}

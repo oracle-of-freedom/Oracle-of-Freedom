@@ -20,6 +20,7 @@ import {
   parseLiveContent,
   pickText,
   resolveGalleryLayout,
+  resolveWorkedWithLabel,
   resolveText,
   type GalleryLayout,
   type LiveContent,
@@ -28,6 +29,7 @@ import {
   type VideoTweak,
   type LiveReview,
   type LiveVideo,
+  type WorkedWith,
   type ReviewPageId,
   type VideoPageId,
 } from "@/lib/live-content";
@@ -213,6 +215,33 @@ export async function getFeaturedImages() {
   return (await getGallery())
     .filter((image) => image.featured && image.pages.includes("home") && isPublishedPhoto(image))
     .sort((a, b) => a.order - b.order);
+}
+
+export type WorkedWithView = {
+  enabled: boolean;
+  originalLogos: boolean;
+  label: { en: string; es: string; pt: string };
+  clients: Array<{ id: string; name: string; url?: string; logoSrc?: string; logoContentType?: string }>;
+};
+
+export function toWorkedWithView(workedWith: WorkedWith): WorkedWithView {
+  return {
+    enabled: workedWith.enabled,
+    originalLogos: workedWith.originalLogos,
+    label: resolveWorkedWithLabel(workedWith.label),
+    clients: workedWith.clients.map((client) => ({
+      id: client.id,
+      name: client.name,
+      ...(client.url ? { url: client.url } : {}),
+      ...(client.logoMediaId ? { logoSrc: mediaSrc(client.logoMediaId) } : {}),
+      ...(client.logoContentType ? { logoContentType: client.logoContentType } : {}),
+    })),
+  };
+}
+
+export async function getWorkedWith(): Promise<WorkedWithView> {
+  const live = await getLiveContent();
+  return toWorkedWithView(live.workedWith);
 }
 
 /** Portfolio photos in the order the page already used: the repo list first, new work after. */

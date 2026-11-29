@@ -190,18 +190,44 @@ export type LiveContent = {
   videoTweaks: Record<string, VideoTweak>;
   /** Per-page gallery presentation. Missing pages use DEFAULT_GALLERY_LAYOUT. */
   galleryLayouts: Partial<Record<GalleryLayoutPageId, GalleryLayout>>;
+  workedWith: WorkedWith;
 };
 
 export const LIMITS = {
   reviews: 300,
   photos: 400,
   videos: 60,
+  workedWithClients: 120,
   quote: 1500,
   name: 120,
+  workedWithLabel: 80,
+  workedWithClientName: 80,
   service: 80,
+  workedWithClientUrl: 500,
   alt: 200,
   caption: 160,
 } as const;
+
+export type WorkedWithClient = {
+  id: string;
+  name: string;
+  url?: string;
+  logoMediaId?: string;
+  logoContentType?: string;
+};
+
+export type WorkedWith = {
+  enabled: boolean;
+  originalLogos: boolean;
+  label: LocalText;
+  clients: WorkedWithClient[];
+};
+
+export const DEFAULT_WORKED_WITH_LABEL: LocalText = {
+  en: "Worked with",
+  es: "Hemos trabajado con",
+  pt: "Trabalhei com",
+};
 
 export function emptyLiveContent(): LiveContent {
   return {
@@ -212,6 +238,12 @@ export function emptyLiveContent(): LiveContent {
     videos: [],
     videoTweaks: {},
     galleryLayouts: {},
+    workedWith: {
+      enabled: false,
+      originalLogos: false,
+      label: { en: "", es: "", pt: "" },
+      clients: [],
+    },
   };
 }
 
@@ -412,6 +444,63 @@ function parseVideoTweaks(value: unknown): Record<string, VideoTweak> {
   return out;
 }
 
+function mediaContentType(value: unknown) {
+  const textValue = text(value, 100).toLowerCase();
+  if (!textValue) return "";
+  if (
+    textValue === "image/png" ||
+    textValue === "image/jpeg" ||
+    textValue === "image/webp" ||
+    textValue === "image/svg+xml"
+  ) {
+    return textValue;
+  }
+  return "";
+}
+
+function asHttpsUrl(value: unknown) {
+  const raw = text(value, LIMITS.workedWithClientUrl);
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
+function parseWorkedWithClient(value: unknown): WorkedWithClient | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  const id = text(item.id, 64);
+  const name = text(item.name, LIMITS.workedWithClientName);
+  if (!idPattern.test(id) || !name) return null;
+  const url = asHttpsUrl(item.url);
+  const logoMediaId = isMediaId(item.logoMediaId) ? item.logoMediaId : "";
+  const logoContentType = mediaContentType(item.logoContentType);
+  return {
+    id,
+    name,
+    ...(url ? { url } : {}),
+    ...(logoMediaId ? { logoMediaId } : {}),
+    ...(logoContentType ? { logoContentType } : {}),
+  };
+}
+
+function parseWorkedWith(value: unknown): WorkedWith {
+  if (!value || typeof value !== "object") {
+    return { enabled: false, originalLogos: false, label: { en: "", es: "", pt: "" }, clients: [] };
+  }
+  const item = value as Record<string, unknown>;
+  return {
+    enabled: item.enabled === true,
+    originalLogos: item.originalLogos === true,
+    label: localText(item.label, LIMITS.workedWithLabel),
+    clients: list(item.clients, parseWorkedWithClient, LIMITS.workedWithClients),
+  };
+}
+
 function list<T>(value: unknown, parse: (item: unknown) => T | null, max: number): T[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, max).map(parse).filter((item): item is T => item !== null);
@@ -428,6 +517,7 @@ export function parseLiveContent(value: unknown): LiveContent {
     videos: list(item.videos, parseVideo, LIMITS.videos),
     videoTweaks: parseVideoTweaks(item.videoTweaks),
     galleryLayouts: parseGalleryLayouts(item.galleryLayouts),
+    workedWith: parseWorkedWith(item.workedWith),
   };
 }
 
@@ -438,6 +528,14 @@ export function pickText(value: LocalText, locale: Locale) {
 
 export function resolveText(value: LocalText): LocalText {
   return { en: value.en, es: pickText(value, "es"), pt: pickText(value, "pt") };
+}
+
+export function resolveWorkedWithLabel(value: LocalText): LocalText {
+  return {
+    en: value.en.trim() || DEFAULT_WORKED_WITH_LABEL.en,
+    es: value.es.trim() || value.en.trim() || DEFAULT_WORKED_WITH_LABEL.es,
+    pt: value.pt.trim() || value.en.trim() || DEFAULT_WORKED_WITH_LABEL.pt,
+  };
 }
 
 /** Pin order: newest "first" items lead; the rest keep their place after the older ones. */
