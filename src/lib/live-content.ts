@@ -1,4 +1,9 @@
 import type { Locale } from "@/i18n/routing";
+import {
+  emptyProfileSettings,
+  parseProfileSettings,
+  type ProfileSettings,
+} from "@/lib/profile-settings";
 
 /**
  * Content Agota adds from the studio: reviews, photos and films.
@@ -191,6 +196,8 @@ export type LiveContent = {
   /** Per-page gallery presentation. Missing pages use DEFAULT_GALLERY_LAYOUT. */
   galleryLayouts: Partial<Record<GalleryLayoutPageId, GalleryLayout>>;
   workedWith: WorkedWith;
+  /** One-page profile for hotels, retreats and festivals. */
+  profile: ProfileSettings;
 };
 
 export const LIMITS = {
@@ -244,6 +251,7 @@ export function emptyLiveContent(): LiveContent {
       label: { en: "", es: "", pt: "" },
       clients: [],
     },
+    profile: emptyProfileSettings(),
   };
 }
 
@@ -518,6 +526,7 @@ export function parseLiveContent(value: unknown): LiveContent {
     videoTweaks: parseVideoTweaks(item.videoTweaks),
     galleryLayouts: parseGalleryLayouts(item.galleryLayouts),
     workedWith: parseWorkedWith(item.workedWith),
+    profile: parseProfileSettings(item.profile),
   };
 }
 

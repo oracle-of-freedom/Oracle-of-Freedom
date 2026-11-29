@@ -608,6 +608,12 @@ export function studioCopy(lang: StudioLang) {
             ? "Write, edit and publish guides in English, Spanish and Portuguese."
             : "Escribe, edita y publica guías en inglés, español y portugués.",
         },
+        profile: {
+          title: en ? "One-page profile" : "Perfil de una página",
+          body: en
+            ? "A single page for hotels, retreat centres and festivals. Print it as a clean A4 PDF."
+            : "Una sola página para hoteles, centros de retiro y festivales. Se imprime como un PDF A4 limpio.",
+        },
       },
       layouts: {
         title: en ? "Gallery layouts" : "Diseños de galería",
@@ -851,6 +857,54 @@ export function studioCopy(lang: StudioLang) {
         noPosts: en ? "No posts yet." : "Todavía no hay guías.",
         confirmDelete: en ? "Delete this post?" : "¿Borrar esta guía?",
         maxHint: en ? "Aim for 150 to 160 characters." : "Objetivo de 150 a 160 caracteres.",
+      },
+      profile: {
+        title: en ? "One-page profile" : "Perfil de una página",
+        intro: en
+          ? "Fill this for hotels, retreat centres and festivals. Prices always come from the site. Leave fields empty until you are ready."
+          : "Rellénalo para hoteles, centros de retiro y festivales. Los precios salen siempre del sitio. Deja campos vacíos hasta que estés lista.",
+        publish: en ? "Publish profile" : "Publicar perfil",
+        publishHelp: en
+          ? "Off by default. While off, the page returns 404."
+          : "Apagado por defecto. Si está apagado, la página da 404.",
+        positioning: en ? "Positioning sentence" : "Frase de posicionamiento",
+        positioningHelp: en ? "One line under your name." : "Una línea bajo tu nombre.",
+        bio: en ? "Short bio" : "Bio corta",
+        bioHelp: en ? "Two or three sentences." : "Dos o tres frases.",
+        portrait: en ? "Portrait photo (optional)" : "Foto de retrato (opcional)",
+        portraitNone: en ? "No portrait" : "Sin retrato",
+        photos: en ? "Photo strip (3 to 4)" : "Franja de fotos (3 a 4)",
+        photosHelp: en
+          ? "Pick from portfolio photos. Captions show when a photo already has one."
+          : "Elige fotos del portafolio. El pie aparece si la foto ya tiene uno.",
+        photosCount: en
+          ? "Pick 3 or 4 photos, or leave the strip empty."
+          : "Elige 3 o 4 fotos, o deja la franja vacía.",
+        services: en ? "What I offer" : "Qué ofrezco",
+        servicesHelp: en
+          ? "Tick the services to list. Prices come from the site. One-line descriptions default to each service page intro."
+          : "Marca los servicios a listar. Los precios salen del sitio. La descripción de una línea usa por defecto la intro de cada página de servicio.",
+        serviceDescription: en ? "One-line description (optional)" : "Descripción de una línea (opcional)",
+        testimonials: en ? "Kind words (max 2)" : "Palabras amables (máx. 2)",
+        testimonialsHelp: en
+          ? "Pick from existing reviews. Leave empty to hide the block."
+          : "Elige entre las reseñas existentes. Déjalo vacío para ocultar el bloque.",
+        terms: en ? "Terms line" : "Línea de condiciones",
+        showInstagram: en ? "Show Instagram" : "Mostrar Instagram",
+        view: en ? "View profile" : "Ver perfil",
+        english: en ? "English" : "Inglés",
+        spanish: en ? "Spanish" : "Español",
+        portuguese: en ? "Portuguese" : "Portugués",
+        save: en ? "Save" : "Guardar",
+        saved: en ? "Saved. The site updates in a few seconds." : "Guardado. La web se actualiza en unos segundos.",
+        serviceNames: {
+          retreats: en ? "Retreats and gatherings" : "Retiros y encuentros",
+          festivals: en ? "Festivals and artists" : "Festivales y artistas",
+          places: en ? "Places and stays" : "Lugares y alojamientos",
+          elopements: en ? "Elopements and small weddings" : "Elopements y bodas pequeñas",
+          portraits: en ? "Portraits" : "Retratos",
+          drone: en ? "Drone add-on" : "Complemento de drone",
+        } as Record<string, string>,
       },
       errors: {
         quote: en ? "Paste the review first." : "Pega primero la reseña.",

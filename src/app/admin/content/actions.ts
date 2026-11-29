@@ -41,6 +41,7 @@ import {
   type JournalText,
 } from "@/lib/journal-live";
 import { readLiveJournal, writeLiveJournal } from "@/lib/journal-live-store";
+import { PROFILE_LIMITS, parseProfileSettings, type ProfileSettings } from "@/lib/profile";
 import { studioCopy } from "@/lib/studio-copy";
 import { studioLang } from "@/lib/studio-locale.server";
 
@@ -577,6 +578,30 @@ export async function saveWorkedWith(
   if (result?.error) return result;
   await Promise.all(deleted.map((id) => deleteMedia(id).catch(() => undefined)));
   return result;
+}
+
+function parseProfilePayload(raw: string): ProfileSettings | null {
+  try {
+    return parseProfileSettings(JSON.parse(raw) as unknown);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveProfile(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await guard();
+  const t = studioCopy(await studioLang());
+  const parsed = parseProfilePayload(String(formData.get("profile") || ""));
+  if (!parsed) return { error: t.content.errors.save };
+  if (parsed.photoIds.length > 0 && parsed.photoIds.length < PROFILE_LIMITS.photosMin) {
+    return { error: t.content.profile.photosCount };
+  }
+  return change((content) => {
+    content.profile = parsed;
+  });
 }
 
 function serviceFromForm(formData: FormData): JournalServiceId {

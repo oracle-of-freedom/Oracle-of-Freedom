@@ -1734,3 +1734,75 @@ dialog.fx-dialog[open]::backdrop {
     pointer-events: none;
   }
 }
+
+/* One-page profile (A4 pitch sheet). */
+@page profile-sheet {
+  size: A4;
+  margin: 12mm;
+}
+
+.profile-doc {
+  page: profile-sheet;
+}
+
+@media print {
+  body:has(.profile-doc) header,
+  body:has(.profile-doc) footer,
+  body:has(.profile-doc) .profile-no-print,
+  body:has(.profile-doc) .profile-toolbar,
+  body:has(.profile-doc) a[href="#content"],
+  body:has(.profile-doc) .fixed {
+    display: none !important;
+  }
+
+  body:has(.profile-doc) {
+    background: #f4ece1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(.profile-doc) #content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .profile-doc {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #f4ece1 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .profile-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .profile-strip-img,
+  .profile-portrait img,
+  .profile-qr img {
+    max-height: 28mm !important;
+    width: auto !important;
+  }
+
+  .profile-strip-img {
+    max-height: 32mm !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .profile-portrait img {
+    max-height: 18mm !important;
+    width: 18mm !important;
+    height: 18mm !important;
+  }
+
+  .profile-qr img {
+    max-height: 18mm !important;
+    width: 18mm !important;
+    height: 18mm !important;
+  }
+}

@@ -89,6 +89,11 @@ export const pathnames = {
     es: "/privacidad",
     pt: "/privacidade",
   },
+  "/profile": {
+    en: "/profile",
+    es: "/perfil",
+    pt: "/perfil",
+  },
 } as const;
 
 export const routing = defineRouting({
@@ -118,6 +123,7 @@ export const staticPathnames = [
   "/inquire",
   "/thank-you",
   "/privacy",
+  "/profile",
 ] as const;
 
 export type StaticPathname = (typeof staticPathnames)[number];

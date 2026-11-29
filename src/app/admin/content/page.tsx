@@ -25,6 +25,11 @@ export default async function ContentPage() {
       count: live ? Object.keys(live.galleryLayouts || {}).length || undefined : undefined,
     },
     { href: "/admin/content/journal", ...t.content.cards.journal, count: undefined },
+    {
+      href: "/admin/content/profile",
+      ...t.content.cards.profile,
+      count: live?.profile.published ? 1 : undefined,
+    },
   ];
 
   return (

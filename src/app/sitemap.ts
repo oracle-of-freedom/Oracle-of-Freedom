@@ -22,7 +22,7 @@ function languages(hrefForLocale: (locale: Locale) => StaticPathname | { pathnam
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = staticPathnames
-    .filter((pathname) => pathname !== "/thank-you")
+    .filter((pathname) => pathname !== "/thank-you" && pathname !== "/profile")
     .map((pathname) => ({
       url: absolute(getPathname({ locale: "en", href: pathname })),
       alternates: { languages: languages(() => pathname) },
