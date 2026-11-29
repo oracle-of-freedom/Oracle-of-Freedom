@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { LocationPageCopy } from "@/content/locations";
 import { imageById } from "@/lib/content";
 import { professionalServiceRef } from "@/lib/business-schema";
+import { formatPhotoCreditLine, resolvePhotoAlt } from "@/lib/photo-credit";
 import type { Locale } from "@/i18n/routing";
 
 export function LocationPageView({
@@ -52,12 +53,15 @@ export function LocationPageView({
         <section className="mt-14">
           <p className="text-sm text-ink/60">{copy.photoNote}</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {photos.map((image) =>
-              image ? (
+            {photos.map((image) => {
+              if (!image) return null;
+              const creditLine = formatPhotoCreditLine(image.credit, locale);
+              const caption = creditLine || image.caption?.[locale];
+              return (
                 <figure key={image.id} className="overflow-hidden rounded-3xl">
                   <Image
                     src={image.src}
-                    alt={image.alt[locale]}
+                    alt={resolvePhotoAlt(image.alt[locale], image.credit, locale)}
                     width={image.width}
                     height={image.height}
                     placeholder="blur"
@@ -65,12 +69,12 @@ export function LocationPageView({
                     className="h-auto w-full object-cover"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
-                  {image.caption?.[locale] ? (
-                    <figcaption className="mt-2 text-sm text-ink/60">{image.caption[locale]}</figcaption>
+                  {caption ? (
+                    <figcaption className="mt-2 text-xs leading-snug text-ink/55 sm:text-sm">{caption}</figcaption>
                   ) : null}
                 </figure>
-              ) : null,
-            )}
+              );
+            })}
           </div>
         </section>
       ) : null}

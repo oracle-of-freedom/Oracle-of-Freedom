@@ -2,18 +2,26 @@
 
 import Image from "next/image";
 import { useActionState, useRef, useState } from "react";
-import { addPhotos, deletePhoto, resetPhoto, savePhoto } from "@/app/admin/content/actions";
+import { addPhotos, deletePhoto, resetPhoto, savePhoto, savePhotoCredit } from "@/app/admin/content/actions";
 import { CheckRow, DeleteForm, Notice, OtherLanguages, PagePicker } from "@/components/admin-content/controls";
-import { useStudioCopy } from "@/components/studio-lang";
+import { useStudioCopy, useStudioLang } from "@/components/studio-lang";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { prepareImage, uploadImage, type UploadedImage } from "@/lib/client-image";
 import {
   LIMITS,
   PHOTO_PAGE_IDS,
+  PHOTO_SERVICE_IDS,
   PORTFOLIO_TAB_IDS,
   type LocalText,
+  type PhotoCredit,
 } from "@/lib/live-content";
+import {
+  emptyPhotoCredit,
+  formatPhotoCreditLine,
+  PHOTO_SERVICE_STUDIO_LABELS,
+  type PhotoServiceId,
+} from "@/lib/photo-credit";
 import type { StorageMode } from "@/lib/pricing";
 
 export type AdminPhoto = {
@@ -31,6 +39,7 @@ export type AdminPhoto = {
   alt: LocalText;
   /** The description the site uses when none is written here. */
   defaultAlt: string;
+  credit: PhotoCredit;
 };
 
 type Staged = {
@@ -79,6 +88,81 @@ function Placement({
         />
       ) : null}
     </>
+  );
+}
+
+function CreditFields({
+  credit,
+  setCredit,
+  idPrefix,
+  lang,
+}: {
+  credit: PhotoCredit;
+  setCredit: (next: PhotoCredit) => void;
+  idPrefix: string;
+  lang: "en" | "es";
+}) {
+  const t = useStudioCopy();
+  const preview = formatPhotoCreditLine(credit, lang === "es" ? "es" : "en");
+  const serviceLabels = PHOTO_SERVICE_STUDIO_LABELS[lang];
+
+  return (
+    <div className="space-y-4 rounded-2xl bg-clay/40 p-4">
+      <div>
+        <p className="text-sm font-medium">{t.content.photos.creditTitle}</p>
+        <p className="mt-1 text-sm text-ink/60">{t.content.photos.creditHelp}</p>
+      </div>
+      <div>
+        <Label htmlFor={`${idPrefix}-location`}>{t.content.photos.creditLocation}</Label>
+        <Input
+          id={`${idPrefix}-location`}
+          name="creditLocation"
+          maxLength={LIMITS.location}
+          value={credit.location}
+          onChange={(event) => setCredit({ ...credit, location: event.target.value })}
+        />
+        <p className="mt-1 text-xs text-ink/55">{t.content.photos.creditLocationHelp}</p>
+      </div>
+      <div>
+        <Label htmlFor={`${idPrefix}-client`}>{t.content.photos.creditClient}</Label>
+        <Input
+          id={`${idPrefix}-client`}
+          name="creditClient"
+          maxLength={LIMITS.client}
+          value={credit.client}
+          onChange={(event) => setCredit({ ...credit, client: event.target.value })}
+        />
+        <p className="mt-1 text-xs text-ink/55">{t.content.photos.creditClientHelp}</p>
+      </div>
+      <div>
+        <Label htmlFor={`${idPrefix}-service`}>{t.content.photos.creditService}</Label>
+        <select
+          id={`${idPrefix}-service`}
+          name="creditService"
+          value={credit.service}
+          onChange={(event) =>
+            setCredit({
+              ...credit,
+              service: (PHOTO_SERVICE_IDS as readonly string[]).includes(event.target.value)
+                ? (event.target.value as PhotoServiceId)
+                : "",
+            })
+          }
+          className="h-12 w-full rounded-2xl border border-ink/15 bg-white/70 px-4 text-base"
+        >
+          <option value="">{t.content.photos.creditServiceNone}</option>
+          {PHOTO_SERVICE_IDS.map((id) => (
+            <option key={id} value={id}>
+              {serviceLabels[id]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <p className="text-xs tracking-[0.18em] text-ink/50 uppercase">{t.content.photos.creditPreview}</p>
+        <p className="mt-1 text-sm text-ink/70">{preview || t.content.photos.creditPreviewEmpty}</p>
+      </div>
+    </div>
   );
 }
 
@@ -138,10 +222,12 @@ function Details({
 
 function Uploader({ disabled }: { disabled: boolean }) {
   const t = useStudioCopy();
+  const lang = useStudioLang();
   const [staged, setStaged] = useState<Staged[]>([]);
   const [pages, setPages] = useState<string[]>(["portfolio"]);
   const [tabs, setTabs] = useState<string[]>([]);
   const [alt, setAlt] = useState<LocalText>(blank);
+  const [credit, setCredit] = useState<PhotoCredit>(emptyPhotoCredit());
   const [added, setAdded] = useState(0);
   const [formKey, setFormKey] = useState(0);
   const [state, action, pending] = useActionState(
@@ -158,6 +244,7 @@ function Uploader({ disabled }: { disabled: boolean }) {
         setAdded(count);
         setStaged([]);
         setAlt(blank);
+        setCredit(emptyPhotoCredit());
         setFormKey((key) => key + 1);
       }
       return result;
@@ -278,6 +365,7 @@ function Uploader({ disabled }: { disabled: boolean }) {
           <input type="hidden" name="photos" value={payload} />
           <Placement pages={pages} setPages={setPages} tabs={tabs} setTabs={setTabs} />
           <Details alt={alt} setAlt={setAlt} first={false} idPrefix="new-photo" />
+          <CreditFields credit={credit} setCredit={setCredit} idPrefix="new-photo-credit" lang={lang} />
           <Notice state={state?.error ? state : null} saved="" />
           <Button type="submit" disabled={pending || disabled || working > 0 || done.length === 0} className="w-full sm:w-auto">
             {pending ? t.content.saving : t.content.photos.add}
@@ -290,13 +378,17 @@ function Uploader({ disabled }: { disabled: boolean }) {
 
 function PhotoCard({ photo, disabled }: { photo: AdminPhoto; disabled: boolean }) {
   const t = useStudioCopy();
+  const lang = useStudioLang();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(savePhoto, null);
+  const [creditState, creditAction, creditPending] = useActionState(savePhotoCredit, null);
   const [pages, setPages] = useState(photo.pages);
   const [tabs, setTabs] = useState(photo.tabs);
   const [alt, setAlt] = useState<LocalText>(photo.alt);
+  const [credit, setCredit] = useState<PhotoCredit>(photo.credit ?? emptyPhotoCredit());
   const [hidden, setHidden] = useState(photo.hidden);
   const description = photo.alt.en || photo.defaultAlt;
+  const creditLine = formatPhotoCreditLine(credit, lang === "es" ? "es" : "en");
 
   return (
     <li className="rounded-3xl bg-white p-3 shadow-sm md:p-4">
@@ -336,6 +428,7 @@ function PhotoCard({ photo, disabled }: { photo: AdminPhoto; disabled: boolean }
             ) : null}
           </div>
           {description ? <p className="mt-2 line-clamp-2 text-sm text-ink/70">{description}</p> : null}
+          {creditLine ? <p className="mt-1 line-clamp-2 text-xs text-ink/55">{creditLine}</p> : null}
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
               type="button"
@@ -350,8 +443,19 @@ function PhotoCard({ photo, disabled }: { photo: AdminPhoto; disabled: boolean }
           </div>
         </div>
       </div>
+
+      <form action={creditAction} className="mt-4 space-y-3 border-t border-ink/10 pt-4">
+        <input type="hidden" name="id" value={photo.id} />
+        {photo.bundled ? <input type="hidden" name="bundled" value="1" /> : null}
+        <CreditFields credit={credit} setCredit={setCredit} idPrefix={`${photo.id}-credit`} lang={lang} />
+        <Notice state={creditState} saved={t.content.photos.creditSaved} />
+        <Button type="submit" variant="outline" disabled={creditPending || disabled} className="w-full sm:w-auto">
+          {creditPending ? t.content.saving : t.content.photos.creditSave}
+        </Button>
+      </form>
+
       {open ? (
-        <div className="mt-5 space-y-6">
+        <div className="mt-5 space-y-6 border-t border-ink/10 pt-5">
           <form action={action} className="space-y-6">
             <input type="hidden" name="id" value={photo.id} />
             {photo.bundled ? <input type="hidden" name="bundled" value="1" /> : null}
@@ -364,6 +468,9 @@ function PhotoCard({ photo, disabled }: { photo: AdminPhoto; disabled: boolean }
               idPrefix={photo.id}
               placeholder={photo.bundled ? photo.defaultAlt : undefined}
             />
+            <input type="hidden" name="creditLocation" value={credit.location} />
+            <input type="hidden" name="creditClient" value={credit.client} />
+            <input type="hidden" name="creditService" value={credit.service} />
             {photo.bundled ? (
               <CheckRow name="hidden" label={t.content.photos.hide} checked={hidden} onChange={setHidden} />
             ) : null}

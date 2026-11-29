@@ -7,27 +7,30 @@ import { getCopy } from "@/content";
 import { getCostaRicaCopy, locationPhotoIds } from "@/content/locations";
 import type { Locale } from "@/i18n/routing";
 import { getPathname } from "@/i18n/navigation";
-import { gallery, imageById } from "@/lib/content";
+import { imageById, type GalleryImage } from "@/lib/content";
+import { getGallery } from "@/lib/live-public";
+import { formatPhotoCreditLine, resolvePhotoAlt } from "@/lib/photo-credit";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
-function costaRicaImages() {
-  const tagged = gallery.filter(
+async function costaRicaImages(): Promise<GalleryImage[]> {
+  const all = await getGallery();
+  const tagged = all.filter(
     (image) =>
       !image.placeholder &&
       (image.caption?.en?.toLowerCase().includes("costa rica") || image.locations?.includes("costa-rica")),
   );
   const fallback = locationPhotoIds.costaRica
-    .map((id) => {
+    .map((id) => all.find((image) => image.id === id) ?? (() => {
       try {
         return imageById(id);
       } catch {
         return null;
       }
-    })
-    .filter(Boolean);
-  const byId = new Map<string, (typeof gallery)[number]>();
+    })())
+    .filter(Boolean) as GalleryImage[];
+  const byId = new Map<string, GalleryImage>();
   for (const image of [...tagged, ...fallback]) {
-    if (image) byId.set(image.id, image);
+    byId.set(image.id, image);
   }
   return [...byId.values()];
 }
@@ -49,7 +52,7 @@ export default async function CostaRicaPortfolioPage({ params }: { params: Promi
   setRequestLocale(locale);
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
   const copy = getCostaRicaCopy(loc);
-  const images = costaRicaImages();
+  const images = await costaRicaImages();
   const pageUrl = absoluteUrl(getPathname({ locale: loc, href: "/portfolio/costa-rica" }));
 
   return (
@@ -62,12 +65,19 @@ export default async function CostaRicaPortfolioPage({ params }: { params: Promi
           description: copy.dek,
           url: pageUrl,
           about: "Costa Rica",
-          hasPart: images.map((image) => ({
-            "@type": "ImageObject",
-            contentUrl: absoluteUrl(image.src),
-            name: image.alt[loc],
-            ...(image.caption?.[loc] ? { caption: image.caption[loc] } : {}),
-          })),
+          hasPart: images.map((image) => {
+            const creditLine = formatPhotoCreditLine(image.credit, loc);
+            const legacyCaption = image.caption?.[loc];
+            return {
+              "@type": "ImageObject",
+              contentUrl: absoluteUrl(image.src),
+              name: resolvePhotoAlt(image.alt[loc], image.credit, loc),
+              ...(creditLine || legacyCaption ? { caption: creditLine || legacyCaption } : {}),
+              ...(image.credit?.location
+                ? { contentLocation: { "@type": "Place", name: image.credit.location } }
+                : {}),
+            };
+          }),
         }}
       />
       <p className="text-xs tracking-[0.22em] text-terracotta-ink uppercase">{copy.eyebrow}</p>
@@ -81,23 +91,25 @@ export default async function CostaRicaPortfolioPage({ params }: { params: Promi
 
       {images.length > 0 ? (
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {images.map((image) => (
-            <figure key={image.id} className="overflow-hidden rounded-3xl">
-              <Image
-                src={image.src}
-                alt={image.alt[loc]}
-                width={image.width}
-                height={image.height}
-                placeholder="blur"
-                blurDataURL={image.blur}
-                className="h-auto w-full object-cover"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              />
-              {image.caption?.[loc] ? (
-                <figcaption className="mt-2 text-sm text-ink/60">{image.caption[loc]}</figcaption>
-              ) : null}
-            </figure>
-          ))}
+          {images.map((image) => {
+            const creditLine = formatPhotoCreditLine(image.credit, loc);
+            const caption = creditLine || image.caption?.[loc];
+            return (
+              <figure key={image.id} className="overflow-hidden rounded-3xl">
+                <Image
+                  src={image.src}
+                  alt={resolvePhotoAlt(image.alt[loc], image.credit, loc)}
+                  width={image.width}
+                  height={image.height}
+                  placeholder="blur"
+                  blurDataURL={image.blur}
+                  className="h-auto w-full object-cover"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+                {caption ? <figcaption className="mt-2 text-xs leading-snug text-ink/55 sm:text-sm">{caption}</figcaption> : null}
+              </figure>
+            );
+          })}
         </div>
       ) : null}
 

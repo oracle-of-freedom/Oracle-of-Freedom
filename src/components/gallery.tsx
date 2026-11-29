@@ -9,6 +9,7 @@ import {
   DEFAULT_GALLERY_LAYOUT,
   type GalleryLayout,
 } from "@/lib/live-content";
+import { formatPhotoCreditLine, resolvePhotoAlt } from "@/lib/photo-credit";
 import { cn, isPublishedPhoto } from "@/lib/utils";
 
 const moreCopy = {
@@ -103,35 +104,40 @@ export function GalleryGrid({
     className?: string,
     imageClassName?: string,
   ) {
+    const creditLine = formatPhotoCreditLine(image.credit, locale);
+    const alt = resolvePhotoAlt(image.alt[locale], image.credit, locale);
     return (
-      <button
-        key={image.id}
-        type="button"
-        className={cn(
-          "group block w-full cursor-zoom-in overflow-hidden rounded-2xl text-left focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2",
-          className,
-        )}
-        onClick={() => setActive(index)}
-      >
-        <Image
-          src={image.src}
-          alt={image.alt[locale]}
-          width={image.width}
-          height={image.height}
-          sizes={
-            layout.style === "spotlight" && index === 0
-              ? "(max-width: 1024px) 100vw, 66vw"
-              : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          }
-          placeholder="blur"
-          blurDataURL={image.blur}
-          className={cn(
-            "h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.015]",
-            imageClassName,
-          )}
-        />
-        <span className="sr-only">{labels.open}</span>
-      </button>
+      <figure className={cn("min-w-0", className)}>
+        <button
+          type="button"
+          className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl text-left focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
+          onClick={() => setActive(index)}
+        >
+          <Image
+            src={image.src}
+            alt={alt}
+            width={image.width}
+            height={image.height}
+            sizes={
+              layout.style === "spotlight" && index === 0
+                ? "(max-width: 1024px) 100vw, 66vw"
+                : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            }
+            placeholder="blur"
+            blurDataURL={image.blur}
+            className={cn(
+              "h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.015]",
+              imageClassName,
+            )}
+          />
+          <span className="sr-only">{labels.open}</span>
+        </button>
+        {creditLine ? (
+          <figcaption className="mt-2 px-0.5 text-[0.7rem] leading-snug text-ink/55 sm:text-xs">
+            {creditLine}
+          </figcaption>
+        ) : null}
+      </figure>
     );
   }
 
@@ -206,19 +212,24 @@ export function GalleryGrid({
         }}
       >
         {current ? (
-          <div className="fx-lightbox-in relative flex max-h-[100dvh] max-w-[100vw] items-center justify-center p-3 md:p-8">
+          <div className="fx-lightbox-in relative flex max-h-[100dvh] max-w-[100vw] flex-col items-center justify-center p-3 md:p-8">
             <p id={titleId} className="sr-only">
-              {current.alt[locale]}
+              {resolvePhotoAlt(current.alt[locale], current.credit, locale)}
             </p>
             <Image
               src={current.src}
-              alt={current.alt[locale]}
+              alt={resolvePhotoAlt(current.alt[locale], current.credit, locale)}
               width={current.width}
               height={current.height}
-              className="max-h-[82dvh] w-auto max-w-[92vw] rounded-xl object-contain"
+              className="max-h-[78dvh] w-auto max-w-[92vw] rounded-xl object-contain"
               sizes="92vw"
               priority
             />
+            {formatPhotoCreditLine(current.credit, locale) ? (
+              <p className="mt-3 max-w-[92vw] text-center text-xs leading-snug text-sand/75 md:text-sm">
+                {formatPhotoCreditLine(current.credit, locale)}
+              </p>
+            ) : null}
             <button
               type="button"
               className="absolute top-4 right-4 rounded-full bg-sand px-4 py-2 text-sm text-ink transition duration-300 hover:scale-105 hover:bg-white"

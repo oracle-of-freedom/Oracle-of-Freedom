@@ -4,6 +4,7 @@ import settingsJson from "../../content/settings.json";
 import testimonialsJson from "../../content/testimonials.json";
 import videosJson from "../../content/videos.json";
 import type { Locale } from "@/i18n/routing";
+import type { PhotoCredit } from "@/lib/photo-credit";
 import { isPublishedPhoto } from "@/lib/utils";
 
 export type GalleryImage = {
@@ -26,6 +27,8 @@ export type GalleryImage = {
   alt: Record<Locale, string>;
   /** Location or event line. Pages render it under the photo when set. */
   caption?: Record<Locale, string>;
+  /** Optional Studio caption: location, client and service. */
+  credit?: PhotoCredit;
   /** Place tags for location and regional portfolio pages. */
   locations?: string[];
   source: string;
