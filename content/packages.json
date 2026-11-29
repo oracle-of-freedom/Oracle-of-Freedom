@@ -221,7 +221,6 @@
       "kind": "addon",
       "label": "Express · 1 day photos, next day",
       "from": 75,
-      "to": 100,
       "inquiry": "festival"
     },
     {
@@ -230,7 +229,6 @@
       "kind": "addon",
       "label": "Express · same-day teaser",
       "from": 100,
-      "to": 150,
       "inquiry": "festival"
     },
     {

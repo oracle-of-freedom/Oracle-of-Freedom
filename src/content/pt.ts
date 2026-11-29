@@ -337,7 +337,7 @@ export const pt: Copy = {
       { q: "Ajudas num pedido de casamento surpresa?", a: "Sim. Ajudo-te a escolher o sítio e o momento, e escondo-me à vista de todos." },
       { q: "Onde fotografas?", a: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade." },
       { q: "Como marco?", a: "Envia o formulário. Um sinal de {deposit} garante a tua data." },
-      { q: "Quando chega a galeria?", a: "As fotografias, em {artistWeeks}. Os filmes e as coleções foto+vídeo, em {artistFilmWeeks}. A entrega expressa é um extra pago: fotografias em {expressPhoto}, filme ou o combo completo em {expressFilm}." },
+      { q: "Quando chega a galeria?", a: "As fotografias, em {artistWeeks}. Os filmes e as coleções foto+vídeo, em {artistFilmWeeks}. A entrega expressa é uma percentagem do pacote com um mínimo ({expressRush}): fotografias em {expressPhoto}, filme ou o combo completo em {expressFilm}." },
     ],
     guide: { post: "ericeira", label: "Os sítios mais mágicos para uma sessão de casal na Ericeira e em Sintra" },
   },
@@ -439,7 +439,7 @@ export const pt: Copy = {
       { q: "Fotografas a noite e a celebração depois da cerimónia?", a: "Sim, adoro captar a noite e a dança. A vossa festa está em boas mãos." },
       { q: "Viajas?", a: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade." },
       { q: "Com quanta antecedência devemos reservar?", a: "Cerca de 6 meses antes é o ideal, mas às vezes bastam algumas semanas, por isso é só perguntarem." },
-      { q: "Quando chegam as fotografias e o filme?", a: "As fotografias, em {weeks}. Os filmes seguem o prazo do filme, {filmWeeks}. A antevisão sai em 48 horas. A entrega expressa é um extra pago: fotografias em {expressPhoto}, filme em {expressFilm}." },
+      { q: "Quando chegam as fotografias e o filme?", a: "As fotografias, em {weeks}. Os filmes seguem o prazo do filme, {filmWeeks}. A antevisão sai em 48 horas. A entrega expressa é uma percentagem do pacote com um mínimo ({expressRush}): fotografias em {expressPhoto}, filme em {expressFilm}." },
     ],
     guide: { post: "boho", label: "Elopement boho em Portugal: locais, épocas e preços reais" },
   },
@@ -557,7 +557,7 @@ export const pt: Copy = {
     combosTitle: "Foto + vídeo",
     addonsTitle: "Extras",
     addonsNote:
-      "A prioridade de um fim de semana completo começa desde 200 €. O valor segue os dias e as horas de cobertura, a rapidez com que precisas dos ficheiros e se queres fotografias, filme ou os dois. Foto e filme juntos demoram mais do que só as fotografias. O filme padrão continua a chegar em {artistFilmWeeks}. São extras de prioridade, por cima da cobertura. Escreve-me como é o encontro e ficas com o valor claro antes do sinal de {deposit}. O voo de drone é à parte: um salto no próprio dia, enquanto já estou marcada para esse dia de festival. Depende do tempo e só onde o espaço aéreo o permite legalmente. Não é a cobertura completa do evento a partir do ar.",
+      "{weekendPriority}. O valor segue os dias e as horas de cobertura, a rapidez com que precisas dos ficheiros e se queres fotografias, filme ou os dois. Foto e filme juntos demoram mais do que só as fotografias. O filme padrão continua a chegar em {artistFilmWeeks}. São extras de prioridade, por cima da cobertura. Escreve-me como é o encontro e ficas com o valor claro antes do sinal de {deposit}. O voo de drone é à parte: um salto no próprio dia, enquanto já estou marcada para esse dia de festival. Depende do tempo e só onde o espaço aéreo o permite legalmente. Não é a cobertura completa do evento a partir do ar.",
     addonsCta: "Perguntar sobre este extra",
     packages: {
       "press-kit": {
@@ -635,7 +635,7 @@ export const pt: Copy = {
       },
       "festival-express-weekend": {
         name: "Prioridade de fim de semana",
-        badge: "Desde 200 €",
+        badge: "Prioridade",
         items: [
           "Cerca de três dias de entrega expressa ou prioritária para o pacote completo",
           "Orçamenta-se pelos dias, pelas horas e se é foto, filme ou os dois",
@@ -669,7 +669,7 @@ export const pt: Copy = {
       { q: "Posso usar as fotografias no press kit e nas plataformas de streaming?", a: "Sim, a utilização promocional está incluída." },
       { q: "Trabalhas com festivais?", a: "Sim, integrada em equipas de conteúdo oficiais ou parceiras, e sempre dentro das regras de fotografia e consentimento de cada festival." },
       { q: "Filmas um videoclipe completo?", a: "Sim, do conceito à edição final. Conta-me a tua ideia e o teu orçamento." },
-      { q: "Quando chegam os clips?", a: "Os clips do set em 48 horas e as fotografias em {artistWeeks}. Os filmes demoram um pouco mais, {festivalFilmSpan} conforme o projeto. Precisas de mais rapidez? A entrega expressa está disponível." },
+      { q: "Quando chegam os clips?", a: "Os clips do set em 48 horas e as fotografias em {artistWeeks}. Os filmes demoram um pouco mais, {festivalFilmSpan} conforme o projeto. Precisas de mais rapidez? A entrega expressa é uma percentagem do pacote com um mínimo ({expressRush})." },
     ],
   },
   places: {

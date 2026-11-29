@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatEuro, formatFrom } from "@/lib/content";
 import { packageDelivery, resolvePackageItems } from "@/lib/delivery";
 import type { LiveSettings, PricedPackage } from "@/lib/pricing";
+import { formatRushBullet, formatRushPriceLabel, priceGuideForItem } from "@/lib/rush-pricing";
 import { cn } from "@/lib/utils";
 
 export function FromPrice({
@@ -16,7 +17,7 @@ export function FromPrice({
   mutedClassName,
 }: {
   locale: string;
-  item: Pick<PricedPackage, "custom" | "listFrom" | "promoFrom" | "unit" | "promoName" | "kind" | "to" | "plus">;
+  item: Pick<PricedPackage, "custom" | "listFrom" | "promoFrom" | "unit" | "promoName" | "kind" | "to" | "plus" | "rushPercent" | "id">;
   offer?: string;
   className?: string;
   mutedClassName?: string;
@@ -32,9 +33,26 @@ export function FromPrice({
   const listFrom = item.listFrom;
   const onOffer = promoFrom != null && listFrom != null && promoFrom < listFrom;
   const addon = item.kind === "addon";
-  const guide = { to: item.to, plus: item.plus };
+  const rushPercent = item.rushPercent;
+  const useRushLabel = addon && rushPercent != null && rushPercent > 0;
+
+  if (useRushLabel) {
+    const label = (amount: number) => formatRushPriceLabel(locale, rushPercent, amount);
+    if (!onOffer) return <p className={className}>{label(listFrom)}</p>;
+    return (
+      <p className={className}>
+        <span className={cn("line-through", mutedClassName)}>{label(listFrom)}</span>
+        <span className="mt-1 block">
+          {label(promoFrom)}
+          {offer ? <span className="ml-2 text-xs font-semibold tracking-[0.14em] uppercase">{offer}</span> : null}
+        </span>
+      </p>
+    );
+  }
+
+  const guide = priceGuideForItem(item);
   const offerGuide =
-    onOffer && item.to != null && promoFrom != null && listFrom != null && listFrom > 0
+    onOffer && !addon && item.to != null && promoFrom != null && listFrom != null && listFrom > 0
       ? { to: Math.max(promoFrom, Math.round((item.to * promoFrom) / listFrom)), plus: item.plus }
       : guide;
   if (!onOffer) {
@@ -85,6 +103,16 @@ export function PackageCards({
       {items.map((item) => {
         const text = copy[item.id];
         if (!text) return null;
+        const min = item.promoFrom ?? item.listFrom;
+        const rushBullet =
+          item.kind === "addon" &&
+          item.rushPercent != null &&
+          item.rushPercent > 0 &&
+          min != null
+            ? formatRushBullet(locale, item.rushPercent, min)
+            : null;
+        const baseLines = resolvePackageItems(text.items, packageDelivery(deliveries, item.id, locale));
+        const lines = rushBullet ? [rushBullet, ...baseLines] : baseLines;
         return (
           <article
             key={item.id}
@@ -105,7 +133,7 @@ export function PackageCards({
               <p className="mt-1 text-sm text-moss">{saveTemplate.replace("{amount}", formatEuro(locale, item.save))}</p>
             ) : null}
             <ul className="mt-4 flex-1 space-y-2 text-sm text-ink/80">
-              {resolvePackageItems(text.items, packageDelivery(deliveries, item.id, locale)).map((line, index) => (
+              {lines.map((line, index) => (
                 <li key={`${item.id}-${index}`}>
                   <TokenText text={line} />
                 </li>

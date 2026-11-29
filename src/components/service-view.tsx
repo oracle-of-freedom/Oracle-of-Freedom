@@ -18,6 +18,7 @@ import type { ReviewPageId } from "@/lib/live-content";
 import { getFilms, getGalleryLayout, getImagesForPage, getReviews } from "@/lib/live-public";
 import { getSettings } from "@/lib/offers";
 import { mergeCatalog, type LiveSettings, type PricedPackage } from "@/lib/pricing";
+import { DEFAULT_RUSH_PERCENT, expressRushForGroup, formatWeekendPriority } from "@/lib/rush-pricing";
 import type { Locale } from "@/i18n/routing";
 import type { Copy } from "@/content/types";
 
@@ -64,15 +65,24 @@ export async function ServiceView({
     (heroId ? gallery.find((image) => image.id === heroId) : undefined) ??
     images.find((image) => !image.id.startsWith("live-")) ??
     images[0];
+  const catalog = mergeCatalog(stored);
   const tokens: Record<string, string> = buildTokenMap(stored.timings);
+  const weekend = catalog.find((item) => item.id === "festival-express-weekend");
   const faqTokens = {
     ...tokens,
     "{festivalFilmSpan}": festivalFilmSpan(locale, stored),
+    "{expressRush}": expressRushForGroup(locale, group, catalog),
+    "{weekendPriority}": weekend
+      ? formatWeekendPriority(
+          locale,
+          weekend.rushPercent ?? DEFAULT_RUSH_PERCENT,
+          weekend.listFrom ?? weekend.from ?? 200,
+        )
+      : "",
     ...(group === "festivals"
       ? { "{artistWeeks}": displayTiming(tokens["{artistWeeks}"] ?? "", locale) }
       : {}),
   };
-  const catalog = mergeCatalog(stored);
   const visible = catalog.filter((item) => item.group === group && item.visible);
   const photos = visible.filter((item) => item.kind === "photo");
   const films = visible.filter((item) => item.kind === "video");
@@ -92,7 +102,7 @@ export async function ServiceView({
       priceSpecification: {
         "@type": "PriceSpecification",
         minPrice: item.promoFrom ?? item.listFrom,
-        ...(item.to != null ? { maxPrice: item.to } : {}),
+        ...(item.kind !== "addon" && item.to != null ? { maxPrice: item.to } : {}),
         priceCurrency: "EUR",
       },
     }));
@@ -234,7 +244,8 @@ export async function ServiceView({
           />
           <PackageSection
             title={copy.addonsTitle || (locale === "en" ? "Express delivery" : locale === "es" ? "Entrega exprés" : "Entrega expressa")}
-            note={copy.addonsNote}
+            note={copy.addonsNote ? applyTokens(copy.addonsNote, faqTokens) : undefined}
+            noteResolved
             locale={locale}
             items={addons}
             copy={copy.packages}
@@ -401,6 +412,7 @@ export async function ServiceView({
 function PackageSection({
   title,
   note,
+  noteResolved,
   locale,
   items,
   copy,
@@ -417,6 +429,8 @@ function PackageSection({
 }: {
   title: string;
   note?: string;
+  /** When true, `note` is already token-substituted and should render as plain text. */
+  noteResolved?: boolean;
   locale: Locale;
   items: PricedPackage[];
   copy: ServiceCopy["packages"];
@@ -437,7 +451,7 @@ function PackageSection({
       <h2 className="font-serif text-4xl first:text-4xl">{title}</h2>
       {note ? (
         <p className="mt-4 max-w-3xl text-ink/80">
-          <TokenText text={note} />
+          {noteResolved ? note : <TokenText text={note} />}
         </p>
       ) : null}
       <div className="mt-8">

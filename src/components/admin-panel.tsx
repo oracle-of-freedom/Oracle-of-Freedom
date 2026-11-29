@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { deletePromo, savePrices, savePromo, type ActionState } from "@/app/admin/actions";
 import { promoStatus, type CatalogItem, type LiveSettings, type Promo, type StorageMode } from "@/lib/pricing";
+import { DEFAULT_RUSH_PERCENT, isRushAddon } from "@/lib/rush-pricing";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 
@@ -224,17 +225,24 @@ export function AdminPanel({
                   const visible = saved?.visible ?? true;
                   const lines = deliveryDefaults[item.id] ?? { en: "", es: "", pt: "" };
                   const name = packageNames[item.id] || item.label;
+                  const rush = isRushAddon(item.id);
+                  const rushPercent = saved?.rushPercent ?? DEFAULT_RUSH_PERCENT;
                   return (
                     <div key={item.id} data-package={item.id} className="grid gap-3 border-t border-ink/10 pt-4">
-                      <div className="grid gap-3 sm:grid-cols-[1fr_8rem_auto] sm:items-end">
+                      <div
+                        className={cn(
+                          "grid gap-3 sm:items-end",
+                          rush ? "sm:grid-cols-[1fr_8rem_7rem_auto]" : "sm:grid-cols-[1fr_8rem_auto]",
+                        )}
+                      >
                         <div>
                           <Label htmlFor={`from-${item.id}`}>{name}</Label>
                           <p className="text-xs tracking-[0.12em] text-ink/45 uppercase">
                             {t.prices.kind[item.kind]}
                           </p>
-                          {item.plus ? (
+                          {item.kind !== "addon" && item.plus ? (
                             <p className={cn("text-xs text-ink/55", pane !== "prices" && "max-md:hidden")}>{t.prices.fromPlus(amount)}</p>
-                          ) : item.to ? (
+                          ) : item.kind !== "addon" && item.to ? (
                             <p className={cn("text-xs text-ink/55", pane !== "prices" && "max-md:hidden")}>{t.prices.fromRange(amount, item.to)}</p>
                           ) : null}
                         </div>
@@ -242,8 +250,8 @@ export function AdminPanel({
                           <p className={cn("text-sm text-ink/60", pane !== "prices" && "max-md:hidden")}>{t.prices.quoteOnly}</p>
                         ) : (
                           <div className={cn(pane === "prices" ? "block" : "hidden md:block")}>
-                            <Label htmlFor={`from-${item.id}`} className="sr-only">
-                              {t.prices.eurosFor(name)}
+                            <Label htmlFor={`from-${item.id}`} className={rush ? "text-xs text-ink/70" : "sr-only"}>
+                              {rush ? t.prices.minimumPrice : t.prices.eurosFor(name)}
                             </Label>
                             <Input
                               id={`from-${item.id}`}
@@ -257,6 +265,28 @@ export function AdminPanel({
                             />
                           </div>
                         )}
+                        {rush && !item.custom ? (
+                          <div className={cn(pane === "prices" ? "block" : "hidden md:block")}>
+                            <Label htmlFor={`rush-${item.id}`} className="text-xs text-ink/70">
+                              {t.prices.rushPercent}
+                            </Label>
+                            <div className="relative">
+                              <Input
+                                id={`rush-${item.id}`}
+                                name={`rushPercent:${item.id}`}
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                max={100}
+                                step={1}
+                                defaultValue={rushPercent}
+                                aria-label={t.prices.rushPercentFor(name)}
+                                className="pr-8 text-base"
+                              />
+                              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink/50">%</span>
+                            </div>
+                          </div>
+                        ) : null}
                         <label className={cn("items-center gap-2 pb-3 text-sm", pane === "prices" ? "flex" : "hidden md:flex")}>
                           <input type="checkbox" name={`visible:${item.id}`} defaultChecked={visible} />
                           {t.prices.visible}

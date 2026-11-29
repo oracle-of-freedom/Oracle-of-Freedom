@@ -298,6 +298,10 @@ export function studioCopy(lang: StudioLang) {
         en ? `Shown on the site as from €${amount}–${to}` : `En la web se ve desde €${amount}–${to}`,
       quoteOnly: en ? "Quote only" : "Solo presupuesto",
       eurosFor: (name: string) => (en ? `Euros for ${name}` : `Euros de ${name}`),
+      minimumPrice: en ? "Minimum price" : "Precio mínimo",
+      rushPercent: en ? "Rush percentage" : "Porcentaje urgente",
+      rushPercentFor: (name: string) =>
+        en ? `Rush percentage for ${name}` : `Porcentaje urgente de ${name}`,
       visible: en ? "Show" : "Visible",
       deliveryLine: en ? "Delivery line" : "Plazo de entrega",
       noDelivery: en ? "No delivery line on this card" : "Sin plazo en esta ficha",
@@ -814,6 +818,10 @@ export function studioCopy(lang: StudioLang) {
       password: en ? "The password does not match." : "La contraseña no coincide.",
       wholeEuros: (label: string) =>
         en ? `Enter a whole-euro price for ${label}.` : `Escribe un precio en euros enteros para ${label}.`,
+      rushPercent: (label: string) =>
+        en
+          ? `Enter a whole rush percentage from 0 to 100 for ${label}.`
+          : `Escribe un porcentaje urgente entero de 0 a 100 para ${label}.`,
       prices: en ? "The prices could not be saved." : "No se pudieron guardar los precios.",
       promoName: en ? "Give the promotion a name." : "Ponle un nombre a la promoción.",
       promoAmount: en ? "The discount has to be a whole number." : "El descuento tiene que ser un número entero.",
