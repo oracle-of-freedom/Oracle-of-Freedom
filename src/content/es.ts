@@ -41,78 +41,112 @@ const budgets = {
 export const es: Copy = {
   meta: {
     home: {
-      title: "Oracle of Freedom · Foto y vídeo en Europa y América Latina",
+      title: "Oracle of Freedom · Fotógrafa en Torrevieja, España y Portugal",
       description:
-        "Foto y vídeo para espíritus libres. Sesiones en Europa y América Latina. Una boda o un festival en otro lugar se consulta pronto, para preparar el viaje.",
-      keywords: "fotógrafa Europa; fotógrafa América Latina; foto y vídeo bodas; fotógrafa de festivales",
+        "Fotógrafa y videógrafa en Torrevieja, la Costa Blanca, España y Portugal. Luz suave para espíritus libres, encuentros sagrados y lugares con alma de verdad.",
+      keywords: "fotógrafa Torrevieja; fotógrafa Costa Blanca; fotógrafa España; fotógrafa Portugal",
     },
     about: {
-      title: "Sobre Agota · Europa y América Latina",
-      description: "Conoce a Agota Urbikaite. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad.",
-      keywords: "Agota Urbikaite fotógrafa; fotógrafa natural; Europa; América Latina",
+      title: "Sobre Agota · Torrevieja, España y Portugal",
+      description:
+        "Conoce a Agota Urbikaite, fotógrafa y cineasta con base en Torrevieja, en la Costa Blanca, que trabaja en España y Portugal con espíritus libres todo el año.",
+      keywords: "Agota Urbikaite fotógrafa; fotógrafa Torrevieja; Costa Blanca; España; Portugal",
     },
     people: {
-      title: "Personas · Retratos y bodas íntimas boho",
-      description: "Retratos y bodas íntimas boho. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad. Sesiones desde 175 €.",
-      keywords: "Europa; América Latina; boda boho",
+      title: "Personas · Retratos y bodas boho en España y Portugal",
+      description:
+        "Fotógrafa de retratos y bodas íntimas boho en Torrevieja, la Costa Blanca, España y Portugal. Luz suave, círculos pequeños y momentos reales desde 175 €.",
+      keywords: "Torrevieja; Costa Blanca; fotógrafa de bodas boho España; Portugal",
     },
     portraits: {
-      title: "Sesión de pareja y preboda · Europa y América Latina",
+      title: "Fotógrafa de parejas · Torrevieja y Costa Blanca",
       description:
-        "Sesiones de retrato para una persona, una pareja, una familia o amigos. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad. Naturales, sin poses rígidas. Desde 175 €.",
-      keywords: "Europa; América Latina; pedida de mano",
+        "Fotógrafa de parejas y retratos en Torrevieja y por la Costa Blanca. Luz suave, momentos naturales y cero poses rígidas. Sesiones disponibles desde 175 €.",
+      keywords: "fotógrafa de parejas Torrevieja; sesión de preboda Costa Blanca; retratos España",
     },
     elopements: {
-      title: "Fotógrafa de elopements boho · Europa y América Latina",
-      description: "Elopements íntimos. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad. Círculos pequeños, hasta unas 30 personas. Desde 690 €.",
-      keywords: "Europa; América Latina; boda íntima fotógrafa",
+      title: "Fotógrafa de elopements boho · España y Portugal",
+      description:
+        "Fotógrafa de elopements boho en España y Portugal. Círculos íntimos, votos descalzos y lugares salvajes o de costa, hasta 30 invitados. Desde 690 €.",
+      keywords: "elopement boho España; fotógrafa de elopements Portugal; boda íntima España",
     },
     experiences: {
-      title: "Experiencias · Retiros, festivales y artistas",
-      description: "Retiros, festivales, DJs y artistas de fuego. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad.",
-      keywords: "Europa; América Latina",
+      title: "Experiencias · Retiros, festivales y artistas en España y Portugal",
+      description:
+        "Fotógrafa de retiros, festivales y artistas en España y Portugal. Cobertura con consentimiento para encuentros que se sienten libres. Jornada desde 190 €.",
+      keywords: "fotógrafa de retiros España; fotógrafa de festivales Portugal",
     },
     retreats: {
-      title: "Fotógrafa de retiros · Europa y América Latina",
-      description: "Foto y vídeo de retiros. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad. Con consentimiento y licencia comercial. Desde 400 €/día.",
-      keywords: "Europa; América Latina; videógrafa retiros",
+      title: "Fotógrafa de retiros · España y Portugal",
+      description:
+        "Fotógrafa y videógrafa de retiros en España y Portugal. Cobertura con consentimiento y licencia comercial incluida para tu marketing. Desde 400 € al día.",
+      keywords: "fotógrafa de retiros España; videógrafa de retiros Portugal",
     },
     festivals: {
-      title: "Fotógrafa de festivales y DJs · Europa y América Latina",
-      description: "Fotos de prensa, clips de sets, retratos de fuego y videoclips. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad. Desde 190 €.",
-      keywords: "Europa; América Latina; videoclip",
+      title: "Fotógrafa de festivales y DJs · España y Portugal",
+      description:
+        "Fotógrafa de festivales, DJs y fire shows en España y Portugal. Fotos de prensa, sets en directo, retratos de fuego y videoclips. Jornada desde 190 €.",
+      keywords: "fotógrafa de festivales España; fotógrafa de DJs Portugal; fotografía de fire show",
     },
     places: {
-      title: "Fotógrafa de eco-alojamientos · Europa y América Latina",
+      title: "Fotógrafa de eco-alojamientos · España y Portugal",
       description:
-        "Fotos y reels para eco-quintas, surf houses y alojamientos boutique. Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad. Desde 475 €.",
-      keywords: "Europa; América Latina; fotos para casa rural",
+        "Fotógrafa de eco-alojamientos en España y Portugal. Fotos y reels para surf houses y lugares boutique conscientes. Contenido listo para huéspedes desde 475 €.",
+      keywords: "fotógrafa de eco-alojamientos España; fotos para alojamientos Portugal",
     },
     portfolio: {
-      title: "Portfolio · Oracle of Freedom",
-      description: "Momentos reales de las almas indómitas. Retratos, encuentros, festivales, fuego, DJs y vídeo.",
-      keywords: "portfolio Agota Urbikaite; fotógrafa boho; Europa; América Latina",
+      title: "Portafolio · Torrevieja, España, Portugal y más",
+      description:
+        "Portafolio desde Torrevieja, la Costa Blanca, España, Portugal y otros viajes: retratos, encuentros, festivales, fuego, DJs y vídeo de Agota Urbikaite.",
+      keywords: "portafolio Agota Urbikaite; portafolio fotógrafa Torrevieja; España; Portugal",
     },
     journal: {
       title: "Journal · Guías para espíritus libres",
       description:
-        "Guías para un elopement boho en Portugal, fotografiar un retiro para llenar el siguiente, y sesiones de pareja en Ericeira y Sintra.",
+        "Guías para un elopement boho en Portugal, fotografiar un retiro para que se llene el siguiente y rincones para parejas en Ericeira y Sintra con luz dorada.",
       keywords: "elopement boho Algarve; sesión de pareja Lisboa; fotografía de retiros",
     },
     inquire: {
-      title: "Contacto · Oracle of Freedom",
-      description: "Cuéntame tu historia: fecha, lugar y sueño. Respondo en 48 horas. También por WhatsApp o email.",
-      keywords: "contactar fotógrafa; Europa; América Latina",
+      title: "Contacto · Fotógrafa en Torrevieja y Costa Blanca",
+      description:
+        "Cuéntame tu historia: fecha, lugar y sueño en Torrevieja, la Costa Blanca, España, Portugal o más lejos. Respuesta personal en 48 horas por WhatsApp o email.",
+      keywords: "contactar fotógrafa Torrevieja; reservar fotógrafa España; Portugal",
     },
     book: {
       title: "Reserva una llamada · Oracle of Freedom",
-      description: "Elige una hora para conocer a la fotógrafa y videógrafa Agota Urbikaite.",
-      keywords: "reservar Agota Urbikaite; Europa; América Latina",
+      description:
+        "Elige una hora para hablar con la fotógrafa y videógrafa Agota Urbikaite sobre tu sesión en Torrevieja, la Costa Blanca, España o Portugal, en una llamada breve.",
+      keywords: "reservar Agota Urbikaite; Torrevieja; España; Portugal",
     },
     privacy: {
       title: "Privacidad · Oracle of Freedom",
-      description: "Cómo Oracle of Freedom usa los datos del formulario, las cookies y los vídeos incrustados. Un aviso breve de RGPD.",
+      description:
+        "Cómo Oracle of Freedom usa los datos del formulario, las cookies y los vídeos incrustados. Un aviso breve de RGPD para visitantes en cualquier idioma.",
       keywords: "privacidad Oracle of Freedom; RGPD",
+    },
+    torrevieja: {
+      title: "Fotógrafa en Torrevieja y Costa Blanca · Oracle of Freedom",
+      description:
+        "Fotógrafa y videógrafa en Torrevieja y la Costa Blanca. Parejas, elopements, retiros y festivales junto al Mediterráneo, todo en manos de una sola persona.",
+      keywords: "fotógrafa Torrevieja; videógrafa Costa Blanca; fotógrafa Alicante",
+    },
+    spainElopements: {
+      title: "Fotógrafa de elopements boho en España · Oracle of Freedom",
+      description:
+        "Fotógrafa de elopements boho por toda España. Lugares de costa y salvajes para bodas pequeñas, votos y días descalzos que se sienten libres y cercanos.",
+      keywords: "fotógrafa de elopements España; boda boho España; elopement Costa Blanca",
+    },
+    portugalElopements: {
+      title: "Fotógrafa de parejas y elopements en Portugal · Oracle of Freedom",
+      description:
+        "Fotógrafa de parejas y elopements en Portugal. Ericeira, Sintra, la costa del Algarve y lugares salvajes para días de espíritu libre con luz atlántica.",
+      keywords: "fotógrafa de elopements Portugal; fotógrafa de parejas Ericeira; elopement Algarve",
+    },
+    costaRica: {
+      title: "Portafolio de Costa Rica · Retiros, parejas y festivales",
+      description:
+        "Portafolio de Costa Rica: retiros, parejas, festivales y lugares fotografiados allí. Trabajos anteriores y historias de la fotógrafa Agota Urbikaite.",
+      keywords: "fotógrafa de retiros Costa Rica; fotografía de festivales Costa Rica; fotos de pareja Costa Rica",
     },
   },
   a11y: {
@@ -263,7 +297,8 @@ export const es: Copy = {
   },
   portraits: {
     eyebrow: "Sesiones de retrato",
-    title: "Para quienes van descalzos, arden y viven libres.",
+    title: "Fotógrafa de parejas y retratos en Torrevieja y la Costa Blanca",
+    tagline: "Para quienes van descalzos, arden y viven libres.",
     subtitle: "Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad.",
     dek: "Una sesión para ti, para dos o para la gente que quieres. Personas, parejas, preboda, familias y amigos.",
     cta: "Reservar sesión",
@@ -342,7 +377,8 @@ export const es: Copy = {
   },
   elopements: {
     eyebrow: "Bodas boho y elopements",
-    title: "Para quienes van descalzos, arden y viven libres.",
+    title: "Fotógrafa de elopements boho en España y Portugal",
+    tagline: "Para quienes van descalzos, arden y viven libres.",
     subtitle: "Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad.",
     dek: "Votos descalzos. Unas pocas personas que amáis. Un día que se siente como libertad.",
     cta: "Consultar mi fecha",
@@ -444,7 +480,8 @@ export const es: Copy = {
   },
   retreats: {
     eyebrow: "Retiros y encuentros",
-    title: "Para quienes van descalzos, arden y viven libres.",
+    title: "Fotógrafa de retiros en España y Portugal",
+    tagline: "Para quienes van descalzos, arden y viven libres.",
     subtitle: "Sesiones en Europa y América Latina. Si el evento es en otro lugar, escríbeme pronto para que pueda comprobar mi disponibilidad.",
     dek: "Tu próximo retiro se vende con la sensación del anterior. Vamos a capturarla.",
     cta: "Planificar la cobertura de mi retiro",

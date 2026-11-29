@@ -26,6 +26,8 @@ export type GalleryImage = {
   alt: Record<Locale, string>;
   /** Location or event line. Pages render it under the photo when set. */
   caption?: Record<Locale, string>;
+  /** Place tags for location and regional portfolio pages. */
+  locations?: string[];
   source: string;
 };
 

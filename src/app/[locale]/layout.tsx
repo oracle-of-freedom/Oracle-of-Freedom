@@ -14,6 +14,7 @@ import { WhatsAppButton } from "@/components/whatsapp-button";
 import { getCopy } from "@/content";
 import { routing } from "@/i18n/routing";
 import { htmlLang, settings, siteUrl } from "@/lib/content";
+import { professionalServiceSchema } from "@/lib/business-schema";
 import "../globals.css";
 
 const serif = DM_Serif_Display({
@@ -52,7 +53,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-// Unknown single-segment paths (including /cover-wide.jpg when it is not a
+// Unknown single-segment paths (including /palm-fronds-sunset-silhouette-wide.jpg when it is not a
 // public file) must 404 here. Rendering them calls next-intl requestLocale,
 // which reads headers() and turns this static route into a runtime 500.
 export const dynamicParams = false;
@@ -117,16 +118,7 @@ export default async function LocaleLayout({
           <JsonLd
             data={{
               "@context": "https://schema.org",
-              "@type": "ProfessionalService",
-              name: settings.brand,
-              url: siteUrl(),
-              email: settings.email,
-              image: `${siteUrl()}/images/portfolio/cover-wide.jpg`,
-              founder: { "@type": "Person", name: settings.founder },
-              areaServed: ["Europe", "Latin America"],
-              sameAs: [settings.instagramUrl],
-              priceRange: "€€",
-              description: copy.meta.home.description,
+              ...professionalServiceSchema(copy.meta.home.description),
             }}
           />
           <Analytics />

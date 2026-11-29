@@ -6,6 +6,8 @@ export type BudgetOption = { value: string; label: string };
 export type ServiceCopy = {
   eyebrow: string;
   title: string;
+  /** Brand voice line under the searchable H1. */
+  tagline?: string;
   subtitle?: string;
   dek: string;
   cta: string;

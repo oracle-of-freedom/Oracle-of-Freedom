@@ -41,81 +41,112 @@ const budgets = {
 export const en: Copy = {
   meta: {
     home: {
-      title: "Oracle of Freedom · Photo & film in Europe and Latin America",
+      title: "Oracle of Freedom · Photographer in Torrevieja, Spain & Portugal",
       description:
-        "Photo and film for free spirits. Sessions across Europe and Latin America. A wedding or festival somewhere else is a reason to write soon, so the trip can be shaped.",
-      keywords: "photographer Europe; photographer Latin America; wedding photographer; festival photographer",
+        "Photographer and videographer in Torrevieja, the Costa Blanca, Spain and Portugal. Soft light for free spirits, sacred gatherings and places with soul.",
+      keywords: "photographer Torrevieja; photographer Costa Blanca; photographer Spain; photographer Portugal",
     },
     about: {
-      title: "About Agota · Europe and Latin America",
-      description: "Meet Agota Urbikaite. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability.",
-      keywords: "Agota Urbikaite photographer; candid photographer; Europe; Latin America",
+      title: "About Agota · Torrevieja, Spain and Portugal",
+      description:
+        "Meet Agota Urbikaite, photographer and filmmaker based in Torrevieja on the Costa Blanca, working across Spain and Portugal with free spirits every season.",
+      keywords: "Agota Urbikaite photographer; Torrevieja photographer; Costa Blanca; Spain; Portugal",
     },
     people: {
-      title: "People · Portraits & Intimate Boho Weddings",
-      description: "Portraits and intimate boho weddings. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability. Sessions from €175.",
-      keywords: "Europe; Latin America; boho wedding photographer",
+      title: "People · Portraits & Boho Weddings in Spain and Portugal",
+      description:
+        "Portrait and intimate boho wedding photographer in Torrevieja, the Costa Blanca, Spain and Portugal. Soft light, small circles, real moments from €175.",
+      keywords: "Torrevieja; Costa Blanca; boho wedding photographer Spain; Portugal",
     },
     portraits: {
-      title: "Couples & Engagement Photographer · Europe and Latin America",
+      title: "Couple Photographer · Torrevieja & Costa Blanca",
       description:
-        "Portrait sessions for one person, a couple, a family or friends. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability. Natural, no stiff posing. From €175.",
-      keywords: "Europe; Latin America; proposal photographer",
+        "Couple and portrait photographer in Torrevieja and along the Costa Blanca. Soft light, natural moments, no stiff posing. Sessions available from €175.",
+      keywords: "couple photographer Torrevieja; engagement photographer Costa Blanca; portrait Spain",
     },
     elopements: {
-      title: "Boho Elopement Photographer · Europe and Latin America",
-      description: "Intimate boho elopements. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability. Small circles, up to about 30 guests. From €690.",
-      keywords: "Europe; Latin America; intimate wedding photographer",
+      title: "Boho Elopement Photographer · Spain and Portugal",
+      description:
+        "Boho elopement photographer in Spain and Portugal. Intimate circles, barefoot vows, coastal and wild places for up to 30 guests. Starting prices from €690.",
+      keywords: "boho elopement Spain; elopement photographer Portugal; intimate wedding Spain",
     },
     experiences: {
-      title: "Experiences · Retreats, Festivals & Artists",
-      description: "Retreats, festivals, DJs and fire artists. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability.",
-      keywords: "Europe; Latin America",
+      title: "Experiences · Retreats, Festivals & Artists in Spain & Portugal",
+      description:
+        "Retreat, festival and artist photographer in Spain and Portugal. Consent-first coverage for gatherings that feel free. Full days start from €190 onward.",
+      keywords: "retreat photographer Spain; festival photographer Portugal",
     },
     retreats: {
-      title: "Retreat Photographer · Europe and Latin America",
-      description: "Retreat photo and film. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability. Consent-first, commercial licence included. From €400/day.",
-      keywords: "Europe; Latin America; retreat videographer",
+      title: "Retreat Photographer · Spain and Portugal",
+      description:
+        "Retreat photographer and filmmaker in Spain and Portugal. Consent-first coverage with a commercial licence included for your marketing. From €400/day.",
+      keywords: "retreat photographer Spain; retreat videographer Portugal",
     },
     festivals: {
-      title: "Festival & DJ Photographer · Europe and Latin America",
-      description: "Press shots, live sets, fire portraits and music videos. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability. From €190.",
-      keywords: "Europe; Latin America; music video",
+      title: "Festival & DJ Photographer · Spain and Portugal",
+      description:
+        "Festival, DJ and fire-show photographer in Spain and Portugal. Press shots, live sets, fire portraits and music clips. Full days start from €190 onward.",
+      keywords: "festival photographer Spain; DJ photographer Portugal; fire show photography",
     },
     places: {
-      title: "Eco-Stay Photographer · Europe and Latin America",
+      title: "Eco-Stay Photographer · Spain and Portugal",
       description:
-        "Photos and reels for eco-quintas, surf houses and boutique stays. Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability. From €475.",
-      keywords: "Europe; Latin America; Airbnb photographer",
+        "Eco-stay photographer in Spain and Portugal. Photos and reels for surf houses and conscious boutique places. Guest-ready days start from €475 onwards.",
+      keywords: "eco stay photographer Spain; Airbnb photographer Portugal",
     },
     portfolio: {
-      title: "Portfolio · Oracle of Freedom",
+      title: "Portfolio · Torrevieja, Spain, Portugal & Beyond",
       description:
-        "Real moments of the wild ones. Portraits, gatherings, festivals, fire, DJs and film.",
-      keywords: "Agota Urbikaite portfolio; boho photographer portfolio; Europe; Latin America",
+        "Portfolio from Torrevieja, the Costa Blanca, Spain, Portugal and past shoots abroad: portraits, gatherings, festivals, fire, DJs and film by Agota Urbikaite.",
+      keywords: "Agota Urbikaite portfolio; Torrevieja photographer portfolio; Spain; Portugal",
     },
     journal: {
       title: "Journal · Guides for Free Spirits",
       description:
-        "Guides for eloping in Portugal, photographing a retreat so it sells, and golden-hour couple spots around Ericeira and Sintra.",
+        "Guides for eloping in Portugal, photographing a retreat so it sells, and golden-hour couple spots around Ericeira and Sintra on the Atlantic coastline.",
       keywords: "Algarve elopement guide; Lisbon couple photoshoot; retreat photography tips",
     },
     inquire: {
-      title: "Inquire · Oracle of Freedom",
+      title: "Inquire · Photographer in Torrevieja, Spain & Portugal",
       description:
-        "Tell me your story: date, place and dream. I reply within 48 hours. WhatsApp or email welcome.",
-      keywords: "book photographer; contact Oracle of Freedom; Europe; Latin America",
+        "Tell me your story: date, place and dream in Torrevieja, Spain, Portugal or further afield. Expect a personal reply within 48 hours by WhatsApp or email.",
+      keywords: "contact photographer Torrevieja; book photographer Spain; Portugal",
     },
     book: {
       title: "Book a call · Oracle of Freedom",
-      description: "Choose a time to meet photographer and filmmaker Agota Urbikaite.",
-      keywords: "book Agota Urbikaite; Europe; Latin America",
+      description:
+        "Choose a time to meet photographer and filmmaker Agota Urbikaite for a call about your session in Torrevieja, Spain or Portugal. Soft light throughout.",
+      keywords: "book Agota Urbikaite; Torrevieja; Spain; Portugal",
     },
     privacy: {
       title: "Privacy · Oracle of Freedom",
       description:
-        "How Oracle of Freedom uses inquiry details, cookies and embedded video. A short GDPR notice.",
+        "How Oracle of Freedom uses inquiry details, cookies and embedded video. A short GDPR notice for visitors reading in every language. Soft light throughout.",
       keywords: "Oracle of Freedom privacy; GDPR",
+    },
+    torrevieja: {
+      title: "Photographer in Torrevieja & Costa Blanca · Oracle of Freedom",
+      description:
+        "Photographer and videographer in Torrevieja and the Costa Blanca. Couples, elopements, retreats and festivals by the Mediterranean, all from one person.",
+      keywords: "photographer Torrevieja; videographer Costa Blanca; Alicante photographer",
+    },
+    spainElopements: {
+      title: "Boho Elopement Photographer in Spain · Oracle of Freedom",
+      description:
+        "Boho elopement photographer across Spain. Intimate coastal and wild places for small weddings, vows and barefoot days that feel free, close and unhurried.",
+      keywords: "elopement photographer Spain; boho wedding Spain; Costa Blanca elopement",
+    },
+    portugalElopements: {
+      title: "Couple & Elopement Photographer in Portugal · Oracle of Freedom",
+      description:
+        "Couple and elopement photographer in Portugal. Ericeira, Sintra, the Algarve coast and wild places for free-spirited days in Atlantic light. Honest frames only.",
+      keywords: "elopement photographer Portugal; couple photographer Ericeira; Algarve elopement",
+    },
+    costaRica: {
+      title: "Costa Rica Portfolio · Retreats, Couples & Festivals",
+      description:
+        "Costa Rica portfolio: retreats, couples, festivals and places photographed in Costa Rica. Past shoots and stories from photographer Agota Urbikaite, kept here.",
+      keywords: "Costa Rica retreat photographer; Costa Rica festival photography; Costa Rica couple photos",
     },
   },
   a11y: {
@@ -285,7 +316,8 @@ export const en: Copy = {
   },
   portraits: {
     eyebrow: "Portrait sessions",
-    title: "For the barefoot, the fire-lit and the free.",
+    title: "Couple and portrait photographer in Torrevieja and the Costa Blanca",
+    tagline: "For the barefoot, the fire-lit and the free.",
     subtitle: "Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability.",
     dek: "One session for you, for two, or for the people you love. Individuals, couples, engagement, families and friends.",
     cta: "Book your session",
@@ -372,7 +404,8 @@ export const en: Copy = {
   },
   elopements: {
     eyebrow: "Boho weddings & elopements",
-    title: "For the barefoot, the fire-lit and the free.",
+    title: "Boho elopement photographer in Spain and Portugal",
+    tagline: "For the barefoot, the fire-lit and the free.",
     subtitle: "Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability.",
     dek: "Barefoot vows. A handful of people you love. A day that feels like freedom.",
     cta: "Check my date",
@@ -475,7 +508,8 @@ export const en: Copy = {
   },
   retreats: {
     eyebrow: "Retreats & gatherings",
-    title: "For the barefoot, the fire-lit and the free.",
+    title: "Retreat photographer in Spain and Portugal",
+    tagline: "For the barefoot, the fire-lit and the free.",
     subtitle: "Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability.",
     dek: "Your next retreat sells on the feeling of the last one. Let's capture it.",
     cta: "Plan your retreat coverage",
