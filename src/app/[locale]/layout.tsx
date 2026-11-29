@@ -43,6 +43,9 @@ export const metadata: Metadata = {
   applicationName: "Oracle of Freedom",
   authors: [{ name: settings.founder, url: settings.instagramUrl }],
   creator: settings.founder,
+  verification: {
+    google: "prUjHBgmmFRSuRMxU1P6Vdc2_n_xlSbalDmjI_T7Tn8",
+  },
 };
 
 export function generateStaticParams() {
