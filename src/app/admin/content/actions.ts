@@ -26,6 +26,7 @@ import {
   type GalleryStyle,
   type LiveContent,
   type LocalText,
+  type WorkedWithClient,
 } from "@/lib/live-content";
 import { readLiveContent, writeLiveContent } from "@/lib/live-content-store";
 import { bundledFilms, bundledReviews, editableBundledPhotos } from "@/lib/live-public";
@@ -457,4 +458,102 @@ export async function resetGalleryLayout(formData: FormData) {
     if (!content.galleryLayouts) content.galleryLayouts = {};
     delete content.galleryLayouts[page];
   });
+}
+
+type WorkedWithRowInput = {
+  id: string;
+  name: string;
+  url?: string;
+  logoMediaId?: string;
+  logoContentType?: string;
+};
+
+function parseWorkedWithRows(raw: string): { rows: WorkedWithRowInput[]; error?: "save" | "url" } {
+  try {
+    const list = JSON.parse(raw) as unknown;
+    if (!Array.isArray(list)) return { rows: [], error: "save" };
+    const rows: WorkedWithRowInput[] = [];
+    for (const item of list) {
+      if (!item || typeof item !== "object") continue;
+      const row = item as Record<string, unknown>;
+      const id = String(row.id || "").trim().slice(0, 64);
+      const name = String(row.name || "").trim().slice(0, LIMITS.workedWithClientName);
+      const urlRaw = String(row.url || "").trim().slice(0, LIMITS.workedWithClientUrl);
+      let url = "";
+      if (urlRaw) {
+        try {
+          const parsed = new URL(urlRaw);
+          if (parsed.protocol !== "https:") return { rows: [], error: "url" };
+          url = parsed.toString();
+        } catch {
+          return { rows: [], error: "url" };
+        }
+      }
+      const logoMediaId = isMediaId(row.logoMediaId) ? row.logoMediaId : "";
+      const logoContentType = String(row.logoContentType || "").trim().toLowerCase();
+      const logoTypeOk =
+        !logoContentType ||
+        logoContentType === "image/png" ||
+        logoContentType === "image/jpeg" ||
+        logoContentType === "image/webp" ||
+        logoContentType === "image/svg+xml";
+      if (!name || !/^[A-Za-z0-9-]{8,64}$/.test(id) || !logoTypeOk) return { rows: [], error: "save" };
+      rows.push({
+        id,
+        name,
+        ...(url ? { url } : {}),
+        ...(logoMediaId ? { logoMediaId } : {}),
+        ...(logoContentType ? { logoContentType } : {}),
+      });
+    }
+    return { rows: rows.slice(0, LIMITS.workedWithClients) };
+  } catch {
+    return { rows: [], error: "save" };
+  }
+}
+
+export async function saveWorkedWith(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await guard();
+  const t = studioCopy(await studioLang());
+  const enabled = checked(formData, "enabled");
+  const originalLogos = checked(formData, "originalLogos");
+  const label = localField(formData, "label", LIMITS.workedWithLabel);
+  const parsedRows = parseWorkedWithRows(String(formData.get("clients") || ""));
+  if (parsedRows.error === "url") return { error: t.content.errors.url };
+  if (parsedRows.error === "save") return { error: t.content.errors.save };
+  const rows = parsedRows.rows;
+
+  let deleted: string[] = [];
+  const result = await change((content) => {
+    const before = new Set(
+      content.workedWith.clients
+        .map((client) => client.logoMediaId)
+        .filter((value): value is string => Boolean(value)),
+    );
+    const nextClients: WorkedWithClient[] = rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      ...(row.url ? { url: row.url } : {}),
+      ...(row.logoMediaId ? { logoMediaId: row.logoMediaId } : {}),
+      ...(row.logoContentType ? { logoContentType: row.logoContentType } : {}),
+    }));
+    const kept = new Set(
+      nextClients
+        .map((client) => client.logoMediaId)
+        .filter((value): value is string => Boolean(value)),
+    );
+    deleted = [...before].filter((id) => !kept.has(id));
+    content.workedWith = {
+      enabled,
+      originalLogos,
+      label,
+      clients: nextClients,
+    };
+  });
+  if (result?.error) return result;
+  await Promise.all(deleted.map((id) => deleteMedia(id).catch(() => undefined)));
+  return result;
 }

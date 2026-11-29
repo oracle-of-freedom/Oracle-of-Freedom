@@ -7,6 +7,7 @@ import type { StaticPathname } from "@/i18n/routing";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { OmMark } from "@/components/om-mark";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 export type NavItem = { href: StaticPathname; label: string };
@@ -55,7 +56,12 @@ export function SiteHeader({
           <LanguageSwitcher locale={locale} />
         </div>
         <Button asChild size="sm" className="hidden lg:inline-flex">
-          <Link href={inquire.href}>{inquire.label}</Link>
+          <Link
+            href={inquire.href}
+            onClick={() => trackEvent({ name: "Enquire button", props: { placement: "header_desktop", locale } })}
+          >
+            {inquire.label}
+          </Link>
         </Button>
         <button
           type="button"
@@ -84,7 +90,13 @@ export function SiteHeader({
             <div className="mt-6 flex items-center justify-between">
               <LanguageSwitcher locale={locale} tone="light" />
               <Button asChild variant="light">
-                <Link href={inquire.href} onClick={() => setOpen(false)}>
+                <Link
+                  href={inquire.href}
+                  onClick={() => {
+                    trackEvent({ name: "Enquire button", props: { placement: "header_mobile", locale } });
+                    setOpen(false);
+                  }}
+                >
                   {inquire.label}
                 </Link>
               </Button>

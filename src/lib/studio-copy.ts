@@ -589,6 +589,12 @@ export function studioCopy(lang: StudioLang) {
             ? "Upload a film from your computer, or paste a YouTube or Instagram link, and choose where it plays."
             : "Sube un vídeo desde tu ordenador, o pega un enlace de YouTube o Instagram, y elige dónde se reproduce.",
         },
+        workedWith: {
+          title: en ? "Worked with" : "He trabajado con",
+          body: en
+            ? "Switch the homepage strip on, set its label, and add the names and logos in the order you want."
+            : "Activa la franja de la portada, define su etiqueta y añade nombres y logos en el orden que quieras.",
+        },
         layouts: {
           title: en ? "Gallery layouts" : "Diseños de galería",
           body: en
@@ -790,6 +796,26 @@ export function studioCopy(lang: StudioLang) {
         add: en ? "Add film" : "Añadir vídeo",
         saved: en ? "Saved. It is on the site within a minute." : "Guardado. Está en el sitio en menos de un minuto.",
       },
+      workedWith: {
+        title: en ? "Worked with" : "He trabajado con",
+        intro: en
+          ? "This strip appears on the homepage between Featured work and Kind words."
+          : "Esta franja aparece en la portada entre Trabajo destacado y Reseñas.",
+        show: en ? "Show on homepage" : "Mostrar en la portada",
+        originalLogos: en ? "Show logos in original colours" : "Mostrar logos en sus colores originales",
+        label: en ? "Section label (optional)" : "Etiqueta de la sección (opcional)",
+        labelDefault: en ? "Worked with" : "Hemos trabajado con",
+        clients: en ? "Clients" : "Clientes",
+        empty: en ? "No clients yet." : "Aún no hay clientes.",
+        add: en ? "Add client" : "Añadir cliente",
+        save: en ? "Save" : "Guardar",
+        drag: en ? "Drag to reorder" : "Arrastra para reordenar",
+        name: en ? "Name" : "Nombre",
+        link: en ? "Link (optional)" : "Enlace (opcional)",
+        logo: en ? "Logo (optional)" : "Logo (opcional)",
+        addLogo: en ? "Add" : "Añadir",
+        removeLogo: en ? "Remove" : "Quitar",
+      },
       errors: {
         quote: en ? "Paste the review first." : "Pega primero la reseña.",
         pages: en ? "Tick at least one page." : "Marca al menos una página.",
@@ -810,6 +836,10 @@ export function studioCopy(lang: StudioLang) {
         videoUpload: en
           ? "The film could not be uploaded. Try a smaller MP4."
           : "No se pudo subir el vídeo. Prueba un MP4 más pequeño.",
+        logoUpload: en
+          ? "The logo could not be uploaded. Use PNG, JPG, SVG or WebP up to 1 MB."
+          : "No se pudo subir el logo. Usa PNG, JPG, SVG o WebP de hasta 1 MB.",
+        url: en ? "Use a valid https URL." : "Usa una URL válida con https.",
         photos: en ? "Choose at least one photo first." : "Elige primero al menos una foto.",
         save: en ? "It could not be saved." : "No se pudo guardar.",
       },

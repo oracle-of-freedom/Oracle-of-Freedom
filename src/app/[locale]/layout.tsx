@@ -106,6 +106,8 @@ export default async function LocaleLayout({
             text={copy.whatsapp.general}
             codeLabel={copy.form.promoCode}
             wishLabel={copy.form.wish}
+            placement="floating"
+            locale={locale}
           />
           <CookieBanner
             text={copy.cookies.text}

@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { InquiryForm } from "@/components/inquiry-form";
 import { StayBanners } from "@/components/stay-banners";
+import { TrackedAnchor } from "@/components/tracked-anchor";
 import { TokenText } from "@/components/token-text";
 import { WhatsAppLink } from "@/components/whatsapp-link";
 import { getCopy } from "@/content";
@@ -96,16 +97,29 @@ export default async function InquirePage({
       <aside className="h-fit rounded-3xl bg-clay/50 p-6 md:sticky md:top-24">
         <h2 className="font-serif text-3xl">{copy.inquire.prefer}</h2>
         <p className="mt-4">
-          <WhatsAppLink text={copy.whatsapp.general} codeLabel={copy.form.promoCode} wishLabel={copy.form.wish} className="text-terracotta-ink underline underline-offset-4">
+          <WhatsAppLink
+            text={copy.whatsapp.general}
+            codeLabel={copy.form.promoCode}
+            wishLabel={copy.form.wish}
+            placement="inquire_sidebar"
+            locale={loc}
+            className="text-terracotta-ink underline underline-offset-4"
+          >
             WhatsApp
             {settings.whatsappIsPlaceholder ? ` (${settings.whatsappDisplay})` : ""}
           </WhatsAppLink>
         </p>
         <p className="mt-3">
           <span className="text-ink/60">{copy.inquire.email}: </span>
-          <a className="text-terracotta-ink underline underline-offset-4" href={`mailto:${settings.email}`}>
+          <TrackedAnchor
+            eventName="Email tap"
+            placement="inquire_sidebar"
+            locale={loc}
+            className="text-terracotta-ink underline underline-offset-4"
+            href={`mailto:${settings.email}`}
+          >
             {settings.email}
-          </a>
+          </TrackedAnchor>
         </p>
         <h2 className="mt-10 font-serif text-3xl">{copy.inquire.nextTitle}</h2>
         <ol className="mt-4 space-y-3">

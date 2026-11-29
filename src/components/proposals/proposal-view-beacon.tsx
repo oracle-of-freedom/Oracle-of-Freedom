@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { trackEvent } from "@/lib/track";
 
 /**
  * Records one public open for a live proposal. Skipped when the server
@@ -23,6 +24,7 @@ export function ProposalViewBeacon({ slug, enabled }: { slug: string; enabled: b
       body: JSON.stringify({ slug }),
       keepalive: true,
     }).catch(() => {});
+    trackEvent({ name: "Proposal opened", props: { slug } });
   }, [slug, enabled]);
 
   return null;
