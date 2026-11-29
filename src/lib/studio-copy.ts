@@ -732,6 +732,24 @@ export function studioCopy(lang: StudioLang) {
         altHelp: en
           ? "For people who cannot see it, and for search engines. One short line."
           : "Para quien no puede verla y para los buscadores. Una línea corta.",
+        creditTitle: en ? "Portfolio caption (optional)" : "Pie de portafolio (opcional)",
+        creditHelp: en
+          ? "Shown under the photo on the portfolio. Leave blank to hide."
+          : "Se muestra bajo la foto en el portafolio. Déjalo vacío para no mostrarlo.",
+        creditLocation: en ? "Location" : "Lugar",
+        creditLocationHelp: en
+          ? "Where it was taken, for example Rewild Festival, Portugal."
+          : "Dónde se hizo, por ejemplo Rewild Festival, Portugal.",
+        creditClient: en ? "Client" : "Cliente",
+        creditClientHelp: en
+          ? "Who it was for: a festival, artist, couple or brand."
+          : "Para quién: un festival, artista, pareja o marca.",
+        creditService: en ? "Service" : "Servicio",
+        creditServiceNone: en ? "No service" : "Sin servicio",
+        creditPreview: en ? "Preview" : "Vista previa",
+        creditPreviewEmpty: en ? "Nothing yet." : "Todavía nada.",
+        creditSave: en ? "Save caption" : "Guardar pie",
+        creditSaved: en ? "Caption saved." : "Pie guardado.",
         positionHelp: en
           ? "“First” puts them before the older photos on those pages."
           : "«Primero» las pone antes que las fotos anteriores en esas páginas.",

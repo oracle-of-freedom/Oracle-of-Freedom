@@ -4,6 +4,10 @@ import {
   parseProfileSettings,
   type ProfileSettings,
 } from "@/lib/profile-settings";
+import { emptyPhotoCredit, parsePhotoCredit, type PhotoCredit } from "@/lib/photo-credit";
+
+export type { PhotoCredit, PhotoServiceId } from "@/lib/photo-credit";
+export { PHOTO_SERVICE_IDS, PHOTO_CREDIT_LIMITS, formatPhotoCreditLine, resolvePhotoAlt } from "@/lib/photo-credit";
 
 /**
  * Content Agota adds from the studio: reviews, photos and films.
@@ -141,6 +145,8 @@ export type LivePhoto = {
   tabs: string[];
   first: boolean;
   alt: LocalText;
+  /** Optional portfolio caption fields. Empty strings mean unused. */
+  credit: PhotoCredit;
 };
 
 /**
@@ -154,6 +160,7 @@ export type PhotoTweak = {
   alt: LocalText;
   hidden: boolean;
   first: boolean;
+  credit: PhotoCredit;
 };
 
 /**
@@ -213,6 +220,8 @@ export const LIMITS = {
   workedWithClientUrl: 500,
   alt: 200,
   caption: 160,
+  location: 120,
+  client: 120,
 } as const;
 
 export type WorkedWithClient = {
@@ -366,6 +375,7 @@ function parsePhoto(value: unknown): LivePhoto | null {
     tabs: ids(item.tabs, PORTFOLIO_TAB_IDS),
     first: item.first === true,
     alt: localText(item.alt, LIMITS.alt),
+    credit: item.credit != null ? parsePhotoCredit(item.credit) : emptyPhotoCredit(),
   };
 }
 
@@ -430,6 +440,7 @@ function parsePhotoTweaks(value: unknown): Record<string, PhotoTweak> {
       alt: localText(item.alt, LIMITS.alt),
       hidden: item.hidden === true,
       first: item.first === true,
+      credit: item.credit != null ? parsePhotoCredit(item.credit) : emptyPhotoCredit(),
     };
   }
   return out;
