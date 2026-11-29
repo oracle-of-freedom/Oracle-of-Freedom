@@ -9,6 +9,7 @@ import { deliveriesFromForm, timingsFromForm } from "@/lib/delivery";
 import { deliveryDefaults } from "@/lib/delivery-copy";
 import { catalog, type LiveSettings, type Promo } from "@/lib/pricing";
 import { normalizeStays, type PresenceStay } from "@/lib/presence";
+import { isRushAddon } from "@/lib/rush-pricing";
 import { studioCopy } from "@/lib/studio-copy";
 import { studioLang } from "@/lib/studio-locale.server";
 import { readStored, writeStored } from "@/lib/store";
@@ -78,7 +79,16 @@ export async function savePrices(_state: ActionState, formData: FormData): Promi
     if (!Number.isInteger(amount) || amount < 1 || amount > 20000) {
       return { error: t.errors.wholeEuros(item.label) };
     }
-    prices[item.id] = { from: amount, visible };
+    const entry: (typeof prices)[string] = { from: amount, visible };
+    if (isRushAddon(item.id)) {
+      const rushRaw = String(formData.get(`rushPercent:${item.id}`) || "").trim();
+      const rushPercent = Number(rushRaw);
+      if (!Number.isInteger(rushPercent) || rushPercent < 0 || rushPercent > 100) {
+        return { error: t.errors.rushPercent(item.label) };
+      }
+      entry.rushPercent = rushPercent;
+    }
+    prices[item.id] = entry;
   }
   const timingResult = timingsFromForm(formData, lang);
   if (timingResult.error) return { error: timingResult.error };

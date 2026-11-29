@@ -113,14 +113,15 @@ export function formatEuro(locale: string, amount: number) {
   return `${amount.toLocaleString(tag)} €`;
 }
 
-function guidePrice(locale: string, amount: number, guide?: { to?: number; plus?: boolean }) {
-  const high = guide?.to;
+function guidePrice(locale: string, amount: number, guide?: { to?: number; plus?: boolean }, addon = false) {
   const open = guide?.plus === true;
   if (open) {
     if (locale === "en") return `€${amount.toLocaleString("en-GB")}+`;
     const tag = locale === "pt" ? "pt-PT" : "es-ES";
     return `${amount.toLocaleString(tag)}+ €`;
   }
+  // Add-ons never show a from–to range; only the saved from amount.
+  const high = addon ? undefined : guide?.to;
   if (high == null || high <= amount) return null;
   if (locale === "en") {
     return `€${amount.toLocaleString("en-GB")}–${high.toLocaleString("en-GB")}`;
@@ -137,7 +138,7 @@ export function formatFrom(
   guide?: { to?: number; plus?: boolean },
 ) {
   if (amount == null) return "";
-  const price = guidePrice(locale, amount, guide) ?? formatEuro(locale, amount);
+  const price = guidePrice(locale, amount, guide, addon) ?? formatEuro(locale, amount);
   const unitLabel =
     unit === "day"
       ? locale === "en"

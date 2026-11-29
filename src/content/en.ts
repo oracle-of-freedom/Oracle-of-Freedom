@@ -366,7 +366,7 @@ export const en: Copy = {
       { q: "Can you help plan a surprise proposal?", a: "Yes. I'll help you pick the spot and timing, and hide in plain sight." },
       { q: "Where do you photograph?", a: "Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability." },
       { q: "How do I book?", a: "Send the inquiry form. A {deposit} deposit secures your date." },
-      { q: "When does the gallery arrive?", a: "Photographs in {artistWeeks}. Films and photo+film collections in {artistFilmWeeks}. Express delivery is a paid add-on: photographs in {expressPhoto}, film or the full combo in {expressFilm}." },
+      { q: "When does the gallery arrive?", a: "Photographs in {artistWeeks}. Films and photo+film collections in {artistFilmWeeks}. Express delivery is a percentage of the package with a minimum ({expressRush}): photographs in {expressPhoto}, film or the full combo in {expressFilm}." },
     ],
     guide: { post: "ericeira", label: "The most magical spots for a couple photoshoot around Ericeira & Sintra" },
   },
@@ -469,7 +469,7 @@ export const en: Copy = {
       { q: "Can you photograph the night and the celebration after the ceremony?", a: "Yes, I love capturing the night and the dancing. Your after-party is safe with me." },
       { q: "Do you travel?", a: "Sessions across Europe and Latin America. If the event is somewhere else, write soon so I can check my availability." },
       { q: "How far in advance should we book?", a: "Around 6 months ahead is ideal, but sometimes a few weeks is enough, so just ask." },
-      { q: "When do we receive the photographs and the film?", a: "Photographs in {weeks}. Films follow the film timeline, {filmWeeks}. A sneak peek goes out within 48 hours. Express delivery is a paid add-on: photographs in {expressPhoto}, film in {expressFilm}." },
+      { q: "When do we receive the photographs and the film?", a: "Photographs in {weeks}. Films follow the film timeline, {filmWeeks}. A sneak peek goes out within 48 hours. Express delivery is a percentage of the package with a minimum ({expressRush}): photographs in {expressPhoto}, film in {expressFilm}." },
     ],
     guide: { post: "boho", label: "Boho elopement in Portugal: places, seasons & real costs" },
   },
@@ -587,7 +587,7 @@ export const en: Copy = {
     combosTitle: "Photo + film",
     addonsTitle: "Add-ons",
     addonsNote:
-      "Full weekend priority starts from €200. The fee follows the days and hours of coverage, how fast you need the files, and whether you want photographs, film, or both. Photo and film together take longer than photographs alone. Standard film still arrives in {artistFilmWeeks}. These are priority add-ons on top of coverage. Inquire with the shape of the gathering and you’ll have a clear fee before the {deposit} deposit. The drone hop is separate: a same-day flight while I’m already booked for that festival day, weather-dependent and only in legal airspace. It is not full-event coverage from the air.",
+      "{weekendPriority}. The fee follows the days and hours of coverage, how fast you need the files, and whether you want photographs, film, or both. Photo and film together take longer than photographs alone. Standard film still arrives in {artistFilmWeeks}. These are priority add-ons on top of coverage. Inquire with the shape of the gathering and you’ll have a clear fee before the {deposit} deposit. The drone hop is separate: a same-day flight while I’m already booked for that festival day, weather-dependent and only in legal airspace. It is not full-event coverage from the air.",
     addonsCta: "Inquire about an add-on",
     packages: {
       "press-kit": {
@@ -669,7 +669,7 @@ export const en: Copy = {
       },
       "festival-express-weekend": {
         name: "Full weekend priority",
-        badge: "From €200",
+        badge: "Priority",
         items: [
           "About three days of Express or priority for the whole package",
           "Quoted from the days, the hours, and photographs, film, or both",
@@ -704,7 +704,7 @@ export const en: Copy = {
       { q: "Can I use the photos for my press kit and streaming platforms?", a: "Yes, promotional use is included." },
       { q: "Do you work with festivals?", a: "Yes, as part of official or partner content teams, always within each festival's photo and consent rules." },
       { q: "Can you film a full music video?", a: "Yes, from concept to final edit. Tell me your idea and budget." },
-      { q: "How fast are clips delivered?", a: "Live-set clips within 48 hours and photographs in {artistWeeks}. Films take a little longer, {festivalFilmSpan} depending on the project. Need it faster? Express delivery is available." },
+      { q: "How fast are clips delivered?", a: "Live-set clips within 48 hours and photographs in {artistWeeks}. Films take a little longer, {festivalFilmSpan} depending on the project. Need it faster? Express delivery is a percentage of the package with a minimum ({expressRush})." },
     ],
   },
   places: {

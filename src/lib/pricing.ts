@@ -1,6 +1,7 @@
 import packagesJson from "../../content/packages.json";
 import { calendarToday, CALENDAR_TIME_ZONE } from "@/lib/calendar-config";
 import type { PresenceStay } from "@/lib/presence";
+import { resolveRushPercent } from "@/lib/rush-pricing";
 
 export type CatalogItem = {
   id: string;
@@ -41,8 +42,15 @@ export type TimingKey =
 
 export type DeliveryCopy = Partial<Record<"en" | "es" | "pt", string>>;
 
+export type PriceOverride = {
+  from?: number;
+  visible: boolean;
+  /** Whole percent 0–100 for rush add-ons. Missing falls back to 25 at read time. */
+  rushPercent?: number;
+};
+
 export type LiveSettings = {
-  prices: Record<string, { from?: number; visible: boolean }>;
+  prices: Record<string, PriceOverride>;
   promos: Promo[];
   timings?: Partial<Record<TimingKey, string>>;
   deliveries?: Record<string, DeliveryCopy>;
@@ -57,6 +65,8 @@ export type PricedPackage = CatalogItem & {
   promoFrom?: number;
   promoName?: string;
   save?: number;
+  /** Resolved rush percent for rush add-ons only (default 25). */
+  rushPercent?: number;
 };
 
 export const catalog = packagesJson.items as CatalogItem[];
@@ -105,6 +115,9 @@ export function mergeCatalog(settings: LiveSettings, today = studioToday()): Pri
     const override = settings.prices[item.id];
     const listFrom = lists.get(item.id);
     const visible = override?.visible ?? true;
+    const rushPercent = resolveRushPercent(item.id, override);
+    // Add-on catalog defaults must never carry a guide `to` into the live catalog.
+    const to = item.kind === "addon" ? undefined : item.to;
     let promoFrom: number | undefined;
     let promoName: string | undefined;
     if (listFrom != null) {
@@ -125,7 +138,17 @@ export function mergeCatalog(settings: LiveSettings, today = studioToday()): Pri
         if (separate > listFrom) save = separate - listFrom;
       }
     }
-    return { ...item, from: listFrom, visible, listFrom, promoFrom, promoName, save };
+    return {
+      ...item,
+      to,
+      from: listFrom,
+      visible,
+      listFrom,
+      promoFrom,
+      promoName,
+      save,
+      ...(rushPercent != null ? { rushPercent } : {}),
+    };
   });
 }
 

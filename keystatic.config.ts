@@ -14,7 +14,8 @@ const packageItem = fields.object({
   from: fields.integer({ label: "From (EUR)", validation: { isRequired: false } }),
   to: fields.integer({
     label: "Guide range up to (EUR)",
-    description: "Optional. With From, the public price reads as a range, such as from €75–100. Leave empty for a single from-price.",
+    description:
+      "Optional for main packages only. With From, the public price reads as a range, such as from €75–100. Add-ons ignore this and always show a single from-price.",
     validation: { isRequired: false },
   }),
   plus: fields.checkbox({
