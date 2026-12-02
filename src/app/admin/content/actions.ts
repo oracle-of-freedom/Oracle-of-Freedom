@@ -20,6 +20,7 @@ import {
   VIDEO_PAGE_IDS,
   isMediaId,
   parseVideoUrl,
+  writeFilmCredit,
   type GalleryColumns,
   type GalleryGap,
   type GalleryLayoutPageId,
@@ -31,7 +32,7 @@ import {
 } from "@/lib/live-content";
 import { normalizePhotoCredit } from "@/lib/photo-credit";
 import { readLiveContent, writeLiveContent } from "@/lib/live-content-store";
-import { bundledFilms, bundledReviews, builtInPlacement, editableBundledPhotos } from "@/lib/live-public";
+import { DEFAULT_FILM_PAGES, bundledFilms, bundledReviews, builtInPlacement, editableBundledPhotos } from "@/lib/live-public";
 import { deleteMedia, saveMedia } from "@/lib/media-store";
 import {
   JOURNAL_SERVICE_PATHS,
@@ -325,10 +326,26 @@ async function youtubeCover(youtubeId: string) {
   return null;
 }
 
+/** Save only the optional portfolio caption fields for one film. */
+export async function saveVideoCredit(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await guard();
+  const t = studioCopy(await studioLang());
+  const id = field(formData, "id", 64);
+  const credit = creditField(formData);
+  const bundled = formData.get("bundled") === "1";
+  if (bundled && !bundledFilms().some((item) => item.id === id)) return { error: t.content.errors.missing };
+
+  return change((content) => {
+    const saved = writeFilmCredit(content, id, credit, { bundled, defaultPages: DEFAULT_FILM_PAGES });
+    if (!saved) return t.content.errors.missing;
+  });
+}
+
 export async function saveVideo(_state: ActionState, formData: FormData): Promise<ActionState> {
   await guard();
   const t = studioCopy(await studioLang());
   const id = field(formData, "id", 64);
+  const credit = creditField(formData);
 
   if (formData.get("bundled") === "1") {
     if (!bundledFilms().some((item) => item.id === id)) return { error: t.content.errors.missing };
@@ -338,7 +355,7 @@ export async function saveVideo(_state: ActionState, formData: FormData): Promis
     const filmCaption = localField(formData, "caption", LIMITS.caption);
     const pinned = formData.get("position") === "first";
     return change((content) => {
-      content.videoTweaks[id] = { pages: filmPages, caption: filmCaption, hidden: hide, first: pinned };
+      content.videoTweaks[id] = { pages: filmPages, caption: filmCaption, hidden: hide, first: pinned, credit };
     });
   }
 
@@ -391,6 +408,7 @@ export async function saveVideo(_state: ActionState, formData: FormData): Promis
         posterWidth: cover.width,
         posterHeight: cover.height,
         caption,
+        credit,
         pages,
         first,
       };
@@ -433,6 +451,7 @@ export async function saveVideo(_state: ActionState, formData: FormData): Promis
       posterWidth: cover.width,
       posterHeight: cover.height,
       caption,
+      credit,
       pages,
       first,
     } as const;

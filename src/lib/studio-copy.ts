@@ -810,6 +810,24 @@ export function studioCopy(lang: StudioLang) {
           : "Pega el enlace del vídeo de YouTube o del reel de Instagram.",
         caption: en ? "Caption (optional)" : "Pie de foto (opcional)",
         captionHelp: en ? "A short line under the film." : "Una línea corta bajo el vídeo.",
+        creditTitle: en ? "Portfolio caption (optional)" : "Pie de portafolio (opcional)",
+        creditHelp: en
+          ? "Shown under the film. Leave blank to hide."
+          : "Se muestra bajo el vídeo. Déjalo vacío para no mostrarlo.",
+        creditLocation: en ? "Location" : "Lugar",
+        creditLocationHelp: en
+          ? "Where it was filmed, for example Rewild Festival, Portugal."
+          : "Dónde se grabó, por ejemplo Rewild Festival, Portugal.",
+        creditClient: en ? "Client" : "Cliente",
+        creditClientHelp: en
+          ? "Who it was for: a festival, artist, couple or brand."
+          : "Para quién: un festival, artista, pareja o marca.",
+        creditService: en ? "Service" : "Servicio",
+        creditServiceNone: en ? "No service" : "Sin servicio",
+        creditPreview: en ? "Preview" : "Vista previa",
+        creditPreviewEmpty: en ? "Nothing yet." : "Todavía nada.",
+        creditSave: en ? "Save caption" : "Guardar pie",
+        creditSaved: en ? "Caption saved." : "Pie guardado.",
         poster: en ? "Cover picture" : "Imagen de portada",
         posterHelp: en
           ? "The picture shown before it plays. Taken from the film when you upload one. Needed for Instagram links. For YouTube it is taken from the video if you skip it."
