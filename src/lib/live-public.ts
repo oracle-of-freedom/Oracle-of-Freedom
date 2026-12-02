@@ -282,6 +282,7 @@ function liveVideoToFilm(video: LiveVideo): Film {
       es: video.caption.es.trim() || video.caption.en.trim(),
       pt: video.caption.pt.trim() || video.caption.en.trim(),
     },
+    credit: video.credit,
   };
   return {
     video: item,
@@ -331,5 +332,6 @@ export function applyVideoTweak(video: VideoItem, tweak: VideoTweak | undefined)
       es: tweak.caption.es.trim() || video.label.es,
       pt: tweak.caption.pt.trim() || video.label.pt,
     },
+    credit: tweak.credit,
   };
 }

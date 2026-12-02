@@ -3,25 +3,14 @@
 import Image from "next/image";
 import { useActionState, useRef, useState } from "react";
 import { addPhotos, deletePhoto, resetPhoto, savePhoto, savePhotoCredit } from "@/app/admin/content/actions";
+import { CreditFields } from "@/components/admin-content/credit-fields";
 import { CheckRow, DeleteForm, Notice, OtherLanguages, PagePicker } from "@/components/admin-content/controls";
 import { useStudioCopy, useStudioLang } from "@/components/studio-lang";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { prepareImage, uploadImage, type UploadedImage } from "@/lib/client-image";
-import {
-  LIMITS,
-  PHOTO_PAGE_IDS,
-  PHOTO_SERVICE_IDS,
-  PORTFOLIO_TAB_IDS,
-  type LocalText,
-  type PhotoCredit,
-} from "@/lib/live-content";
-import {
-  emptyPhotoCredit,
-  formatPhotoCreditLine,
-  PHOTO_SERVICE_STUDIO_LABELS,
-  type PhotoServiceId,
-} from "@/lib/photo-credit";
+import { LIMITS, PHOTO_PAGE_IDS, PORTFOLIO_TAB_IDS, type LocalText, type PhotoCredit } from "@/lib/live-content";
+import { emptyPhotoCredit, formatPhotoCreditLine } from "@/lib/photo-credit";
 import type { StorageMode } from "@/lib/pricing";
 
 export type AdminPhoto = {
@@ -88,81 +77,6 @@ function Placement({
         />
       ) : null}
     </>
-  );
-}
-
-function CreditFields({
-  credit,
-  setCredit,
-  idPrefix,
-  lang,
-}: {
-  credit: PhotoCredit;
-  setCredit: (next: PhotoCredit) => void;
-  idPrefix: string;
-  lang: "en" | "es";
-}) {
-  const t = useStudioCopy();
-  const preview = formatPhotoCreditLine(credit, lang === "es" ? "es" : "en");
-  const serviceLabels = PHOTO_SERVICE_STUDIO_LABELS[lang];
-
-  return (
-    <div className="space-y-4 rounded-2xl bg-clay/40 p-4">
-      <div>
-        <p className="text-sm font-medium">{t.content.photos.creditTitle}</p>
-        <p className="mt-1 text-sm text-ink/60">{t.content.photos.creditHelp}</p>
-      </div>
-      <div>
-        <Label htmlFor={`${idPrefix}-location`}>{t.content.photos.creditLocation}</Label>
-        <Input
-          id={`${idPrefix}-location`}
-          name="creditLocation"
-          maxLength={LIMITS.location}
-          value={credit.location}
-          onChange={(event) => setCredit({ ...credit, location: event.target.value })}
-        />
-        <p className="mt-1 text-xs text-ink/55">{t.content.photos.creditLocationHelp}</p>
-      </div>
-      <div>
-        <Label htmlFor={`${idPrefix}-client`}>{t.content.photos.creditClient}</Label>
-        <Input
-          id={`${idPrefix}-client`}
-          name="creditClient"
-          maxLength={LIMITS.client}
-          value={credit.client}
-          onChange={(event) => setCredit({ ...credit, client: event.target.value })}
-        />
-        <p className="mt-1 text-xs text-ink/55">{t.content.photos.creditClientHelp}</p>
-      </div>
-      <div>
-        <Label htmlFor={`${idPrefix}-service`}>{t.content.photos.creditService}</Label>
-        <select
-          id={`${idPrefix}-service`}
-          name="creditService"
-          value={credit.service}
-          onChange={(event) =>
-            setCredit({
-              ...credit,
-              service: (PHOTO_SERVICE_IDS as readonly string[]).includes(event.target.value)
-                ? (event.target.value as PhotoServiceId)
-                : "",
-            })
-          }
-          className="h-12 w-full rounded-2xl border border-ink/15 bg-white/70 px-4 text-base"
-        >
-          <option value="">{t.content.photos.creditServiceNone}</option>
-          {PHOTO_SERVICE_IDS.map((id) => (
-            <option key={id} value={id}>
-              {serviceLabels[id]}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <p className="text-xs tracking-[0.18em] text-ink/50 uppercase">{t.content.photos.creditPreview}</p>
-        <p className="mt-1 text-sm text-ink/70">{preview || t.content.photos.creditPreviewEmpty}</p>
-      </div>
-    </div>
   );
 }
 
@@ -365,7 +279,13 @@ function Uploader({ disabled }: { disabled: boolean }) {
           <input type="hidden" name="photos" value={payload} />
           <Placement pages={pages} setPages={setPages} tabs={tabs} setTabs={setTabs} />
           <Details alt={alt} setAlt={setAlt} first={false} idPrefix="new-photo" />
-          <CreditFields credit={credit} setCredit={setCredit} idPrefix="new-photo-credit" lang={lang} />
+          <CreditFields
+            credit={credit}
+            setCredit={setCredit}
+            idPrefix="new-photo-credit"
+            lang={lang}
+            copy={t.content.photos}
+          />
           <Notice state={state?.error ? state : null} saved="" />
           <Button type="submit" disabled={pending || disabled || working > 0 || done.length === 0} className="w-full sm:w-auto">
             {pending ? t.content.saving : t.content.photos.add}
@@ -447,7 +367,13 @@ function PhotoCard({ photo, disabled }: { photo: AdminPhoto; disabled: boolean }
       <form action={creditAction} className="mt-4 space-y-3 border-t border-ink/10 pt-4">
         <input type="hidden" name="id" value={photo.id} />
         {photo.bundled ? <input type="hidden" name="bundled" value="1" /> : null}
-        <CreditFields credit={credit} setCredit={setCredit} idPrefix={`${photo.id}-credit`} lang={lang} />
+        <CreditFields
+          credit={credit}
+          setCredit={setCredit}
+          idPrefix={`${photo.id}-credit`}
+          lang={lang}
+          copy={t.content.photos}
+        />
         <Notice state={creditState} saved={t.content.photos.creditSaved} />
         <Button type="submit" variant="outline" disabled={creditPending || disabled} className="w-full sm:w-auto">
           {creditPending ? t.content.saving : t.content.photos.creditSave}

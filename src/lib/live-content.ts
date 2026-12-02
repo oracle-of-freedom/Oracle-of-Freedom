@@ -173,6 +173,8 @@ export type VideoTweak = {
   caption: LocalText;
   hidden: boolean;
   first: boolean;
+  /** Optional portfolio caption. Missing on older saves means empty. */
+  credit: PhotoCredit;
 };
 
 export type LiveVideo = {
@@ -189,6 +191,8 @@ export type LiveVideo = {
   posterWidth: number;
   posterHeight: number;
   caption: LocalText;
+  /** Optional portfolio caption. Missing on older saves means empty. */
+  credit: PhotoCredit;
   pages: string[];
   first: boolean;
 };
@@ -405,6 +409,7 @@ function parseVideo(value: unknown): LiveVideo | null {
     posterWidth: dimension(item.posterWidth) || 1280,
     posterHeight: dimension(item.posterHeight) || 720,
     caption: localText(item.caption, LIMITS.caption),
+    credit: item.credit != null ? parsePhotoCredit(item.credit) : emptyPhotoCredit(),
     pages: ids(item.pages, VIDEO_PAGE_IDS),
     first: item.first === true,
   };
@@ -458,9 +463,40 @@ function parseVideoTweaks(value: unknown): Record<string, VideoTweak> {
       caption: localText(item.caption, LIMITS.caption),
       hidden: item.hidden === true,
       first: item.first === true,
+      credit: item.credit != null ? parsePhotoCredit(item.credit) : emptyPhotoCredit(),
     };
   }
   return out;
+}
+
+const blankLocalText = (): LocalText => ({ en: "", es: "", pt: "" });
+
+/**
+ * Save one film's portfolio caption without changing its pages, written line, or any photo.
+ * A film that ships with the site keeps the placement already saved, or the built-in pages.
+ * Returns false when a studio-added film id is not in the list.
+ */
+export function writeFilmCredit(
+  content: LiveContent,
+  id: string,
+  credit: PhotoCredit,
+  options: { bundled: boolean; defaultPages: readonly string[] },
+): boolean {
+  if (options.bundled) {
+    const previous = content.videoTweaks[id];
+    content.videoTweaks[id] = {
+      pages: previous?.pages ?? [...options.defaultPages],
+      caption: previous?.caption ?? blankLocalText(),
+      hidden: previous?.hidden === true,
+      first: previous?.first === true,
+      credit,
+    };
+    return true;
+  }
+  const video = content.videos.find((item) => item.id === id);
+  if (!video) return false;
+  video.credit = credit;
+  return true;
 }
 
 function mediaContentType(value: unknown) {

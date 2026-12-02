@@ -6,6 +6,7 @@ import { readConsent } from "@/components/cookie-banner";
 import { MobileMore } from "@/components/mobile-more";
 import type { Film, VideoItem } from "@/lib/content";
 import type { Locale } from "@/i18n/routing";
+import { filmCaptionView, formatPhotoCreditLine } from "@/lib/photo-credit";
 import { cn } from "@/lib/utils";
 
 const chrome = {
@@ -39,6 +40,8 @@ function captionOf(video: VideoItem, locale: Locale) {
 function posterAlt(video: VideoItem, locale: Locale) {
   const caption = captionOf(video, locale);
   if (caption) return caption;
+  const creditLine = formatPhotoCreditLine(video.credit, locale);
+  if (creditLine) return creditLine;
   if (locale === "es") return "Película de Agota Urbikaite";
   if (locale === "pt") return "Filme de Agota Urbikaite";
   return "Film by Agota Urbikaite";
@@ -91,7 +94,7 @@ export function VideoGrid({
   }) => (
     <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
       {films.map(({ video, poster }, index) => {
-        const caption = captionOf(video, locale);
+        const caption = filmCaptionView(captionOf(video, locale), video.credit, locale);
         const alt = posterAlt(video, locale);
         const hosted = video.platform === "file";
         const wide = video.platform === "youtube" || hosted;
@@ -158,7 +161,20 @@ export function VideoGrid({
                 <PlayMark />
               </a>
             )}
-            {caption ? <figcaption className={captionClass}>{caption}</figcaption> : null}
+            {caption.kind === "credit" ? (
+              <figcaption className={captionClass}>
+                {caption.label ? (
+                  <>
+                    {caption.label}
+                    <span className="mt-1 block">{caption.creditLine}</span>
+                  </>
+                ) : (
+                  caption.creditLine
+                )}
+              </figcaption>
+            ) : caption.kind === "label" ? (
+              <figcaption className={captionClass}>{caption.text}</figcaption>
+            ) : null}
           </figure>
         );
       })}

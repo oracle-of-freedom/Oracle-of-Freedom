@@ -5,6 +5,7 @@ import { VideosManager, type AdminVideo } from "@/components/admin-content/video
 import { isAdmin } from "@/lib/admin-auth";
 import { imageById } from "@/lib/content";
 import { emptyLiveContent, mediaSrc } from "@/lib/live-content";
+import { emptyPhotoCredit } from "@/lib/photo-credit";
 import { readLiveContent } from "@/lib/live-content-store";
 import { DEFAULT_FILM_PAGES, bundledFilms } from "@/lib/live-public";
 import { storageMode } from "@/lib/store";
@@ -33,6 +34,7 @@ export default async function VideosPage() {
       hidden: false,
       caption: video.caption,
       defaultCaption: "",
+      credit: video.credit ?? emptyPhotoCredit(),
       pages: video.pages,
       first: video.first,
     }));
@@ -49,6 +51,7 @@ export default async function VideosPage() {
       hidden: tweak?.hidden === true,
       caption: tweak ? tweak.caption : blank,
       defaultCaption: film.label.en,
+      credit: tweak?.credit ?? emptyPhotoCredit(),
       pages: tweak ? tweak.pages : DEFAULT_FILM_PAGES,
       first: tweak?.first === true,
     };

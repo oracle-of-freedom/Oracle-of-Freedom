@@ -138,6 +138,19 @@ export function formatPhotoCreditLine(credit: PhotoCredit | undefined | null, lo
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
+/**
+ * What to show under a public film.
+ * No tags: only the written line, so an untagged film stays as it is.
+ * Tags: that same line, plus the photo-style credit line.
+ */
+export function filmCaptionView(label: string, credit: PhotoCredit | undefined | null, locale: Locale) {
+  const written = label.trim();
+  const creditLine = formatPhotoCreditLine(credit, locale);
+  if (creditLine) return { kind: "credit" as const, label: written, creditLine };
+  if (written) return { kind: "label" as const, text: written };
+  return { kind: "none" as const };
+}
+
 /** Stronger alt when credit fields are filled; otherwise the stored alt. */
 export function resolvePhotoAlt(storedAlt: string, credit: PhotoCredit | undefined | null, locale: Locale): string {
   const base = storedAlt.trim();

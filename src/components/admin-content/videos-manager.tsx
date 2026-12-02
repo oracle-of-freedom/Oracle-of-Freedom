@@ -2,14 +2,16 @@
 
 import Image from "next/image";
 import { useActionState, useEffect, useState } from "react";
-import { deleteVideo, resetVideo, saveVideo } from "@/app/admin/content/actions";
+import { deleteVideo, resetVideo, saveVideo, saveVideoCredit } from "@/app/admin/content/actions";
+import { CreditFields } from "@/components/admin-content/credit-fields";
 import { CheckRow, DeleteForm, Notice, OtherLanguages, PagePicker } from "@/components/admin-content/controls";
-import { useStudioCopy } from "@/components/studio-lang";
+import { useStudioCopy, useStudioLang } from "@/components/studio-lang";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { prepareImage, uploadImage, type UploadedImage } from "@/lib/client-image";
 import { posterFromVideo, uploadVideo, type UploadedVideo } from "@/lib/client-video";
-import { LIMITS, VIDEO_PAGE_IDS, parseVideoUrl, type LocalText } from "@/lib/live-content";
+import { LIMITS, VIDEO_PAGE_IDS, parseVideoUrl, type LocalText, type PhotoCredit } from "@/lib/live-content";
+import { emptyPhotoCredit, formatPhotoCreditLine } from "@/lib/photo-credit";
 import type { StorageMode } from "@/lib/pricing";
 
 export type AdminVideo = {
@@ -27,6 +29,7 @@ export type AdminVideo = {
   caption: LocalText;
   /** The caption the site uses when none is written here. */
   defaultCaption: string;
+  credit: PhotoCredit;
   pages: string[];
   first: boolean;
 };
@@ -38,14 +41,19 @@ function VideoForm({
   disabled,
   onSaved,
   onCancel,
+  credit: savedCredit,
 }: {
   video?: AdminVideo;
   disabled: boolean;
   onSaved: () => void;
   onCancel?: () => void;
+  /** Set on an existing film. The card saves this on its own; the form only keeps it. */
+  credit?: PhotoCredit;
 }) {
   const t = useStudioCopy();
+  const lang = useStudioLang();
   const [state, action, pending] = useActionState(saveVideo, null);
+  const [newCredit, setNewCredit] = useState<PhotoCredit>(emptyPhotoCredit());
   const [source, setSource] = useState<"file" | "link">(
     video ? (video.platform === "file" ? "file" : "link") : "file",
   );
@@ -297,6 +305,22 @@ function VideoForm({
         <CheckRow name="hidden" label={t.content.videos.hide} checked={hidden} onChange={setHidden} />
       ) : null}
 
+      {savedCredit ? (
+        <>
+          <input type="hidden" name="creditLocation" value={savedCredit.location} />
+          <input type="hidden" name="creditClient" value={savedCredit.client} />
+          <input type="hidden" name="creditService" value={savedCredit.service} />
+        </>
+      ) : (
+        <CreditFields
+          credit={newCredit}
+          setCredit={setNewCredit}
+          idPrefix="new-film-credit"
+          lang={lang}
+          copy={t.content.videos}
+        />
+      )}
+
       <Notice state={state?.error ? state : null} saved="" />
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button
@@ -316,9 +340,148 @@ function VideoForm({
   );
 }
 
+function FilmCard({
+  video,
+  disabled,
+  onEdit,
+}: {
+  video: AdminVideo;
+  disabled: boolean;
+  onEdit: () => void;
+}) {
+  const t = useStudioCopy();
+  const lang = useStudioLang();
+  const [editing, setEditing] = useState(false);
+  const [creditRevision, setCreditRevision] = useState(0);
+  const [creditState, creditAction, creditPending] = useActionState(
+    async (previous: { ok?: boolean; error?: string } | null, formData: FormData) => {
+      const result = await saveVideoCredit(previous, formData);
+      // The browser clears the service menu after a save. Remount it once that is done.
+      if (result?.ok) requestAnimationFrame(() => setCreditRevision((value) => value + 1));
+      return result;
+    },
+    null,
+  );
+  const [credit, setCredit] = useState<PhotoCredit>(video.credit ?? emptyPhotoCredit());
+  const creditLine = formatPhotoCreditLine(credit, lang === "es" ? "es" : "en");
+
+  return (
+    <li className="rounded-3xl bg-white p-4 shadow-sm md:p-6">
+      {editing ? (
+        <>
+          <h3 className="mb-5 font-serif text-xl">{t.content.videos.editTitle}</h3>
+          <VideoForm
+            video={video}
+            disabled={disabled}
+            credit={credit}
+            onSaved={() => setEditing(false)}
+            onCancel={() => setEditing(false)}
+          />
+        </>
+      ) : (
+        <>
+          <div className="flex gap-3">
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-clay/60">
+              <Image
+                src={video.posterSrc}
+                alt=""
+                fill
+                unoptimized={!video.bundled}
+                sizes="96px"
+                className={`object-cover ${video.hidden ? "opacity-40" : ""}`}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium break-words">{video.caption.en || video.defaultCaption || video.url}</p>
+              {creditLine ? <p className="mt-1 line-clamp-2 text-xs text-ink/55">{creditLine}</p> : null}
+              {video.platform === "file" ? (
+                <p className="mt-1 text-sm text-ink/60">{t.content.videos.sourceFile}</p>
+              ) : (
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 block truncate text-sm text-ink/60 underline underline-offset-4"
+                >
+                  {video.platform === "youtube" ? "YouTube" : "Instagram"} · {video.url}
+                </a>
+              )}
+              <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+                {video.hidden ? (
+                  <span className="rounded-full bg-ink px-3 py-1 text-sand">{t.content.hidden}</span>
+                ) : video.pages.length === 0 ? (
+                  <span className="rounded-full bg-clay px-3 py-1">{t.content.noPages}</span>
+                ) : (
+                  video.pages.map((page) => (
+                    <span key={page} className="rounded-full bg-clay/70 px-3 py-1">
+                      {t.content.videos.filmPages[page] ?? page}
+                    </span>
+                  ))
+                )}
+                {video.bundled ? (
+                  <span className="rounded-full border border-ink/15 px-3 py-1 text-ink/60">
+                    {t.content.videos.fromSite}
+                  </span>
+                ) : null}
+                {video.tweaked ? (
+                  <span className="rounded-full border border-terracotta/40 px-3 py-1 text-terracotta-ink">
+                    {t.content.videos.changed}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 w-full sm:w-auto"
+              disabled={disabled}
+              onClick={() => {
+                onEdit();
+                setEditing(true);
+              }}
+            >
+              {t.content.edit}
+            </Button>
+            {video.bundled ? (
+              video.tweaked ? (
+                <form action={resetVideo}>
+                  <input type="hidden" name="id" value={video.id} />
+                  <Button type="submit" variant="outline" disabled={disabled} className="min-h-11 w-full sm:w-auto">
+                    {t.content.videos.reset}
+                  </Button>
+                </form>
+              ) : null
+            ) : (
+              <DeleteForm action={deleteVideo} id={video.id} />
+            )}
+          </div>
+        </>
+      )}
+
+      <form action={creditAction} className="mt-4 space-y-3 border-t border-ink/10 pt-4">
+        <input type="hidden" name="id" value={video.id} />
+        {video.bundled ? <input type="hidden" name="bundled" value="1" /> : null}
+        <CreditFields
+          credit={credit}
+          setCredit={setCredit}
+          idPrefix={`${video.id}-credit`}
+          lang={lang}
+          copy={t.content.videos}
+          revision={creditRevision}
+        />
+        <Notice state={creditState} saved={t.content.videos.creditSaved} />
+        <Button type="submit" variant="outline" disabled={creditPending || disabled} className="w-full sm:w-auto">
+          {creditPending ? t.content.saving : t.content.videos.creditSave}
+        </Button>
+      </form>
+    </li>
+  );
+}
+
 export function VideosManager({ videos, mode }: { videos: AdminVideo[]; mode: StorageMode }) {
   const t = useStudioCopy();
-  const [editing, setEditing] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [note, setNote] = useState(false);
   const disabled = mode === "readonly";
@@ -378,105 +541,7 @@ export function VideosManager({ videos, mode }: { videos: AdminVideo[]; mode: St
         {shown.length === 0 ? <p className="mt-4 text-ink/70">{t.content.videos.empty}</p> : null}
         <ul className="mt-4 space-y-4">
           {shown.map((video) => (
-            <li key={video.id} className="rounded-3xl bg-white p-4 shadow-sm md:p-6">
-              {editing === video.id ? (
-                <>
-                  <h3 className="mb-5 font-serif text-xl">{t.content.videos.editTitle}</h3>
-                  <VideoForm
-                    video={video}
-                    disabled={disabled}
-                    onSaved={() => setEditing(null)}
-                    onCancel={() => setEditing(null)}
-                  />
-                </>
-              ) : (
-                <>
-                  <div className="flex gap-3">
-                    <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-clay/60">
-                      <Image
-                        src={video.posterSrc}
-                        alt=""
-                        fill
-                        unoptimized={!video.bundled}
-                        sizes="96px"
-                        className={`object-cover ${video.hidden ? "opacity-40" : ""}`}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium break-words">{video.caption.en || video.defaultCaption || video.url}</p>
-                      {video.platform === "file" ? (
-                        <p className="mt-1 text-sm text-ink/60">
-                          {t.content.videos.sourceFile}
-                        </p>
-                      ) : (
-                        <a
-                          href={video.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-1 block truncate text-sm text-ink/60 underline underline-offset-4"
-                        >
-                          {video.platform === "youtube" ? "YouTube" : "Instagram"} · {video.url}
-                        </a>
-                      )}
-                      <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                        {video.hidden ? (
-                          <span className="rounded-full bg-ink px-3 py-1 text-sand">{t.content.hidden}</span>
-                        ) : video.pages.length === 0 ? (
-                          <span className="rounded-full bg-clay px-3 py-1">{t.content.noPages}</span>
-                        ) : (
-                          video.pages.map((page) => (
-                            <span key={page} className="rounded-full bg-clay/70 px-3 py-1">
-                              {t.content.videos.filmPages[page] ?? page}
-                            </span>
-                          ))
-                        )}
-                        {video.bundled ? (
-                          <span className="rounded-full border border-ink/15 px-3 py-1 text-ink/60">
-                            {t.content.videos.fromSite}
-                          </span>
-                        ) : null}
-                        {video.tweaked ? (
-                          <span className="rounded-full border border-terracotta/40 px-3 py-1 text-terracotta-ink">
-                            {t.content.videos.changed}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-11 w-full sm:w-auto"
-                      disabled={disabled}
-                      onClick={() => {
-                        setNote(false);
-                        setEditing(video.id);
-                      }}
-                    >
-                      {t.content.edit}
-                    </Button>
-                    {video.bundled ? (
-                      video.tweaked ? (
-                        <form action={resetVideo}>
-                          <input type="hidden" name="id" value={video.id} />
-                          <Button
-                            type="submit"
-                            variant="outline"
-                            disabled={disabled}
-                            className="min-h-11 w-full sm:w-auto"
-                          >
-                            {t.content.videos.reset}
-                          </Button>
-                        </form>
-                      ) : null
-                    ) : (
-                      <DeleteForm action={deleteVideo} id={video.id} />
-                    )}
-                  </div>
-                </>
-              )}
-            </li>
+            <FilmCard key={video.id} video={video} disabled={disabled} onEdit={() => setNote(false)} />
           ))}
         </ul>
       </section>

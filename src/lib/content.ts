@@ -74,6 +74,8 @@ export type VideoItem = {
   verify?: boolean;
   /** Public caption under the film. Empty in a language means no caption. */
   label: Record<Locale, string>;
+  /** Optional Studio caption: location, client and service. Missing means no tags. */
+  credit?: PhotoCredit;
 };
 
 /** A film with the picture shown before it plays. */
