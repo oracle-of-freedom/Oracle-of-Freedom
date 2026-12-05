@@ -105,7 +105,8 @@ export const DEFAULT_PROJECT_TILES: {
   },
 ];
 
-export function isTileMatched(tile: { image: { src?: string; mediaId?: string } | null }) {
+export function isTileMatched(tile: { image: { src?: string; mediaId?: string } | null; sourceId?: string }) {
+  if (tile.sourceId) return true;
   return Boolean(tile.image && (tile.image.src || tile.image.mediaId));
 }
 

@@ -223,7 +223,14 @@ export type WorkedWithView = {
   enabled: boolean;
   originalLogos: boolean;
   label: { en: string; es: string; pt: string };
-  clients: Array<{ id: string; name: string; url?: string; logoSrc?: string; logoContentType?: string }>;
+  clients: Array<{
+    id: string;
+    name: string;
+    url?: string;
+    logoSrc?: string;
+    logoContentType?: string;
+    enabled: boolean;
+  }>;
 };
 
 export function toWorkedWithView(workedWith: WorkedWith): WorkedWithView {
@@ -237,6 +244,7 @@ export function toWorkedWithView(workedWith: WorkedWith): WorkedWithView {
       ...(client.url ? { url: client.url } : {}),
       ...(client.logoMediaId ? { logoSrc: mediaSrc(client.logoMediaId) } : {}),
       ...(client.logoContentType ? { logoContentType: client.logoContentType } : {}),
+      enabled: client.enabled !== false,
     })),
   };
 }

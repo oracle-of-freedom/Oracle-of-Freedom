@@ -1458,6 +1458,18 @@ dialog.fx-dialog[open]::backdrop {
   line-height: 1.15;
 }
 .proposal-names li:last-child { border-bottom: 0; }
+.proposal-name-row {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  min-height: 44px;
+}
+.proposal-name-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+}
 .proposal-names a {
   color: inherit;
   text-decoration: none;

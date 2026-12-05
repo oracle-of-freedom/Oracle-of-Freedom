@@ -51,6 +51,7 @@ export function WorkedWithManager({
           url: client.url || "",
           logoMediaId: client.logoMediaId || "",
           logoContentType: client.logoContentType || "",
+          enabled: client.enabled !== false,
         })),
       ),
     [clients],
@@ -172,6 +173,16 @@ export function WorkedWithManager({
                   </button>
 
                   <div className="grid gap-3">
+                    <label className="flex min-h-11 items-center gap-3 text-sm">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 accent-terracotta"
+                        checked={client.enabled !== false}
+                        disabled={disabled}
+                        onChange={(event) => updateClient(client.id, { enabled: event.target.checked })}
+                      />
+                      {t.content.workedWith.shown}
+                    </label>
                     <div>
                       <Label htmlFor={`client-name-${client.id}`}>{t.content.workedWith.name}</Label>
                       <Input

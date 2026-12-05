@@ -170,7 +170,7 @@ On a short deck the numbered items are hidden. The statement and closing line st
 
 ### `projectsGrid`
 
-Recent projects. Up to 8 tiles. `kind` is `photos` or `film`. `match` is how the editor finds a real portfolio image (`client` plus `service`) or a film (`url`). An unmatched tile is hidden on the live deck.
+Recent projects. Up to 24 tiles. Prefer a reference: `sourceId` is a portfolio image id or `film:<video id>`. Leave `titleOverride` blank to use the live credit title. Older tiles may still store `title`, `descriptor`, `href`, `image`, and `match`. A tile whose `sourceId` no longer resolves is hidden on the live deck.
 
 ```json
 {
@@ -187,6 +187,8 @@ Recent projects. Up to 8 tiles. `kind` is `photos` or `film`. `match` is how the
         "descriptor": "Costa Rica",
         "href": "https://oracleoffreedom.com/portfolio",
         "image": { "src": "/images/portfolio/example.jpg", "alt": "Rewild Festival photography" },
+        "sourceId": "gallery-image-id",
+        "titleOverride": "",
         "match": { "client": "Rewild", "service": "festivals" }
       }
     ]
@@ -211,14 +213,14 @@ Recent projects. Up to 8 tiles. `kind` is `photos` or `film`. `match` is how the
 
 ### `workedWith`
 
-Text names only. No logos required.
+Names, logos, and links come from Content, Worked with. Store only the heading and `hiddenIds` (client ids hidden on this deck). Older decks may still have `items`. Those names are matched once to the shared list.
 
 ```json
 {
   "type": "workedWith",
   "data": {
     "heading": "Worked with",
-    "items": [{ "id": "w1", "name": "Bliss Burn", "enabled": true }]
+    "hiddenIds": ["client-id-to-hide"]
   }
 }
 ```

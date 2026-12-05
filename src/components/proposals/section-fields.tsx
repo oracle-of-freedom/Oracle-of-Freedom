@@ -29,6 +29,7 @@ import {
   type TextScale,
 } from "@/lib/proposal-mobile";
 import type { ProposalStudioReview } from "@/lib/proposal-reviews";
+import type { ProjectCatalogItem, SharedClient } from "@/lib/proposal-project-catalog";
 import {
   QUICK_FILL_SERVICES,
   collectDeckImageSrcs,
@@ -622,6 +623,8 @@ export function SectionFields({
   quoteTextareaRef,
   catalog = { images: [], films: [] },
   deckSections = [],
+  projectCatalog = [],
+  workedWithClients = [],
 }: {
   section: ProposalSection;
   onChange: (section: ProposalSection) => void;
@@ -635,6 +638,8 @@ export function SectionFields({
   catalog?: DeckCatalog;
   /** Other blocks, so a photo is not used twice in the deck. */
   deckSections?: ProposalSection[];
+  projectCatalog?: ProjectCatalogItem[];
+  workedWithClients?: SharedClient[];
 }) {
   const localReviewSelectRef = useRef<HTMLSelectElement>(null);
   const firstReviewSelectRef = reviewSelectRef || localReviewSelectRef;
@@ -1555,7 +1560,25 @@ export function SectionFields({
     case "objectives":
       return <ObjectivesFields data={section.data} onChange={(data) => patch(data)} />;
     case "projectsGrid":
-      return <ProjectTilesFields data={section.data} catalog={catalog} onChange={(data) => patch(data)} />;
+      return (
+        <div className="grid gap-3">
+          <label className="grid gap-1 text-sm">
+            Heading
+            <Input value={section.data.heading} onChange={(event) => patch({ ...section.data, heading: event.target.value })} />
+          </label>
+          <label className="grid gap-1 text-sm">
+            Subline
+            <Input value={section.data.subline} onChange={(event) => patch({ ...section.data, subline: event.target.value })} />
+          </label>
+          <ProjectTilesFields
+            tiles={section.data.tiles}
+            catalog={projectCatalog}
+            deckSections={deckSections}
+            sectionId={section.id}
+            onChange={(tiles) => patch({ ...section.data, tiles })}
+          />
+        </div>
+      );
     case "about":
       return (
         <div className="grid gap-4">
@@ -1568,7 +1591,13 @@ export function SectionFields({
         </div>
       );
     case "workedWith":
-      return <WorkedWithFields data={section.data} onChange={(data) => patch(data)} />;
+      return (
+        <WorkedWithFields
+          data={section.data}
+          clients={workedWithClients}
+          onChange={(data) => patch(data)}
+        />
+      );
     case "tiers":
       return <TiersFields data={section.data} onChange={(data) => patch(data)} />;
     case "signOff":

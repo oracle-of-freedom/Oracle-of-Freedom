@@ -70,6 +70,7 @@ import {
 import {
   newId,
   sectionLabel,
+  type ProjectTile,
   type ProposalSection,
   type SectionType,
 } from "@/lib/proposals";
@@ -257,12 +258,16 @@ export function SectionListEditor({
   isPhone,
   onChange,
   onSelect,
+  defaultProjectTiles = [],
+  defaultHiddenIds = [],
 }: {
   sections: ProposalSection[];
   selectedId: string | undefined;
   isPhone: boolean;
   onChange: (sections: ProposalSection[]) => void;
   onSelect: (id: string) => void;
+  defaultProjectTiles?: ProjectTile[];
+  defaultHiddenIds?: string[];
 }) {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [insertAt, setInsertAt] = useState<number | null>(null);
@@ -286,6 +291,13 @@ export function SectionListEditor({
 
   function addBlock(type: SectionType) {
     const section = blankSection(type);
+    if (section.type === "projectsGrid" && defaultProjectTiles.length) {
+      section.data.tiles = structuredClone(defaultProjectTiles);
+    }
+    if (section.type === "workedWith") {
+      section.data.items = [];
+      section.data.hiddenIds = [...defaultHiddenIds];
+    }
     const at = insertAt == null ? sections.length : insertAt;
     let next = insertSectionAt(sections, section, at);
     if (isPhone) {

@@ -1,8 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { countWords } from "@/lib/proposal-deck";
+import {
+  deckWorkedWithClients,
+  upgradeWorkedWithDeck,
+  type SharedClient,
+} from "@/lib/proposal-project-catalog";
 import { newId, type AboutData, type NoticedGap, type ObjectivesData, type WorkedWithData } from "@/lib/proposals";
 
 export function WordCount({ text, limit }: { text: string; limit: number }) {
@@ -183,43 +189,56 @@ export function AboutFields({ data, onChange }: { data: AboutData; onChange: (da
 
 export function WorkedWithFields({
   data,
+  clients,
   onChange,
 }: {
   data: WorkedWithData;
+  clients: SharedClient[];
   onChange: (data: WorkedWithData) => void;
 }) {
-  const enabled = data.items.filter((item) => item.enabled && item.name.trim()).length;
+  const upgraded = upgradeWorkedWithDeck(data, clients);
+  const shown = deckWorkedWithClients(clients, upgraded.hiddenIds);
+  function setHidden(id: string, hide: boolean) {
+    const hiddenIds = hide
+      ? [...new Set([...upgraded.hiddenIds, id])]
+      : upgraded.hiddenIds.filter((row) => row !== id);
+    onChange({ heading: data.heading, items: [], hiddenIds });
+  }
   return (
     <div className="grid gap-3">
       <label className="grid gap-1 text-sm">
         Heading
-        <Input value={data.heading} onChange={(e) => onChange({ ...data, heading: e.target.value })} />
+        <Input
+          value={data.heading}
+          onChange={(e) => onChange({ heading: e.target.value, items: [], hiddenIds: upgraded.hiddenIds })}
+        />
       </label>
-      {enabled < 3 ? <p className="text-sm text-ember">Fewer than 3 names looks thin.</p> : null}
-      {data.items.map((item, index) => (
-        <div key={item.id} className="grid gap-2 rounded-2xl border border-ink/10 p-3">
-          <label className="grid gap-1 text-sm">
-            Name
-            <Input
-              value={item.name}
-              onChange={(e) => {
-                const items = data.items.map((row, i) => (i === index ? { ...row, name: e.target.value } : row));
-                onChange({ ...data, items });
-              }}
-            />
-          </label>
-          <button
-            type="button"
-            className="min-h-11 rounded-2xl border border-ink/15 px-3 text-left text-sm"
-            onClick={() => {
-              const items = data.items.map((row, i) => (i === index ? { ...row, enabled: !row.enabled } : row));
-              onChange({ ...data, items });
-            }}
-          >
-            {item.enabled ? "Shown" : "Hidden"}
-          </button>
-        </div>
+      <p className="text-sm">
+        <Link className="underline underline-offset-4" href="/admin/content/worked-with">
+          Edit the shared list in Content, Worked with.
+        </Link>
+      </p>
+      {shown.length < 3 ? <p className="text-sm text-ember">Fewer than 3 names looks thin.</p> : null}
+      {upgraded.unmatchedNames.map((name) => (
+        <p key={name} className="text-sm text-ember">
+          Add {name} in Content, Worked with to show it on decks.
+        </p>
       ))}
+      {clients.map((client) => {
+        const visible = !upgraded.hiddenIds.includes(client.id);
+        return (
+          <div key={client.id} className="flex min-h-11 items-center gap-3 rounded-2xl border border-ink/10 px-3">
+            {client.logoSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={client.logoSrc} alt="" className="h-8 w-8 object-contain" />
+            ) : null}
+            <span className="flex-1 text-sm">{client.name}</span>
+            <button type="button" className="min-h-11 px-2 text-sm" onClick={() => setHidden(client.id, visible)}>
+              {visible ? "Shown" : "Hidden"}
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

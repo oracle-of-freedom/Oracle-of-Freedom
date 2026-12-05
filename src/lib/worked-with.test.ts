@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { toWorkedWithView } from "./live-public";
 import { resolveWorkedWithLabel, type WorkedWith } from "./live-content";
-import { shouldShowWorkedWith, workedWithLabelForLocale } from "./worked-with";
+import { publicWorkedWithClients, shouldShowWorkedWith, workedWithLabelForLocale } from "./worked-with";
 
 function sample(overrides: Partial<WorkedWith> = {}): WorkedWith {
   return {
@@ -54,6 +54,24 @@ test("label fallback per language", () => {
   assert.equal(workedWithLabelForLocale(view, "en"), "Partners");
   assert.equal(workedWithLabelForLocale(view, "es"), "Partners");
   assert.equal(workedWithLabelForLocale(view, "pt"), "Partners");
+});
+
+test("a client switched off is hidden on the site and kept in the list", () => {
+  const view = toWorkedWithView(
+    sample({
+      clients: [
+        { id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", name: "Shown" },
+        { id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", name: "Hidden", enabled: false },
+      ],
+    }),
+  );
+  assert.equal(view.clients.length, 2);
+  assert.equal(view.clients[1]?.enabled, false);
+  assert.deepEqual(
+    publicWorkedWithClients(view).map((item) => item.name),
+    ["Shown"],
+  );
+  assert.equal(shouldShowWorkedWith(view), true);
 });
 
 test("logo stays optional", () => {
