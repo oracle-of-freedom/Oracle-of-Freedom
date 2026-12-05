@@ -25,6 +25,7 @@ import type { Film } from "@/lib/content";
 import { resetDesignDefaults } from "@/lib/proposal-design";
 import { resetAllImageCrops } from "@/lib/proposal-image-crop";
 import { resetAllPhoneSettings } from "@/lib/proposal-mobile";
+import type { DeckCatalog } from "@/lib/proposal-projects";
 import type { ProposalStudioReview } from "@/lib/proposal-reviews";
 import {
   buildTemplateExport,
@@ -64,14 +65,16 @@ export function TemplateEditor({
   initial,
   films = [],
   reviews = [],
+  catalog = { images: [], films: [] },
 }: {
   initial: ProposalTemplate;
   films?: Film[];
   reviews?: ProposalStudioReview[];
+  catalog?: DeckCatalog;
 }) {
   return (
     <EditorViewportProvider>
-      <TemplateEditorInner initial={initial} films={films} reviews={reviews} />
+      <TemplateEditorInner initial={initial} films={films} reviews={reviews} catalog={catalog} />
     </EditorViewportProvider>
   );
 }
@@ -80,10 +83,12 @@ function TemplateEditorInner({
   initial,
   films = [],
   reviews = [],
+  catalog = { images: [], films: [] },
 }: {
   initial: ProposalTemplate;
   films?: Film[];
   reviews?: ProposalStudioReview[];
+  catalog?: DeckCatalog;
 }) {
   const router = useRouter();
   const { viewport, isPhone } = useEditorViewport();
@@ -183,6 +188,7 @@ function TemplateEditorInner({
                 <option value="retreat">Retreat / Hotel</option>
                 <option value="festival">Festival / Event</option>
                 <option value="quick">Quick Offer</option>
+                <option value="firstEmail">First-email deck</option>
                 <option value="custom">Custom</option>
               </select>
             </div>
@@ -321,6 +327,8 @@ function TemplateEditorInner({
                 films={films}
                 reviews={reviews}
                 reviewSelectRef={reviewSelectRef}
+                catalog={catalog}
+                deckSections={template.sections}
               />
             </div>
           ) : null}

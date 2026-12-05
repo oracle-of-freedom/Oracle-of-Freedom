@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   CardLayoutFields,
   SectionDesignFields,
@@ -14,6 +14,9 @@ import {
   SizeSlider,
   ToggleControl,
 } from "@/components/proposals/visual-controls";
+import { AboutFields, GapFields, ObjectivesFields, WordCount, WorkedWithFields } from "@/components/proposals/first-email-fields";
+import { ProjectTilesFields } from "@/components/proposals/project-tiles-fields";
+import { TiersFields } from "@/components/proposals/tiers-fields";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import type { Film } from "@/lib/content";
@@ -26,6 +29,12 @@ import {
   type TextScale,
 } from "@/lib/proposal-mobile";
 import type { ProposalStudioReview } from "@/lib/proposal-reviews";
+import {
+  QUICK_FILL_SERVICES,
+  collectDeckImageSrcs,
+  quickFillImages,
+  type DeckCatalog,
+} from "@/lib/proposal-projects";
 import {
   HEADING_EMPHASIS,
   SECTION_LAYOUTS,
@@ -611,6 +620,8 @@ export function SectionFields({
   reviews = [],
   reviewSelectRef,
   quoteTextareaRef,
+  catalog = { images: [], films: [] },
+  deckSections = [],
 }: {
   section: ProposalSection;
   onChange: (section: ProposalSection) => void;
@@ -621,11 +632,15 @@ export function SectionFields({
   /** Focused when the live preview “Choose a review” button is clicked. */
   reviewSelectRef?: React.RefObject<HTMLSelectElement | null>;
   quoteTextareaRef?: React.RefObject<HTMLTextAreaElement | null>;
+  catalog?: DeckCatalog;
+  /** Other blocks, so a photo is not used twice in the deck. */
+  deckSections?: ProposalSection[];
 }) {
   const localReviewSelectRef = useRef<HTMLSelectElement>(null);
   const firstReviewSelectRef = reviewSelectRef || localReviewSelectRef;
   const localQuoteRef = useRef<HTMLTextAreaElement>(null);
   const firstQuoteRef = quoteTextareaRef || localQuoteRef;
+  const [fillNote, setFillNote] = useState("");
 
   const patch = <T extends ProposalSection>(data: T["data"]) =>
     onChange({ ...section, data } as ProposalSection);
@@ -666,7 +681,7 @@ export function SectionFields({
           <Field label="Kicker">
             <Input value={section.data.kicker} onChange={(e) => patch({ ...section.data, kicker: e.target.value })} />
           </Field>
-          <Field label="Headline">
+          <Field label="Headline" badge={<WordCount text={section.data.headline} limit={8} />}>
             <Input
               value={section.data.headline}
               onChange={(e) => patch({ ...section.data, headline: e.target.value })}
@@ -678,7 +693,7 @@ export function SectionFields({
               onChange={(e) => patch({ ...section.data, headlineEmphasis: e.target.value })}
             />
           </Field>
-          <Field label="Subtitle">
+          <Field label="Subtitle" badge={<WordCount text={section.data.subtitle} limit={14} />}>
             <Textarea
               value={section.data.subtitle}
               onChange={(e) => patch({ ...section.data, subtitle: e.target.value })}
@@ -689,6 +704,12 @@ export function SectionFields({
               type="date"
               value={section.data.proposalDate}
               onChange={(e) => patch({ ...section.data, proposalDate: e.target.value })}
+            />
+          </Field>
+          <Field label="Dates line" hint="Shown on the 7 page version only.">
+            <Input
+              value={section.data.datesLine || ""}
+              onChange={(e) => patch({ ...section.data, datesLine: e.target.value })}
             />
           </Field>
           <ImageFields
@@ -719,6 +740,7 @@ export function SectionFields({
               onChange={(e) => patch({ ...section.data, heading: e.target.value })}
             />
           </Field>
+          <GapFields gap={section.data.gap} onChange={(gap) => patch({ ...section.data, gap })} />
           {section.data.cards.map((card, index) => (
             <div key={card.id} className="space-y-2 rounded-2xl border border-ink/10 p-4">
               <Field label={`Card ${index + 1} title`}>
@@ -922,6 +944,33 @@ export function SectionFields({
               onChange={(e) => patch({ ...section.data, heading: e.target.value })}
             />
           </Field>
+          <div className="grid gap-2">
+            <p className="text-sm">Quick fill from my portfolio</p>
+            <div className="flex flex-wrap gap-2">
+              {QUICK_FILL_SERVICES.map((service) => (
+                <Button
+                  key={service.id}
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    const used = collectDeckImageSrcs(deckSections, section.id);
+                    const images = quickFillImages(service.id, catalog.images, used);
+                    if (images.length) {
+                      setFillNote("");
+                      patch({ ...section.data, images });
+                    } else {
+                      setFillNote("No credited photos for that service yet.");
+                    }
+                  }}
+                >
+                  {service.label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-ink/50">Up to 8 photos. Skips any image already on the cover, in Recent projects, or in About.</p>
+            {fillNote ? <p className="text-sm text-ember">{fillNote}</p> : null}
+          </div>
           <Field
             label="Portfolio line"
             hint="Must stay exactly: You can see my work here: https://oracleoffreedom.com/portfolio"
@@ -1495,8 +1544,33 @@ export function SectionFields({
               onChange={(e) => patch({ ...section.data, validUntilLabel: e.target.value })}
             />
           </Field>
+          <Field label="Portfolio line" hint="Sits on this page. Leave blank on older decks.">
+            <Input
+              value={section.data.portfolioLine || ""}
+              onChange={(e) => patch({ ...section.data, portfolioLine: e.target.value })}
+            />
+          </Field>
         </div>
       );
+    case "objectives":
+      return <ObjectivesFields data={section.data} onChange={(data) => patch(data)} />;
+    case "projectsGrid":
+      return <ProjectTilesFields data={section.data} catalog={catalog} onChange={(data) => patch(data)} />;
+    case "about":
+      return (
+        <div className="grid gap-4">
+          <AboutFields data={section.data} onChange={(data) => patch(data)} />
+          <ImageFields
+            label="Photo"
+            image={section.data.photo}
+            onChange={(photo) => patch({ ...section.data, photo })}
+          />
+        </div>
+      );
+    case "workedWith":
+      return <WorkedWithFields data={section.data} onChange={(data) => patch(data)} />;
+    case "tiers":
+      return <TiersFields data={section.data} onChange={(data) => patch(data)} />;
     case "signOff":
       return (
         <Field label="Intro (optional)" hint="Sits above the fixed With Love sign-off.">
@@ -2240,6 +2314,65 @@ export function blankSection(type: SectionType): ProposalSection {
             { id: newId("col"), heading: "", body: "", image: null },
             { id: newId("col"), heading: "", body: "", image: null },
           ],
+        },
+      };
+    case "objectives":
+      return {
+        id,
+        type,
+        enabled: true,
+        data: {
+          heading: "Objectives",
+          statement: "",
+          items: [
+            { id: newId("obj"), title: "", body: "" },
+            { id: newId("obj"), title: "", body: "" },
+            { id: newId("obj"), title: "", body: "" },
+          ],
+          closingLine: "",
+        },
+      };
+    case "projectsGrid":
+      return {
+        id,
+        type,
+        enabled: true,
+        data: { heading: "Recent projects", subline: "Tap a tile to open it.", tiles: [] },
+      };
+    case "about":
+      return {
+        id,
+        type,
+        enabled: true,
+        data: { heading: "About Oracle of Freedom", body: "", chips: [], whatIDo: "", photo: null },
+      };
+    case "workedWith":
+      return {
+        id,
+        type,
+        enabled: true,
+        data: { heading: "Worked with", items: [] },
+      };
+    case "tiers":
+      return {
+        id,
+        type,
+        enabled: true,
+        data: {
+          heading: "Your options",
+          intro: "Tailored, from my normal rates.",
+          tiers: [
+            { id: newId("tier"), name: "", tagline: "", lines: [], discountPercent: 20 },
+            { id: newId("tier"), name: "", tagline: "", lines: [], discountPercent: 15 },
+            { id: newId("tier"), name: "", tagline: "", lines: [], discountPercent: 10 },
+          ],
+          usageLine: "",
+          deliveryLine: "",
+          changesLine: "One round of changes included.",
+          balanceLine: "",
+          footerLine: "Anything outside these options is booked at my normal rates.",
+          depositPercent: 50,
+          currencyNote: "All prices in USD",
         },
       };
   }

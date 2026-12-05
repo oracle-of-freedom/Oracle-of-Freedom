@@ -19,7 +19,7 @@ import {
   visibleTemplates,
 } from "@/lib/proposal-template-manage";
 import { TEMPLATE_EXPORT_MAX_BYTES } from "@/lib/proposal-template-io";
-import type { ProposalTemplate } from "@/lib/proposals";
+import { templateKindLabel, type ProposalTemplate } from "@/lib/proposals";
 
 type ConfirmKind = "delete" | "hide" | null;
 
@@ -406,7 +406,7 @@ export function TemplatesList({ initial }: { initial: ProposalTemplate[] }) {
                     <div>
                       <p className="font-serif text-2xl text-ink/70">{template.name}</p>
                       <p className="mt-1 text-sm text-ink/50">
-                        Hidden starter · {template.kind}
+                        Hidden starter · {templateKindLabel(template.kind)}
                       </p>
                     </div>
                     <Button
@@ -512,7 +512,7 @@ function TemplateRow({
           <p className="mt-2 text-sm text-ink/60">
             {template.sections.filter((s) => s.enabled).length} sections
             {template.builtin ? " · starter" : ""}
-            <span className="text-ink/45"> · {template.kind}</span>
+            <span className="text-ink/45"> · {templateKindLabel(template.kind)}</span>
           </p>
         </div>
       </div>

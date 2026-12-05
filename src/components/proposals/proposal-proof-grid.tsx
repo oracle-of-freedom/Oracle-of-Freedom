@@ -99,13 +99,17 @@ export function ProposalProofGrid({
         {cells.map((image, index) => {
           const src = imageSrc(image);
           const phoneHidden = imagePhoneHiddenClass(image);
+          const caption =
+            image.caption?.trim() && image.caption.trim() !== "Click image to view"
+              ? image.caption.trim()
+              : "";
           if (!src) {
             return (
-              <div
-                key={`ph-${index}`}
-                className={`proposal-ph proposal-proof-cell ${phoneHidden}`.trim()}
-              >
-                <span>{photoSlotLabel(image.alt)}</span>
+              <div key={`ph-${index}`} className="proposal-proof-item">
+                <div className={`proposal-ph proposal-proof-cell ${phoneHidden}`.trim()}>
+                  <span>{photoSlotLabel(image.alt)}</span>
+                </div>
+                {caption ? <p className="proposal-proof-caption">{caption}</p> : null}
               </div>
             );
           }
@@ -121,8 +125,8 @@ export function ProposalProofGrid({
             />
           );
           return (
+            <div key={`${src}-${index}`} className="proposal-proof-item">
             <figure
-              key={`${src}-${index}`}
               className={`proposal-proof-cell has-photo ${phoneHidden}`.trim()}
               style={imageFrameMobileStyle(image)}
             >
@@ -143,6 +147,8 @@ export function ProposalProofGrid({
                 imageNode
               )}
             </figure>
+            {caption ? <p className="proposal-proof-caption">{caption}</p> : null}
+            </div>
           );
         })}
       </div>

@@ -18,7 +18,8 @@ Oracle of Freedom proposal templates can be exported and imported as JSON files 
 | --- | --- | --- | --- |
 | `formatVersion` | number | no | Export writes `1`. Newer versions are rejected. |
 | `name` | string | yes | Template title |
-| `kind` | string | yes | One of: `retreat`, `festival`, `quick`, `custom` |
+| `kind` | string | yes | One of: `retreat`, `festival`, `quick`, `firstEmail`, `custom` |
+| `deckVersion` | string | no | On a **proposal** only: `full` (10 pages, the default when missing) or `short` (7 pages). Templates do not store this. |
 | `sections` | array | yes | Ordered list of blocks (desktop order) |
 | `design` | object | no | Page design (margins, columns, cover, colours, backgrounds). Omit to use defaults. |
 | `id` | string | no | Ignored on import (new id assigned) |
@@ -41,6 +42,7 @@ Every item in `sections` is an object:
 | `images` | array | Optional extra photos on the block |
 | `design` | object | Optional per-block spacing / cards / background |
 | `mobile` | object | Phone overrides: `hidden`, `order`, sizes, columns, `background` |
+| `versions` | array | Optional `full` and `short`. Missing means the block shows in both deck lengths. A block with `enabled: false` stays off in both. |
 
 ### Design colours and backgrounds
 
@@ -131,16 +133,137 @@ Use either `src` (public path or absolute URL) or `mediaId` (studio upload UUID)
 
 ### `noticed`
 
+Optional `gap` opens the block with a full-width card: `headline`, `evidence`, `source`, `fill`. Older decks omit `gap` and render the cards only.
+
 ```json
 {
   "type": "noticed",
   "data": {
     "heading": "What we noticed",
     "opportunity": "",
+    "gap": {
+      "headline": "The gap, in a short line",
+      "evidence": "One true sentence from their site or press",
+      "source": "your website homepage, Dec 2026",
+      "fill": "How the work fills that gap"
+    },
     "cards": [{ "id": "c1", "title": "Title", "body": "Body" }]
   }
 }
 ```
+
+### `objectives`
+
+```json
+{
+  "type": "objectives",
+  "data": {
+    "heading": "Objectives",
+    "statement": "The aim of this film is to show the place.",
+    "items": [{ "id": "o1", "title": "Focus", "body": "They feel welcome." }],
+    "closingLine": "If I have misread what matters most, tell me and I will reshape this."
+  }
+}
+```
+
+On a short deck the numbered items are hidden. The statement and closing line stay.
+
+### `projectsGrid`
+
+Recent projects. Up to 8 tiles. `kind` is `photos` or `film`. `match` is how the editor finds a real portfolio image (`client` plus `service`) or a film (`url`). An unmatched tile is hidden on the live deck.
+
+```json
+{
+  "type": "projectsGrid",
+  "versions": ["full"],
+  "data": {
+    "heading": "Recent projects",
+    "subline": "Tap a tile to open it.",
+    "tiles": [
+      {
+        "id": "t1",
+        "kind": "photos",
+        "title": "Rewild Festival photography",
+        "descriptor": "Costa Rica",
+        "href": "https://oracleoffreedom.com/portfolio",
+        "image": { "src": "/images/portfolio/example.jpg", "alt": "Rewild Festival photography" },
+        "match": { "client": "Rewild", "service": "festivals" }
+      }
+    ]
+  }
+}
+```
+
+### `about`
+
+```json
+{
+  "type": "about",
+  "data": {
+    "heading": "About Oracle of Freedom",
+    "body": "I'm Agota. For more than 10 years I've been photographing and filming the moments people don't pose for.",
+    "chips": ["10+ years in photo and film"],
+    "whatIDo": "Retreats and gatherings, festivals and artists.",
+    "photo": { "src": "/images/portfolio/agota-red-jacket-camera-at-eye.jpg", "alt": "Agota holding a camera to her eye." }
+  }
+}
+```
+
+### `workedWith`
+
+Text names only. No logos required.
+
+```json
+{
+  "type": "workedWith",
+  "data": {
+    "heading": "Worked with",
+    "items": [{ "id": "w1", "name": "Bliss Burn", "enabled": true }]
+  }
+}
+```
+
+On a short deck, About and Worked with share one page.
+
+### `tiers`
+
+Your options. Replaces the single package price on a first-email deck. `investment` stays for the other templates. Prices are whole US dollars. `discountPercent` is 0 to 30. `priceOverrideUsd` is optional.
+
+```json
+{
+  "type": "tiers",
+  "data": {
+    "heading": "Your options",
+    "intro": "Tailored, from my normal rates.",
+    "depositPercent": 50,
+    "currencyNote": "All prices in USD",
+    "usageLine": "Commercial licence for your own marketing is included.",
+    "deliveryLine": "Photos in 1 to 2 weeks.",
+    "changesLine": "One round of changes included.",
+    "balanceLine": "Balance on delivery.",
+    "footerLine": "Anything outside these options is booked at my normal rates.",
+    "tiers": [
+      {
+        "id": "tier1",
+        "name": "One day",
+        "tagline": "A calm content day.",
+        "discountPercent": 10,
+        "lines": [{ "id": "l1", "kind": "creative", "label": "Stay day, photo and video", "valueUsd": 963 }]
+      }
+    ]
+  }
+}
+```
+
+Line `kind` is one of: `creative`, `licence`, `gear`, `travel`, `rush`, `addon`, `other`. A line value of 0 renders as Included.
+
+### Cover dates line
+
+`cover.data.datesLine` is optional and shows only on the 7 page version.
+
+### Next step portfolio line
+
+`nextStep.data.portfolioLine` is optional. When set, the portfolio sentence sits on the last page.
 
 ### `divider`
 
@@ -384,3 +507,151 @@ Two or three columns (heading, text, optional image each).
 ```
 
 Import via **Templates → Import template**, or drop the file onto the Import button. Export from any template editor with **Export** (downloads `<name>.oot.json`).
+
+## First-email deck example
+
+`kind` is `firstEmail`. Section `versions` decide the 10 page and 7 page sets. A proposal created from this template stores `deckVersion` (`full` or `short`). The template file itself does not.
+
+```json
+{
+  "formatVersion": 1,
+  "name": "First-email deck",
+  "kind": "firstEmail",
+  "sections": [
+    {
+      "id": "sec-cover",
+      "type": "cover",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "clientName": "[Client name]",
+        "kicker": "Prepared for [Client name]",
+        "headline": "Photo and film for [place or gathering]",
+        "headlineEmphasis": "[place or gathering]",
+        "subtitle": "[One specific idea, up to 14 words]",
+        "datesLine": "In Costa Rica 14 Dec to 31 Mar",
+        "heroImage": null,
+        "proposalDate": "2026-12-05"
+      }
+    },
+    {
+      "id": "sec-noticed",
+      "type": "noticed",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "What I noticed",
+        "gap": {
+          "headline": "[The gap]",
+          "evidence": "[One true, specific sentence]",
+          "source": "[Where you saw it]",
+          "fill": "[How I fill it]"
+        },
+        "opportunity": "A short honest body of work could give [Client name] [one concrete benefit].",
+        "cards": [{ "id": "c1", "title": "[What makes the place special]", "body": "" }]
+      }
+    },
+    {
+      "id": "sec-objectives",
+      "type": "objectives",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "Objectives",
+        "statement": "The aim of this film is to show what is true about the place.",
+        "items": [{ "id": "o1", "title": "[Focus 1]", "body": "[Message in one line.]" }],
+        "closingLine": "If I have misread what matters most, tell me and I will reshape this."
+      }
+    },
+    {
+      "id": "sec-plan",
+      "type": "plan",
+      "enabled": true,
+      "versions": ["full"],
+      "data": { "heading": "What I would film", "intro": "", "datesLabel": "Dates", "datesBody": "", "scenes": [], "consent": "Consent comes first." }
+    },
+    {
+      "id": "sec-proof",
+      "type": "proof",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "Work like this",
+        "portfolioLine": "You can see my work here: https://oracleoffreedom.com/portfolio",
+        "images": [],
+        "video": null
+      }
+    },
+    {
+      "id": "sec-projects",
+      "type": "projectsGrid",
+      "enabled": true,
+      "versions": ["full"],
+      "data": { "heading": "Recent projects", "subline": "Tap a tile to open it.", "tiles": [] }
+    },
+    {
+      "id": "sec-about",
+      "type": "about",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "About Oracle of Freedom",
+        "body": "I'm Agota. Photo and film come from one person with one camera.",
+        "chips": ["Costa Rica and Panama, 14 Dec to 31 Mar"],
+        "whatIDo": "Retreats and gatherings, festivals and artists.",
+        "photo": { "src": "/images/portfolio/agota-red-jacket-camera-at-eye.jpg", "alt": "Agota holding a camera to her eye." }
+      }
+    },
+    {
+      "id": "sec-names",
+      "type": "workedWith",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "Worked with",
+        "items": [
+          { "id": "w1", "name": "Bliss Burn", "enabled": true },
+          { "id": "w2", "name": "Sage Farris", "enabled": true },
+          { "id": "w3", "name": "Rewild Festival", "enabled": true },
+          { "id": "w4", "name": "Kliq Collective", "enabled": true },
+          { "id": "w5", "name": "Wild Collective Ireland", "enabled": true }
+        ]
+      }
+    },
+    {
+      "id": "sec-tiers",
+      "type": "tiers",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "Your options",
+        "intro": "Tailored, from my normal rates.",
+        "depositPercent": 50,
+        "currencyNote": "All prices in USD",
+        "usageLine": "Commercial licence for your own marketing is included (website, listings, social).",
+        "deliveryLine": "[window]",
+        "changesLine": "One round of changes included.",
+        "balanceLine": "[on delivery / before delivery]",
+        "footerLine": "Anything outside these options is booked at my normal rates.",
+        "tiers": []
+      }
+    },
+    {
+      "id": "sec-next",
+      "type": "nextStep",
+      "enabled": true,
+      "versions": ["full", "short"],
+      "data": {
+        "heading": "Next step",
+        "body": "1. A 15-minute call about your goals.",
+        "closingLine": "Thank you for looking. I would love to make this with you.",
+        "ctaLabel": "Book a 15-minute call",
+        "ctaHref": "mailto:agota@oracleoffreedom.com",
+        "validUntilLabel": "Offer valid until",
+        "portfolioLine": "You can see my work here: https://oracleoffreedom.com/portfolio"
+      }
+    },
+    { "id": "sec-sign", "type": "signOff", "enabled": true, "versions": ["full", "short"], "data": { "intro": "" } }
+  ]
+}
+```

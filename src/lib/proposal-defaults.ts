@@ -1,10 +1,13 @@
 import { defaultProposalDesign } from "@/lib/proposal-design";
 import { NORTE_NOSARA_TEMPLATE_ID } from "@/lib/proposal-norte-nosara";
+import { DEFAULT_PROJECT_TILES } from "@/lib/proposal-projects";
+import { defaultDiscountPercent } from "@/lib/proposal-tiers";
 import {
   MAX_FULL_SECTIONS,
   PORTFOLIO_LINE,
   newId,
   todayIsoDate,
+  type DeckVersion,
   type ProposalSection,
   type ProposalSectionOf,
   type ProposalTemplate,
@@ -488,6 +491,246 @@ export function awakeStyleSections(): ProposalSection[] {
   ];
 }
 
+const BOTH: DeckVersion[] = ["full", "short"];
+const FULL_ONLY: DeckVersion[] = ["full"];
+
+function tag<T extends ProposalSection>(section: T, versions: DeckVersion[]): T {
+  return { ...section, versions };
+}
+
+/** First email to a new brand, venue, festival or retreat. Full is 10 pages, short is 7. */
+export function firstEmailSections(): ProposalSection[] {
+  const scenes = [
+    "[Arrival and first light]",
+    "[A day in the practice, or service, or the main stage]",
+    "[Food and shared moments]",
+    "[Rooms, grounds, details]",
+    "[Aerial of the land, only if a tier includes drone]",
+  ].map((title) => ({ id: newId("scene"), title, body: "", showBody: false as const }));
+
+  const proofCaptions = [
+    "[A quiet arrival]",
+    "[The practice or the stage]",
+    "[Food, shared]",
+    "[A room or a detail]",
+    "[People at ease]",
+    "[The land around]",
+    "[A close portrait]",
+    "[Evening light]",
+  ];
+
+  const tiers = [0, 1, 2].map((index) => ({
+    id: newId("tier"),
+    name: index === 0 ? "[Biggest option]" : index === 1 ? "[Middle option]" : "[Smallest option]",
+    tagline: "[One line on what this option is]",
+    discountPercent: defaultDiscountPercent(3, index),
+    lines: [] as { id: string; kind: "creative"; label: string; valueUsd: number }[],
+  }));
+
+  return [
+    tag(
+      sec("cover", {
+        clientName: "[Client name]",
+        kicker: "Prepared for [Client name]",
+        headline: "Photo and film for [place or gathering]",
+        headlineEmphasis: "[place or gathering]",
+        subtitle: "[One specific idea, up to 14 words]",
+        heroImage: null,
+        proposalDate: todayIsoDate(),
+        datesLine: "In Costa Rica 14 Dec to 31 Mar",
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("noticed", {
+        heading: "What I noticed",
+        opportunity: "A short honest body of work could give [Client name] [one concrete benefit].",
+        gap: {
+          headline: "[The gap, for example: Your stay has beautiful rooms but no film of a real morning here]",
+          evidence: "[One true, specific sentence from their site, Instagram or press]",
+          source: "[Where you saw it, for example: your website homepage, Dec 2026]",
+          fill: "[How I fill it, for example: a short film and a stills set of a slow day at the stay, shot alone with one camera and delivered as a content bank]",
+        },
+        cards: [
+          { id: newId("card"), title: "[What makes the place special, in their own words]", body: "" },
+          { id: newId("card"), title: "[Where the story thins]", body: "" },
+          { id: newId("card"), title: "[Why now]", body: "" },
+        ],
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("objectives", {
+        heading: "Objectives",
+        statement:
+          "The aim of this [film / photo set / story] is to [core purpose], while showing [what is true and special about the place, people or approach], so that [who they want to reach] feel [lasting feeling] before they even arrive.",
+        items: [
+          {
+            id: newId("obj"),
+            title: "[Focus 1, up to 4 words]",
+            body: "[Message in one line.] People leave with [takeaway].",
+          },
+          {
+            id: newId("obj"),
+            title: "[Focus 2]",
+            body: "[Message.] They understand [takeaway].",
+          },
+          {
+            id: newId("obj"),
+            title: "[Focus 3]",
+            body: "[Message.] They feel [takeaway].",
+          },
+        ],
+        closingLine: "If I have misread what matters most, tell me and I will reshape this.",
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("plan", {
+        heading: "What I would film",
+        intro: "A small, calm shoot built around [Client name], not a generic content day.",
+        datesLabel: "Dates",
+        datesBody:
+          "I am in [Costa Rica / Panama] from 14 December to 31 March. I could be with you on [date or dates], or I can come on days that suit your calendar.",
+        showDates: true,
+        dayFlow: "",
+        consent:
+          "Consent comes first. I agree the no-camera moments with you beforehand, anyone can opt out, and you approve the selection before anything is published.",
+        scenes,
+      }),
+      FULL_ONLY,
+    ),
+    tag(
+      sec("proof", {
+        heading: "Work like this",
+        images: proofCaptions.map((caption) => ({ alt: caption, caption })),
+        videoUrl: "",
+        videoMediaId: "",
+        portfolioLine: PORTFOLIO_LINE,
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("projectsGrid", {
+        heading: "Recent projects",
+        subline: "Tap a tile to open it.",
+        tiles: DEFAULT_PROJECT_TILES.map((tile) => ({
+          id: newId("tile"),
+          kind: tile.kind,
+          title: tile.title,
+          descriptor: "",
+          image: null,
+          href: tile.href,
+          match: { ...tile.match },
+        })),
+      }),
+      FULL_ONLY,
+    ),
+    tag(
+      sec("about", {
+        heading: "About Oracle of Freedom",
+        body: "I'm Agota. For more than 10 years I've been photographing and filming the moments people don't pose for: events, communities and wild souls. Photo and film come from one person with one camera, so it stays calm and close. I work consent-first: I ask, I listen, and I respect the no-camera spaces. Oracle of Freedom is my promise: to see you as you really are, and to set that moment free.",
+        chips: [
+          "10+ years in photo and film",
+          "Photo and film, one person",
+          "English and Lithuanian (fluent), conversational Spanish",
+          "Costa Rica and Panama, 14 Dec to 31 Mar",
+        ],
+        whatIDo:
+          "Retreats and gatherings, festivals and artists, eco-stays and boutique places, portraits and boho elopements.",
+        photo: {
+          src: "/images/portfolio/agota-red-jacket-camera-at-eye.jpg",
+          alt: "Agota holding a camera to her eye.",
+        },
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("workedWith", {
+        heading: "Worked with",
+        items: ["Bliss Burn", "Sage Farris", "Rewild Festival", "Kliq Collective", "Wild Collective Ireland"].map(
+          (name) => ({ id: newId("name"), name, enabled: true }),
+        ),
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("tiers", {
+        heading: "Your options",
+        intro: "Tailored, from my normal rates.",
+        tiers,
+        usageLine:
+          "Commercial licence for your own marketing is included (website, listings, social). Third-party or paid-ad licensing, resale and exclusivity: agreed separately.",
+        deliveryLine: "[window]",
+        changesLine: "One round of changes included.",
+        balanceLine: "[on delivery / before delivery]",
+        footerLine: "Anything outside these options is booked at my normal rates.",
+        depositPercent: 50,
+        currencyNote: "All prices in USD",
+      }),
+      BOTH,
+    ),
+    tag(
+      sec("nextStep", {
+        heading: "Next step",
+        body: "1. A 15-minute call about your goals.\n2. I send a shot list and plan.\n3. I film, edit and deliver myself.",
+        ctaLabel: "Book a 15-minute call",
+        ctaHref: "mailto:agota@oracleoffreedom.com",
+        validUntilLabel: "Offer valid until",
+        closingLine: "Thank you for looking. I would love to make this with you.",
+        portfolioLine: PORTFOLIO_LINE,
+      }),
+      BOTH,
+    ),
+    sec("welcome", { body: "Thank you. Here is the offer in one place, so you can decide with calm." }, false),
+    sec("divider", { line: "", image: null }, false),
+    sec(
+      "howIWork",
+      {
+        heading: "How I work",
+        kicker: "One camera, one storyteller",
+        steps: [
+          { id: newId("step"), title: "Planning", body: "I lock dates and who needs consent. I come alone with one camera." },
+          { id: newId("step"), title: "Filming", body: "I stay light and follow the real rhythm of the day." },
+          { id: newId("step"), title: "Editing and delivery", body: "I edit the stills and the film myself, then deliver the files." },
+        ],
+      },
+      false,
+    ),
+    sec(
+      "deliverables",
+      {
+        heading: "What's included and usage",
+        cards: [
+          { id: newId("del"), title: "Photographs", accent: "terracotta", items: ["Edited stills", "Files for print and web"] },
+          { id: newId("del"), title: "Film", accent: "ember", items: ["One film", "Vertical cuts as agreed"] },
+          { id: newId("del"), title: "Handover", accent: "moss", items: ["Delivery in the agreed window"] },
+        ],
+        outOfScope: "Drone, rush delivery and extra reels are booked separately at my normal rates.",
+        usage: "For your site and social channels. Paid ads and third-party licences need a further agreement.",
+      },
+      false,
+    ),
+    sharedAddon(false),
+    sec("investment", {
+      heading: "Investment",
+      clientLabel: "For [Client name]",
+      packagePriceUsd: 0,
+      currencyNote: "USD",
+      offerNote: "",
+      depositPercent: 50,
+      normalRatesLine: "Anything beyond this scope is booked separately at my normal rates.",
+      compareRows: [],
+    }, false),
+    sharedTerms(false),
+    sharedPhotosStrip(false),
+    sharedReview(false),
+    sec("faq", { heading: "FAQ", items: [] }, false),
+    sec("video", { heading: "", videoUrl: "", videoMediaId: "", videoCover: null, caption: "" }, false),
+    tag(sec("signOff", { intro: "" }), BOTH),
+  ];
+}
+
 function enforceCap(sections: ProposalSection[], full: boolean) {
   if (!full) return sections;
   const enabled = sections.filter((s) => s.enabled);
@@ -519,6 +762,16 @@ export function builtinTemplates(now = new Date()): ProposalTemplate[] {
       updatedAt: stamp,
       design: defaultProposalDesign(),
       sections: awakeStyleSections(),
+    },
+    {
+      id: "tmpl_first_email",
+      name: "First-email deck",
+      kind: "firstEmail",
+      builtin: true,
+      createdAt: stamp,
+      updatedAt: stamp,
+      design: defaultProposalDesign(),
+      sections: firstEmailSections(),
     },
     {
       id: "tmpl_retreat_hotel",
