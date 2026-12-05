@@ -12,6 +12,8 @@ import {
   type ProposalImageMobile,
   type SectionMobile,
 } from "@/lib/proposal-mobile";
+import { isTileMatched, matchSummary } from "@/lib/proposal-projects";
+import { tierIssues } from "@/lib/proposal-tiers";
 
 /**
  * Section kinds a proposal or template can hold.
@@ -22,12 +24,17 @@ export const SECTION_TYPES = [
   "cover",
   "welcome",
   "noticed",
+  "objectives",
   "divider",
   "plan",
   "proof",
+  "projectsGrid",
+  "about",
+  "workedWith",
   "howIWork",
   "deliverables",
   "addon",
+  "tiers",
   "investment",
   "terms",
   "review",
@@ -57,8 +64,26 @@ export type PriceLine = { id: string; label: string; price: string };
 
 export type SectionType = (typeof SECTION_TYPES)[number];
 
-export const TEMPLATE_KINDS = ["retreat", "festival", "quick", "custom"] as const;
+export const TEMPLATE_KINDS = ["retreat", "festival", "quick", "firstEmail", "custom"] as const;
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
+
+export const DECK_VERSIONS = ["full", "short"] as const;
+export type DeckVersion = (typeof DECK_VERSIONS)[number];
+
+export function templateKindLabel(kind: TemplateKind) {
+  switch (kind) {
+    case "retreat":
+      return "Retreat / Hotel";
+    case "festival":
+      return "Festival / Event";
+    case "quick":
+      return "Quick Offer";
+    case "firstEmail":
+      return "First-email deck";
+    default:
+      return "Custom";
+  }
+}
 
 /** Stored statuses. `expired` is derived when live and past validUntil. */
 export const PROPOSAL_STATUSES = ["draft", "live", "archived"] as const;
@@ -123,16 +148,35 @@ export type CoverData = {
   subtitle: string;
   heroImage: ProposalImage | null;
   proposalDate: string;
+  /** Short version only. Example: In Costa Rica 14 Dec to 31 Mar. */
+  datesLine?: string;
 };
 
 export type WelcomeData = {
   body: string;
 };
 
+export type NoticedGap = {
+  headline: string;
+  evidence: string;
+  source: string;
+  fill: string;
+};
+
 export type NoticedData = {
   heading: string;
   opportunity: string;
   cards: NoticedCard[];
+  /** Lead card: the evidenced gap, then how it is filled. */
+  gap?: NoticedGap;
+};
+
+export type ObjectiveItem = { id: string; title: string; body: string };
+export type ObjectivesData = {
+  heading: string;
+  statement: string;
+  items: ObjectiveItem[];
+  closingLine: string;
 };
 
 export type DividerData = {
@@ -159,6 +203,75 @@ export type ProofData = {
   /** Cover for the video card. Falls back to a YouTube thumb or a brand placeholder. */
   videoCover?: ProposalImage | null;
   portfolioLine: string;
+};
+
+export type ProjectTileKind = "photos" | "film";
+export type ProjectTileMatch = { client?: string; service?: string; url?: string };
+export type ProjectTile = {
+  id: string;
+  kind: ProjectTileKind;
+  title: string;
+  descriptor: string;
+  image: ProposalImage | null;
+  href: string;
+  match: ProjectTileMatch;
+};
+export type ProjectsGridData = {
+  heading: string;
+  subline: string;
+  tiles: ProjectTile[];
+};
+
+export type AboutData = {
+  heading: string;
+  body: string;
+  chips: string[];
+  whatIDo: string;
+  photo: ProposalImage | null;
+};
+
+export type WorkedWithItem = {
+  id: string;
+  name: string;
+  descriptor?: string;
+  place?: string;
+  href?: string;
+  enabled: boolean;
+};
+export type WorkedWithData = {
+  heading: string;
+  items: WorkedWithItem[];
+};
+
+export const TIER_LINE_KINDS = ["creative", "licence", "gear", "travel", "rush", "addon", "other"] as const;
+export type TierLineKind = (typeof TIER_LINE_KINDS)[number];
+export type TierLine = {
+  id: string;
+  kind: TierLineKind;
+  label: string;
+  /** Whole dollars. 0 renders as Included. */
+  valueUsd: number;
+  note?: string;
+};
+export type ProposalTier = {
+  id: string;
+  name: string;
+  tagline: string;
+  lines: TierLine[];
+  discountPercent: number;
+  priceOverrideUsd?: number;
+};
+export type TiersData = {
+  heading: string;
+  intro: string;
+  tiers: ProposalTier[];
+  usageLine: string;
+  deliveryLine: string;
+  changesLine: string;
+  balanceLine: string;
+  footerLine: string;
+  depositPercent: number;
+  currencyNote: string;
 };
 
 export type HowIWorkData = {
@@ -242,6 +355,8 @@ export type NextStepData = {
   ctaHref: string;
   validUntilLabel: string;
   closingLine: string;
+  /** When set, the portfolio line sits on this page. Omitted on older decks. */
+  portfolioLine?: string;
 };
 
 export type SignOffData = {
@@ -321,12 +436,17 @@ export type SectionDataMap = {
   cover: CoverData;
   welcome: WelcomeData;
   noticed: NoticedData;
+  objectives: ObjectivesData;
   divider: DividerData;
   plan: PlanData;
   proof: ProofData;
+  projectsGrid: ProjectsGridData;
+  about: AboutData;
+  workedWith: WorkedWithData;
   howIWork: HowIWorkData;
   deliverables: DeliverablesData;
   addon: AddonData;
+  tiers: TiersData;
   investment: InvestmentData;
   terms: TermsData;
   review: ReviewData;
@@ -357,6 +477,11 @@ export type ProposalSection = {
     design?: SectionDesign;
     /** Phone-only visibility, order, spacing and type size. */
     mobile?: SectionMobile;
+    /**
+     * Which deck lengths show this block. Missing means both.
+     * A block Agota switches off stays off in both.
+     */
+    versions?: DeckVersion[];
   };
 }[SectionType];
 
@@ -412,6 +537,11 @@ export type Proposal = {
   example?: boolean;
   /** Layout controls. Missing fields use Awake-style defaults. */
   design?: ProposalDesign;
+  /**
+   * First-email decks only. Missing means the full 10-page lineup.
+   * Switching versions never deletes section content.
+   */
+  deckVersion?: DeckVersion;
   /**
    * Norte content revision. Once this reaches the current Awake revision,
    * later reads do not overwrite Agota's edits.
@@ -682,15 +812,42 @@ export type ProposalWarning = {
   message: string;
 };
 
-export function proposalWarnings(proposal: Proposal): ProposalWarning[] {
-  const warnings: ProposalWarning[] = [];
+const VOICE_RE = /\b(we|our|team|crew)\b/i;
+const DASH_RE = /[\u2014\u2013]/;
+
+function requiredSectionTypes(proposal: Proposal): SectionType[] {
+  if (proposal.templateKind === "firstEmail") {
+    const required: SectionType[] = [
+      "cover",
+      "noticed",
+      "objectives",
+      "proof",
+      "about",
+      "workedWith",
+      "tiers",
+      "nextStep",
+    ];
+    if ((proposal.deckVersion ?? "full") === "full") required.push("plan", "projectsGrid");
+    return required;
+  }
   const required: SectionType[] = ["cover", "noticed", "plan", "proof", "investment", "nextStep"];
   if (proposal.templateKind !== "quick") required.splice(4, 0, "howIWork", "deliverables");
+  return required;
+}
+
+export function proposalWarnings(proposal: Proposal): ProposalWarning[] {
+  const warnings: ProposalWarning[] = [];
+  const required = requiredSectionTypes(proposal);
+  const firstEmail = proposal.templateKind === "firstEmail";
 
   for (const type of required) {
     const section = findSection(proposal.sections, type);
-    if (!section || !section.enabled) {
-      warnings.push({ id: `missing-${type}`, message: `Required section “${type}” is off or missing.` });
+    const visible =
+      section &&
+      section.enabled &&
+      (!section.versions?.length || section.versions.includes(proposal.deckVersion ?? "full"));
+    if (!visible) {
+      warnings.push({ id: `missing-${type}`, message: `Required section “${sectionLabel(type)}” is off or missing.` });
     }
   }
 
@@ -716,23 +873,69 @@ export function proposalWarnings(proposal: Proposal): ProposalWarning[] {
     });
   }
 
-  const next = findSection(proposal.sections, "nextStep");
-  if (next?.enabled) {
-    const body = `${next.data.closingLine}\n${next.data.body}`;
-    if (body.includes("—") || body.includes("–")) {
-      warnings.push({ id: "em-dash", message: "Avoid em dashes in client-facing copy." });
-    }
-  }
-
-  const aboutish = proposal.sections
+  const enabledCopy = proposal.sections
     .filter((s) => s.enabled)
-    .map((s) => JSON.stringify(s.data).toLowerCase())
-    .join(" ");
+    .map((s) => JSON.stringify(s.data))
+    .join("\n");
+  const aboutish = enabledCopy.toLowerCase();
   if (aboutish.includes("i'm a photographer") || aboutish.includes("i am a photographer")) {
     warnings.push({
       id: "photographer",
       message: "Never write “I'm a photographer”. She is a photo and film storyteller.",
     });
+  }
+
+  const next = findSection(proposal.sections, "nextStep");
+  if (firstEmail) {
+    if (DASH_RE.test(enabledCopy)) {
+      warnings.push({ id: "em-dash", message: "Avoid em dashes and en dashes in client-facing copy." });
+    }
+    if (VOICE_RE.test(enabledCopy)) {
+      warnings.push({
+        id: "voice",
+        message: "Avoid “we”, “our”, “team” and “crew”. This deck is one person with one camera.",
+      });
+    }
+    const noticed = findSection(proposal.sections, "noticed");
+    if (noticed?.enabled) {
+      const gap = noticed.data.gap;
+      const gapBits = [gap?.headline || "", gap?.evidence || "", gap?.fill || ""];
+      if (gapBits.some((bit) => !bit.trim() || PLACEHOLDER_RE.test(bit))) {
+        warnings.push({ id: "lead-gap", message: "Lead with the gap: add the evidence" });
+      }
+    }
+    const grid = findSection(proposal.sections, "projectsGrid");
+    if (grid?.enabled) {
+      for (const tile of grid.data.tiles) {
+        if (!isTileMatched(tile)) {
+          warnings.push({
+            id: `unmatched-${tile.id}`,
+            message: `Not matched yet: ${tile.title || "Recent project"} (${matchSummary(tile)})`,
+          });
+        }
+      }
+    }
+    const worked = findSection(proposal.sections, "workedWith");
+    if (worked?.enabled && worked.data.items.filter((item) => item.enabled && item.name.trim()).length < 3) {
+      warnings.push({
+        id: "worked-with-thin",
+        message: "Worked with looks thin with fewer than 3 names.",
+      });
+    }
+    const tiers = findSection(proposal.sections, "tiers");
+    if (tiers?.enabled) {
+      warnings.push(
+        ...tierIssues(tiers.data.tiers, tiers.data.depositPercent, {
+          balanceLine: tiers.data.balanceLine,
+          deliveryLine: tiers.data.deliveryLine,
+        }),
+      );
+    }
+  } else if (next?.enabled) {
+    const body = `${next.data.closingLine}\n${next.data.body}`;
+    if (body.includes("—") || body.includes("–")) {
+      warnings.push({ id: "em-dash", message: "Avoid em dashes in client-facing copy." });
+    }
   }
 
   return warnings;
@@ -812,13 +1015,42 @@ function parseCommonSectionFields(record: Record<string, unknown>) {
   const images = asImages(record.images);
   const design = parseSectionDesign(record.design);
   const mobile = parseSectionMobile(record.mobile);
+  const versions = parseDeckVersions(record.versions);
   return {
     ...(layout ? { layout } : {}),
     ...(headingEmphasis ? { headingEmphasis } : {}),
     ...(images.length ? { images } : {}),
     ...(design ? { design } : {}),
     ...(mobile ? { mobile } : {}),
+    ...(versions ? { versions } : {}),
   };
+}
+
+function parseDeckVersions(value: unknown): DeckVersion[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const versions: DeckVersion[] = [];
+  for (const item of value) {
+    if ((item === "full" || item === "short") && !versions.includes(item)) versions.push(item);
+  }
+  return versions.length ? versions : undefined;
+}
+
+function parseNoticedGap(value: unknown): NoticedGap | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const gap = value as Record<string, unknown>;
+  const parsed = {
+    headline: asString(gap.headline, 400),
+    evidence: asString(gap.evidence, 800),
+    source: asString(gap.source, 300),
+    fill: asString(gap.fill, 600),
+  };
+  if (!parsed.headline && !parsed.evidence && !parsed.source && !parsed.fill) return undefined;
+  return parsed;
+}
+
+function parseTierKind(value: unknown): TierLineKind {
+  const kind = asString(value, 20);
+  return (TIER_LINE_KINDS as readonly string[]).includes(kind) ? (kind as TierLineKind) : "other";
 }
 
 function parseTitleBodyStep(raw: unknown): HowIWorkStep {
@@ -868,12 +1100,17 @@ export function defaultLayoutFor(type: SectionType): SectionLayout {
     cover: "stack",
     welcome: "text",
     noticed: "twoColumn",
+    objectives: "stack",
     divider: "stack",
     plan: "twoColumn",
     proof: "stack",
+    projectsGrid: "stack",
+    about: "textPhoto",
+    workedWith: "text",
     howIWork: "twoColumn",
     deliverables: "twoColumn",
     addon: "text",
+    tiers: "stack",
     investment: "twoColumn",
     terms: "twoColumn",
     review: "text",
@@ -942,6 +1179,7 @@ function parseSection(raw: unknown): ProposalSection | null {
           subtitle: asString(data.subtitle, 400),
           heroImage: asImage(data.heroImage),
           proposalDate: asString(data.proposalDate, 32),
+          ...(asString(data.datesLine, 200) ? { datesLine: asString(data.datesLine, 200) } : {}),
         },
       };
     case "welcome":
@@ -966,6 +1204,29 @@ function parseSection(raw: unknown): ProposalSection | null {
                 };
               })
             : [],
+          ...(parseNoticedGap(data.gap) ? { gap: parseNoticedGap(data.gap) } : {}),
+        },
+      };
+    case "objectives":
+      return {
+        id,
+        type,
+        enabled,
+        ...common,
+        data: {
+          heading: asString(data.heading, 120) || "Objectives",
+          statement: asString(data.statement, 2000),
+          items: Array.isArray(data.items)
+            ? data.items.slice(0, 4).map((item) => {
+                const row = (item || {}) as Record<string, unknown>;
+                return {
+                  id: asString(row.id, 64) || newId("obj"),
+                  title: asString(row.title, 160),
+                  body: asString(row.body, 800),
+                };
+              })
+            : [],
+          closingLine: asString(data.closingLine, 400),
         },
       };
     case "divider":
@@ -1006,6 +1267,82 @@ function parseSection(raw: unknown): ProposalSection | null {
           videoMediaId: asString(data.videoMediaId, 64),
           videoCover: asImage(data.videoCover),
           portfolioLine: asString(data.portfolioLine, 300) || PORTFOLIO_LINE,
+        },
+      };
+    case "projectsGrid":
+      return {
+        id,
+        type,
+        enabled,
+        ...common,
+        data: {
+          heading: asString(data.heading, 120) || "Recent projects",
+          subline: asString(data.subline, 200) || "Tap a tile to open it.",
+          tiles: Array.isArray(data.tiles)
+            ? data.tiles.slice(0, 8).map((tile) => {
+                const row = (tile || {}) as Record<string, unknown>;
+                const match = (row.match && typeof row.match === "object" ? row.match : {}) as Record<string, unknown>;
+                const kind = asString(row.kind, 20) === "film" ? "film" : "photos";
+                const client = asString(match.client, 120);
+                const service = asString(match.service, 40);
+                const url = asString(match.url, 400);
+                return {
+                  id: asString(row.id, 64) || newId("tile"),
+                  kind,
+                  title: asString(row.title, 200),
+                  descriptor: asString(row.descriptor, 300),
+                  image: asImage(row.image),
+                  href: asString(row.href, 400),
+                  match: {
+                    ...(client ? { client } : {}),
+                    ...(service ? { service } : {}),
+                    ...(url ? { url } : {}),
+                  },
+                };
+              })
+            : [],
+        },
+      };
+    case "about":
+      return {
+        id,
+        type,
+        enabled,
+        ...common,
+        data: {
+          heading: asString(data.heading, 160) || "About Oracle of Freedom",
+          body: asString(data.body, 2000),
+          chips: Array.isArray(data.chips)
+            ? data.chips.map((chip) => asString(chip, 200)).filter(Boolean).slice(0, 4)
+            : [],
+          whatIDo: asString(data.whatIDo, 400),
+          photo: asImage(data.photo),
+        },
+      };
+    case "workedWith":
+      return {
+        id,
+        type,
+        enabled,
+        ...common,
+        data: {
+          heading: asString(data.heading, 120) || "Worked with",
+          items: Array.isArray(data.items)
+            ? data.items.slice(0, 6).map((item) => {
+                const row = (item || {}) as Record<string, unknown>;
+                const descriptor = asString(row.descriptor, 200);
+                const place = asString(row.place, 160);
+                const href = asString(row.href, 400);
+                return {
+                  id: asString(row.id, 64) || newId("name"),
+                  name: asString(row.name, 160),
+                  enabled: asBool(row.enabled, true),
+                  ...(descriptor ? { descriptor } : {}),
+                  ...(place ? { place } : {}),
+                  ...(href ? { href } : {}),
+                };
+              })
+            : [],
         },
       };
     case "howIWork":
@@ -1071,6 +1408,54 @@ function parseSection(raw: unknown): ProposalSection | null {
             : {}),
         },
       };
+    case "tiers": {
+      const percent = Math.min(100, Math.max(0, Math.round(asNumber(data.depositPercent, 50))));
+      return {
+        id,
+        type,
+        enabled,
+        ...common,
+        data: {
+          heading: asString(data.heading, 120) || "Your options",
+          intro: asString(data.intro, 800),
+          tiers: Array.isArray(data.tiers)
+            ? data.tiers.slice(0, 3).map((tier) => {
+                const row = (tier || {}) as Record<string, unknown>;
+                const override = asNumber(row.priceOverrideUsd, Number.NaN);
+                return {
+                  id: asString(row.id, 64) || newId("tier"),
+                  name: asString(row.name, 160),
+                  tagline: asString(row.tagline, 300),
+                  discountPercent: Math.min(30, Math.max(0, Math.round(asNumber(row.discountPercent, 0)))),
+                  ...(Number.isFinite(override) && row.priceOverrideUsd != null
+                    ? { priceOverrideUsd: Math.max(0, Math.round(override)) }
+                    : {}),
+                  lines: Array.isArray(row.lines)
+                    ? row.lines.slice(0, 16).map((line) => {
+                        const item = (line || {}) as Record<string, unknown>;
+                        const note = asString(item.note, 300);
+                        return {
+                          id: asString(item.id, 64) || newId("line"),
+                          kind: parseTierKind(item.kind),
+                          label: asString(item.label, 200),
+                          valueUsd: Math.max(0, Math.round(asNumber(item.valueUsd, 0))),
+                          ...(note ? { note } : {}),
+                        };
+                      })
+                    : [],
+                };
+              })
+            : [],
+          usageLine: asString(data.usageLine, 800),
+          deliveryLine: asString(data.deliveryLine, 400),
+          changesLine: asString(data.changesLine, 400),
+          balanceLine: asString(data.balanceLine, 400),
+          footerLine: asString(data.footerLine, 400),
+          depositPercent: percent,
+          currencyNote: asString(data.currencyNote, 80) || "All prices in USD",
+        },
+      };
+    }
     case "investment":
       return {
         id,
@@ -1165,6 +1550,7 @@ function parseSection(raw: unknown): ProposalSection | null {
           ctaHref: asString(data.ctaHref, 300),
           validUntilLabel: asString(data.validUntilLabel, 120) || "Offer valid until",
           closingLine: asString(data.closingLine, 400),
+          ...(asString(data.portfolioLine, 300) ? { portfolioLine: asString(data.portfolioLine, 300) } : {}),
         },
       };
     case "signOff":
@@ -1410,6 +1796,9 @@ export function parseProposal(raw: unknown): Proposal | null {
     example: asBool(record.example, false) || undefined,
     ...(design ? { design } : {}),
     ...(contentRevision > 0 ? { contentRevision } : {}),
+    ...(asString(record.deckVersion, 10) === "short" || asString(record.deckVersion, 10) === "full"
+      ? { deckVersion: asString(record.deckVersion, 10) as DeckVersion }
+      : {}),
     sections: ensureSignOffSection(sections),
   };
 }
@@ -1424,12 +1813,17 @@ export function sectionLabel(type: SectionType) {
     cover: "Cover",
     welcome: "Welcome",
     noticed: "What we noticed",
+    objectives: "Objectives",
     divider: "Divider",
     plan: "The plan / dates",
     proof: "Proof",
+    projectsGrid: "Recent projects",
+    about: "About Oracle of Freedom",
+    workedWith: "Worked with",
     howIWork: "How I work",
     deliverables: "What's included",
     addon: "Optional add-on",
+    tiers: "Your options",
     investment: "Investment",
     terms: "Terms",
     review: "Review",

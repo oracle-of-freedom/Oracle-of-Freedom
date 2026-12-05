@@ -13,6 +13,9 @@ import {
   colourSchemeVars,
   resolveColourSchemeWithPhone,
 } from "@/lib/proposal-colours";
+import { resolveDeckVersion, sectionVisibleInDeck } from "@/lib/proposal-deck";
+import { isTileMatched } from "@/lib/proposal-projects";
+import { computeTier } from "@/lib/proposal-tiers";
 import {
   cardLayoutVars,
   resolveProposalDesign,
@@ -50,7 +53,13 @@ import {
 
 export type ProposalViewMode = "public" | "preview" | "admin";
 
-const PAGE_BREAK_TYPES = new Set<ProposalSection["type"]>(["proof", "deliverables", "investment"]);
+const PAGE_BREAK_TYPES = new Set<ProposalSection["type"]>([
+  "proof",
+  "deliverables",
+  "investment",
+  "projectsGrid",
+  "tiers",
+]);
 
 function formatUsd(amount: number) {
   if (!Number.isFinite(amount)) return "";
@@ -59,6 +68,11 @@ function formatUsd(amount: number) {
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+function formatUsdPlain(amount: number) {
+  if (!Number.isFinite(amount)) return "";
+  return `US$${Math.round(amount).toLocaleString("en-US")}`;
 }
 
 function formatDisplayDate(iso: string) {
@@ -259,11 +273,13 @@ function Cover({
   index,
   imageSide,
   onSelect,
+  showDatesLine,
 }: {
   section: ProposalSectionOf<"cover">;
   index: number;
   imageSide?: "behind" | "top";
   onSelect?: (id: string) => void;
+  showDatesLine?: boolean;
 }) {
   const { data } = section;
   const src = imageSrc(data.heroImage);
@@ -292,7 +308,7 @@ function Cover({
     <header
       id={`proposal-section-${section.id}`}
       data-section-id={section.id}
-      className={`proposal-hero ${phoneClass} ${topClass}`.trim()}
+      className={`proposal-hero ${src ? "" : "is-text-cover"} ${phoneClass} ${topClass}`.trim()}
       style={style}
       onClick={onSelect ? () => onSelect(section.id) : undefined}
     >
@@ -323,6 +339,7 @@ function Cover({
         {data.kicker.trim() ? <p className="proposal-kicker">{data.kicker}</p> : null}
         <h1>{headlineNode(data.headline, data.headlineEmphasis)}</h1>
         {data.subtitle.trim() ? <p className="proposal-sub">{data.subtitle}</p> : null}
+        {showDatesLine && data.datesLine?.trim() ? <p className="proposal-date">{data.datesLine}</p> : null}
         {data.proposalDate ? <p className="proposal-date">{formatDisplayDate(data.proposalDate)}</p> : null}
       </div>
     </header>
@@ -426,11 +443,19 @@ function renderSection(
     onSelectSection?: (id: string) => void;
     index: number;
     coverImageSide?: "behind" | "top";
+    deckVersion: "full" | "short";
+    nested?: boolean;
   },
 ) {
   if (!section.enabled) return null;
   const style = sectionStyle(section, options.index);
-  const breakClass = PAGE_BREAK_TYPES.has(section.type) ? "proposal-break" : "";
+  const fullPageBreak =
+    options.deckVersion === "full" && (section.type === "about" || section.type === "workedWith");
+  const breakClass = options.nested
+    ? ""
+    : PAGE_BREAK_TYPES.has(section.type) || fullPageBreak
+      ? "proposal-break"
+      : "";
   const phoneClass = sectionPhoneClass(section);
   const shell = `proposal-section proposal-section-${section.type} ${breakClass} ${phoneClass}`.trim();
   const sectionProps = {
@@ -455,6 +480,7 @@ function renderSection(
           index={options.index}
           imageSide={options.coverImageSide}
           onSelect={options.onSelectSection}
+          showDatesLine={options.deckVersion === "short"}
         />
       );
     case "welcome":
@@ -467,11 +493,26 @@ function renderSection(
           <ExtraPhotos section={section} />
         </section>
       );
-    case "noticed":
+    case "noticed": {
+      const gap = section.data.gap;
+      const showGap = Boolean(gap && (gap.headline.trim() || gap.evidence.trim() || gap.fill.trim()));
       return (
         <section key={section.id} className={shell} {...sectionProps}>
           <Title section={section}>{section.data.heading}</Title>
           <div className="proposal-why">
+            {showGap && gap ? (
+              <article className="proposal-card is-wide is-gap">
+                {gap.headline.trim() ? <h3>{gap.headline}</h3> : null}
+                {gap.evidence.trim() ? <p>{gap.evidence}</p> : null}
+                {gap.fill.trim() ? (
+                  <p>
+                    <span className="proposal-lab">How I fill it: </span>
+                    {gap.fill}
+                  </p>
+                ) : null}
+                {gap.source.trim() ? <p className="proposal-gap-source">Seen on: {gap.source}</p> : null}
+              </article>
+            ) : null}
             {section.data.cards.map((card) => (
               <article key={card.id} className={card.fullWidth ? "proposal-card is-wide" : "proposal-card"}>
                 <h3>{card.title}</h3>
@@ -482,6 +523,26 @@ function renderSection(
           {section.data.opportunity.trim() ? (
             <p className="proposal-opportunity">{section.data.opportunity}</p>
           ) : null}
+          <ExtraPhotos section={section} />
+        </section>
+      );
+    }
+    case "objectives":
+      return (
+        <section key={section.id} className={shell} {...sectionProps}>
+          <Title section={section}>{section.data.heading}</Title>
+          {section.data.statement.trim() ? <p className="proposal-statement">{section.data.statement}</p> : null}
+          {options.deckVersion === "short" ? null : (
+            <ol className="proposal-steps proposal-objectives">
+              {section.data.items.map((item) => (
+                <li key={item.id}>
+                  {item.title.trim() ? <h3>{item.title}</h3> : null}
+                  {item.body.trim() ? <Paragraphs text={item.body} /> : null}
+                </li>
+              ))}
+            </ol>
+          )}
+          {section.data.closingLine.trim() ? <p className="proposal-closing-quiet">{section.data.closingLine}</p> : null}
           <ExtraPhotos section={section} />
         </section>
       );
@@ -565,6 +626,117 @@ function renderSection(
         </section>
       );
     }
+    case "projectsGrid": {
+      const tiles = section.data.tiles.filter((tile) => isTileMatched(tile));
+      return (
+        <section key={section.id} className={shell} {...sectionProps}>
+          <Title section={section}>{section.data.heading}</Title>
+          {section.data.subline.trim() ? <p className="proposal-subline">{section.data.subline}</p> : null}
+          {tiles.length ? (
+            <div className="proposal-projects">
+              {tiles.map((tile) => {
+                const src = imageSrc(tile.image);
+                const href = tile.href || "#";
+                return (
+                  <a
+                    key={tile.id}
+                    className="proposal-project-tile"
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {src ? (
+                      <span className="proposal-project-photo">
+                        <Image
+                          src={src}
+                          alt={tile.image?.alt || tile.title}
+                          width={640}
+                          height={480}
+                          className="proposal-cropped"
+                          style={imageResponsiveStyle(tile.image)}
+                          sizes="(max-width: 767px) 45vw, 160px"
+                          unoptimized={src.startsWith("/api/media/")}
+                        />
+                        {tile.kind === "film" ? <span className="proposal-play" aria-hidden="true" /> : null}
+                      </span>
+                    ) : null}
+                    <span className="proposal-project-title">{tile.title}</span>
+                    {tile.descriptor.trim() ? (
+                      <span className="proposal-project-desc">{tile.descriptor}</span>
+                    ) : null}
+                  </a>
+                );
+              })}
+            </div>
+          ) : null}
+          <ExtraPhotos section={section} />
+        </section>
+      );
+    }
+    case "about": {
+      const src = imageSrc(section.data.photo);
+      return (
+        <section key={section.id} className={shell} {...sectionProps}>
+          <Title section={section}>{section.data.heading}</Title>
+          <div className="proposal-about-body">
+            <div>
+              {section.data.body.trim() ? (
+                <div className="proposal-intro">
+                  <Paragraphs text={section.data.body} />
+                </div>
+              ) : null}
+              {section.data.chips.length ? (
+                <ul className="proposal-chips">
+                  {section.data.chips.map((chip) => (
+                    <li key={chip}>{chip}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {section.data.whatIDo.trim() ? <p className="proposal-what">{section.data.whatIDo}</p> : null}
+            </div>
+            {src ? (
+              <figure className={`proposal-about-photo ${imagePhoneHiddenClass(section.data.photo)}`.trim()}>
+                <Image
+                  src={src}
+                  alt={section.data.photo?.alt || ""}
+                  width={800}
+                  height={1000}
+                  className="proposal-cropped"
+                  style={imageResponsiveStyle(section.data.photo)}
+                  sizes="(max-width: 767px) 80vw, 70mm"
+                  unoptimized={src.startsWith("/api/media/")}
+                />
+              </figure>
+            ) : null}
+          </div>
+          <ExtraPhotos section={section} />
+        </section>
+      );
+    }
+    case "workedWith": {
+      const names = section.data.items.filter((item) => item.enabled && item.name.trim());
+      return (
+        <section key={section.id} className={shell} {...sectionProps}>
+          <Title section={section}>{section.data.heading}</Title>
+          <ul className="proposal-names">
+            {names.map((item) => (
+              <li key={item.id}>
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.name}
+                  </a>
+                ) : (
+                  item.name
+                )}
+                {item.descriptor?.trim() ? <span className="proposal-name-note">{item.descriptor}</span> : null}
+                {item.place?.trim() ? <span className="proposal-name-note">{item.place}</span> : null}
+              </li>
+            ))}
+          </ul>
+          <ExtraPhotos section={section} />
+        </section>
+      );
+    }
     case "howIWork":
       return (
         <section key={section.id} className={`${shell} proposal-how`} {...sectionProps}>
@@ -638,6 +810,78 @@ function renderSection(
             <p className="proposal-needed">Price shared when the offer is live.</p>
           ) : null}
           {section.data.note.trim() ? <p className="proposal-needed">{section.data.note}</p> : null}
+          <ExtraPhotos section={section} />
+        </section>
+      );
+    }
+    case "tiers": {
+      const stored = section.data.tiers;
+      const shown =
+        options.deckVersion === "short" && stored.length > 2
+          ? [stored[0]!, stored[stored.length - 1]!]
+          : stored;
+      if (options.hidePrices) {
+        return (
+          <section key={section.id} className={shell} {...sectionProps}>
+            <Title section={section}>{section.data.heading}</Title>
+            <p className="proposal-inv-hidden">The prices are shown on the live link once Agota is ready to send it.</p>
+            <ExtraPhotos section={section} />
+          </section>
+        );
+      }
+      return (
+        <section key={section.id} className={shell} {...sectionProps}>
+          <Title section={section}>{section.data.heading}</Title>
+          {section.data.intro.trim() ? <p className="proposal-subline">{section.data.intro}</p> : null}
+          <div className={`proposal-tiers ${shown.length === 2 ? "is-two" : ""}`.trim()}>
+            {shown.map((tier) => {
+              const quote = computeTier(tier, section.data.depositPercent);
+              return (
+                <article key={tier.id} className="proposal-card proposal-tier">
+                  <h3>{tier.name}</h3>
+                  {tier.tagline.trim() ? <p className="proposal-tier-tag">{tier.tagline}</p> : null}
+                  {tier.lines.map((line) => (
+                    <div key={line.id} className="proposal-row">
+                      <span>
+                        {line.label}
+                        {line.note?.trim() ? <span className="proposal-line-note">{line.note}</span> : null}
+                      </span>
+                      <span>{line.valueUsd > 0 ? formatUsdPlain(line.valueUsd) : "Included"}</span>
+                    </div>
+                  ))}
+                  <div className="proposal-row is-strike">
+                    <span>Value at my normal rates</span>
+                    <span>{formatUsdPlain(quote.valueTotalUsd)}</span>
+                  </div>
+                  <div className="proposal-row">
+                    <span>Discount</span>
+                    <span>{quote.discountPercent}% off</span>
+                  </div>
+                  <p className="proposal-tier-label">Your price</p>
+                  <p className="proposal-price">{formatUsdPlain(quote.priceUsd)}</p>
+                  <div className="proposal-row">
+                    <span>You save</span>
+                    <span>{formatUsdPlain(quote.saveUsd)}</span>
+                  </div>
+                  <div className="proposal-row">
+                    <span>{section.data.depositPercent}% deposit to confirm</span>
+                    <span>{formatUsdPlain(quote.depositUsd)}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="proposal-tier-foot">
+            {section.data.usageLine.trim() ? <p>{section.data.usageLine}</p> : null}
+            {section.data.deliveryLine.trim() ? <p>Delivery: {section.data.deliveryLine}</p> : null}
+            {section.data.changesLine.trim() ? <p>Changes: {section.data.changesLine}</p> : null}
+            {section.data.balanceLine.trim() ? <p>Balance: {section.data.balanceLine}</p> : null}
+            <p>{section.data.currencyNote.trim() || "All prices in USD"}</p>
+            <p>
+              Offer valid until <strong>{formatDisplayDate(proposal.validUntil)}</strong>
+            </p>
+            {section.data.footerLine.trim() ? <p>{section.data.footerLine}</p> : null}
+          </div>
           <ExtraPhotos section={section} />
         </section>
       );
@@ -750,6 +994,7 @@ function renderSection(
           <Title section={section}>{section.data.heading}</Title>
           <div className="proposal-next">
             {section.data.body.trim() ? <Paragraphs text={section.data.body} /> : null}
+            {section.data.portfolioLine?.trim() ? <PortfolioLine line={section.data.portfolioLine} /> : null}
             <p className="proposal-valid">
               {section.data.validUntilLabel} <strong>{formatDisplayDate(proposal.validUntil)}</strong>
             </p>
@@ -1017,6 +1262,54 @@ function renderSection(
   }
 }
 
+function renderDeck(
+  proposal: Proposal,
+  options: {
+    hidePrices: boolean;
+    design: ResolvedProposalDesign;
+    onChooseReview?: () => void;
+    onSelectSection?: (id: string) => void;
+    coverImageSide?: "behind" | "top";
+  },
+) {
+  const deckVersion = resolveDeckVersion(proposal);
+  const visible = proposal.sections.filter((section) => sectionVisibleInDeck(section, deckVersion));
+  const nodes: ReactNode[] = [];
+  for (let index = 0; index < visible.length; index++) {
+    const section = visible[index]!;
+    const next = visible[index + 1];
+    const paired =
+      deckVersion === "short" &&
+      next &&
+      ((section.type === "about" && next.type === "workedWith") ||
+        (section.type === "workedWith" && next.type === "about"));
+    if (paired && next) {
+      nodes.push(
+        <div
+          key={`${section.id}-${next.id}`}
+          className="proposal-section proposal-about-pair proposal-break"
+          style={{ ["--section-order-m" as string]: String(index) }}
+        >
+          <div className="proposal-about-grid">
+            {renderSection(section, proposal, { ...options, index, deckVersion, nested: true })}
+            {renderSection(next, proposal, { ...options, index: index + 1, deckVersion, nested: true })}
+          </div>
+        </div>,
+      );
+      index += 1;
+      continue;
+    }
+    nodes.push(
+      renderSection(section, proposal, {
+        ...options,
+        index,
+        deckVersion,
+      }),
+    );
+  }
+  return nodes;
+}
+
 export function ProposalView({
   proposal,
   mode = "public",
@@ -1057,16 +1350,13 @@ export function ProposalView({
       {mode === "preview" ? (
         <p className="proposal-no-print proposal-banner is-preview">Draft preview · prices hidden</p>
       ) : null}
-      {proposal.sections.map((section, index) =>
-        renderSection(section, proposal, {
-          hidePrices,
-          design,
-          index,
-          coverImageSide: proposal.design?.mobile?.cover?.imageSide,
-          onChooseReview: mode === "admin" ? onChooseReview : undefined,
-          onSelectSection: mode === "admin" ? onSelectSection : undefined,
-        }),
-      )}
+      {renderDeck(proposal, {
+        hidePrices,
+        design,
+        coverImageSide: proposal.design?.mobile?.cover?.imageSide,
+        onChooseReview: mode === "admin" ? onChooseReview : undefined,
+        onSelectSection: mode === "admin" ? onSelectSection : undefined,
+      })}
     </article>
   );
 }

@@ -12,6 +12,7 @@ import {
   updateProposalSlugAction,
   type ActionState,
 } from "@/app/admin/proposals/actions";
+import { DeckSetup } from "@/components/proposals/deck-setup";
 import { ProposalDesignFields } from "@/components/proposals/design-fields";
 import {
   EditorViewportProvider,
@@ -28,6 +29,7 @@ import type { Film } from "@/lib/content";
 import { resetDesignDefaults } from "@/lib/proposal-design";
 import { resetAllImageCrops } from "@/lib/proposal-image-crop";
 import { resetAllPhoneSettings } from "@/lib/proposal-mobile";
+import type { DeckCatalog } from "@/lib/proposal-projects";
 import type { ProposalStudioReview } from "@/lib/proposal-reviews";
 import {
   PROPOSAL_SLUG_MAX,
@@ -57,6 +59,7 @@ export function ProposalEditor({
   reviews,
   films = [],
   takenSlugs = [],
+  catalog = { images: [], films: [] },
 }: {
   initial: Proposal;
   /** Ignored when it is a vercel.app host — links always use the canonical domain. */
@@ -65,6 +68,7 @@ export function ProposalEditor({
   films?: Film[];
   /** Other proposals' current and previous slugs, for Suggest uniqueness. */
   takenSlugs?: string[];
+  catalog?: DeckCatalog;
 }) {
   return (
     <EditorViewportProvider>
@@ -74,6 +78,7 @@ export function ProposalEditor({
         reviews={reviews}
         films={films}
         takenSlugs={takenSlugs}
+        catalog={catalog}
       />
     </EditorViewportProvider>
   );
@@ -85,12 +90,14 @@ function ProposalEditorInner({
   reviews,
   films = [],
   takenSlugs = [],
+  catalog = { images: [], films: [] },
 }: {
   initial: Proposal;
   origin?: string;
   reviews: ProposalStudioReview[];
   films?: Film[];
   takenSlugs?: string[];
+  catalog?: DeckCatalog;
 }) {
   const { viewport, isPhone } = useEditorViewport();
   const [proposal, setProposal] = useState(initial);
@@ -200,6 +207,21 @@ function ProposalEditorInner({
           </p>
         </div>
 
+        {proposal.templateKind === "firstEmail" ? (
+          <DeckSetup
+            proposal={proposal}
+            catalog={catalog}
+            slugDraft={slugDraft}
+            onSlugDraft={onSlugDraftChange}
+            onSuggest={suggestSlug}
+            slugAction={slugAction}
+            slugPending={slugPending}
+            slugState={slugState}
+            warnings={warnings}
+            onChange={setProposal}
+          />
+        ) : null}
+
         <div className="rounded-3xl bg-white/70 p-4 md:p-5">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -291,6 +313,15 @@ function ProposalEditorInner({
                   Make live
                 </Button>
               </form>
+            ) : null}
+            {proposal.templateKind === "firstEmail" && warnings.length ? (
+              <ul className="basis-full space-y-1">
+                {warnings.map((warning) => (
+                  <li key={warning.id} className="text-sm text-terracotta-ink">
+                    {warning.message}
+                  </li>
+                ))}
+              </ul>
             ) : null}
             {proposal.status === "live" ? (
               <form action={setStatusAction}>
@@ -450,8 +481,8 @@ function ProposalEditorInner({
         top after the chrome scrolls away (equal-height sticky children alone cannot).
       */}
       <div className="relative mt-4 lg:min-h-[calc(100dvh-16px+10rem)]">
-        <div className="grid items-stretch gap-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-16px)] lg:min-h-[70dvh] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-0">
-        <aside className="space-y-4 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-4">
+        <div className="grid min-w-0 items-stretch gap-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-16px)] lg:min-h-[70dvh] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-0">
+        <aside className="min-w-0 space-y-4 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-4">
           <div className="sticky top-0 z-10 -mx-1 flex items-center gap-2 border-b border-ink/10 bg-sand/95 px-1 py-2 backdrop-blur-sm">
             <form action={action}>
               <input type="hidden" name="proposalJson" value={JSON.stringify(proposal)} />
@@ -531,6 +562,8 @@ function ProposalEditorInner({
                   films={films}
                   reviews={reviews}
                   reviewSelectRef={reviewSelectRef}
+                  catalog={catalog}
+                  deckSections={proposal.sections}
                 />
               </div>
             </div>

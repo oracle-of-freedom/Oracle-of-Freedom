@@ -3,7 +3,8 @@ import { AdminHeader } from "@/components/admin-header";
 import { ProposalEditor } from "@/components/proposals/proposal-editor";
 import { isAdmin } from "@/lib/admin-auth";
 import { readLiveContent } from "@/lib/live-content-store";
-import { bundledReviews, getFilms } from "@/lib/live-public";
+import { bundledReviews, getFilms, getPortfolioImages } from "@/lib/live-public";
+import { toDeckCatalog } from "@/lib/proposal-catalog";
 import { listProposalStudioReviews } from "@/lib/proposal-reviews";
 import { getProposal, readProposals } from "@/lib/proposal-store";
 import { collectedProposalSlugs, proposalBaseUrl } from "@/lib/proposals";
@@ -23,6 +24,8 @@ export default async function ProposalEditPage({ params }: { params: Promise<{ i
   const live = await readLiveContent().catch(() => null);
   const reviews = listProposalStudioReviews(live, bundledReviews(), lang);
   const films = await getFilms("portfolio").catch(() => []);
+  const images = await getPortfolioImages().catch(() => []);
+  const catalog = toDeckCatalog(images, films);
   const takenSlugs = [...collectedProposalSlugs(await readProposals(), proposal.id)];
 
   return (
@@ -37,6 +40,7 @@ export default async function ProposalEditPage({ params }: { params: Promise<{ i
           reviews={reviews}
           films={films}
           takenSlugs={takenSlugs}
+          catalog={catalog}
         />
       </div>
     </main>

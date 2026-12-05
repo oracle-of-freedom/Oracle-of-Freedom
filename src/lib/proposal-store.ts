@@ -1,6 +1,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { getFilms, getPortfolioImages } from "@/lib/live-public";
 import { builtinTemplates } from "@/lib/proposal-defaults";
+import { toDeckCatalog } from "@/lib/proposal-catalog";
+import { resolveProjectTiles } from "@/lib/proposal-projects";
 import {
   NORTE_NOSARA_EXAMPLE_ID,
   norteNosaraExample,
@@ -288,6 +291,12 @@ export async function createProposalFromTemplate(templateId: string, clientName 
   }
   const investment = findSection(sections, "investment");
   if (investment) investment.data.clientLabel = `For ${clientName}`;
+  if (template.kind === "firstEmail") {
+    const images = await getPortfolioImages().catch(() => []);
+    const films = await getFilms("portfolio").catch(() => []);
+    const grid = findSection(sections, "projectsGrid");
+    if (grid) grid.data.tiles = resolveProjectTiles(grid.data.tiles, toDeckCatalog(images, films));
+  }
 
   const proposal: Proposal = {
     id: newId("prop"),
@@ -305,6 +314,7 @@ export async function createProposalFromTemplate(templateId: string, clientName 
     viewCount: 0,
     lastOpenedAt: "",
     ...(template.design ? { design: structuredClone(template.design) } : {}),
+    ...(template.kind === "firstEmail" ? { deckVersion: "full" as const } : {}),
     sections,
   };
   list.unshift(proposal);

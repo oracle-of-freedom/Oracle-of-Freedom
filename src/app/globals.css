@@ -1160,6 +1160,7 @@ dialog.fx-dialog[open]::backdrop {
   color: var(--p-btn-text, #fff) !important;
   border-radius: 999px;
   padding: 3.4mm 7.5mm;
+  min-height: 44px;
   font-size: 12.5pt;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -1327,6 +1328,191 @@ dialog.fx-dialog[open]::backdrop {
 }
 
 .proposal-opportunity { margin: 2mm 0 0; font-size: 12pt; }
+
+.proposal-card.is-gap {
+  padding: 4mm 4.6mm;
+}
+.proposal-card.is-gap h3 { font-size: 16.5pt; }
+.proposal-gap-source {
+  margin-top: 1.6mm !important;
+  font-size: 9pt;
+  color: var(--p-muted, rgba(42, 33, 28, 0.62));
+}
+.proposal-statement {
+  margin: 0 0 4mm;
+  font-family: var(--font-serif), "DM Serif Display", serif;
+  font-size: 16pt;
+  line-height: 1.35;
+}
+.proposal-closing-quiet {
+  margin: 3mm 0 0;
+  font-size: 10pt;
+  color: var(--p-muted, rgba(42, 33, 28, 0.7));
+}
+.proposal-subline {
+  margin: 0 0 3mm;
+  font-size: 11pt;
+  color: var(--p-muted, rgba(42, 33, 28, 0.75));
+}
+.proposal-projects {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3mm;
+}
+.proposal-project-tile {
+  display: flex;
+  min-height: 44px;
+  flex-direction: column;
+  gap: 1.4mm;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.proposal-project-tile:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}
+.proposal-project-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(42, 33, 28, 0.06);
+}
+.proposal-project-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.proposal-play {
+  position: absolute;
+  left: 2mm;
+  bottom: 2mm;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 999px;
+  background: rgba(27, 21, 18, 0.72);
+}
+.proposal-play::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 1.3mm 0 1.3mm 2.1mm;
+  border-color: transparent transparent transparent #f4ece1;
+}
+.proposal-project-title {
+  font-family: var(--font-serif), "DM Serif Display", serif;
+  font-size: 11pt;
+  line-height: 1.2;
+}
+.proposal-project-desc {
+  font-size: 9pt;
+  line-height: 1.3;
+  color: var(--p-muted, rgba(42, 33, 28, 0.72));
+}
+.proposal-about-body {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 6mm;
+  align-items: start;
+}
+.proposal-about-photo {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.proposal-about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.proposal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2mm;
+  margin: 3mm 0 0;
+  padding: 0;
+  list-style: none;
+}
+.proposal-chips li {
+  border: 1px solid rgba(42, 33, 28, 0.16);
+  border-radius: 999px;
+  padding: 1.4mm 3mm;
+  font-size: 9pt;
+}
+.proposal-what { margin: 3mm 0 0; font-size: 11pt; }
+.proposal-names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proposal-names li {
+  padding: 2.6mm 0;
+  border-bottom: 1px solid rgba(42, 33, 28, 0.14);
+  font-family: var(--font-serif), "DM Serif Display", serif;
+  font-size: 18pt;
+  line-height: 1.15;
+}
+.proposal-names li:last-child { border-bottom: 0; }
+.proposal-names a {
+  color: inherit;
+  text-decoration: none;
+}
+.proposal-names a:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}
+.proposal-name-note {
+  display: block;
+  margin-top: 1mm;
+  font-family: var(--font-sans), Karla, sans-serif;
+  font-size: 10pt;
+  color: var(--p-muted, rgba(42, 33, 28, 0.7));
+}
+.proposal-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3mm;
+  align-items: stretch;
+}
+.proposal-tiers.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.proposal-tier-tag { margin: 0 0 2mm; font-size: 10.5pt; }
+.proposal-tier .proposal-price { margin: 2mm 0 0; font-size: 18pt; }
+.proposal-tier-label {
+  margin: 0 0 2mm;
+  font-size: 9pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+.proposal-line-note {
+  display: block;
+  font-size: 8.5pt;
+  color: var(--p-muted, rgba(42, 33, 28, 0.65));
+}
+.proposal-tier-foot {
+  margin-top: 4mm;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+.proposal-tier-foot p { margin: 0 0 1.4mm; }
+.proposal-about-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 6mm;
+  align-items: start;
+}
+.proposal-about-grid > .proposal-section { padding-left: 0; padding-right: 0; }
+.proposal-proof-caption {
+  margin: 1.4mm 0 0;
+  font-size: 9pt;
+  line-height: 1.3;
+  color: var(--p-muted, rgba(42, 33, 28, 0.75));
+}
 
 /* Phone overrides: container query so the Studio 390px preview matches real phones. */
 @container proposal (max-width: 767px) {
@@ -1732,6 +1918,61 @@ dialog.fx-dialog[open]::backdrop {
   }
   .proposal-faq-item summary {
     pointer-events: none;
+  }
+  .proposal-project-photo { max-height: 42mm; }
+  .proposal-about-photo img { max-height: 70mm; object-fit: cover; }
+  .proposal-tier,
+  .proposal-project-tile,
+  .proposal-names li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* A cover with no photograph stacks the mark above the words, so they do not sit on each other. */
+.proposal-hero.is-text-cover {
+  height: auto;
+  min-height: var(--hero-height, 70mm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6mm;
+  padding: 8mm 14mm;
+  overflow: visible;
+}
+.proposal-hero.is-text-cover .proposal-brand,
+.proposal-hero.is-text-cover .proposal-hero-copy {
+  position: relative;
+  inset: auto;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+}
+
+@container proposal (max-width: 767px) {
+  .proposal-hero.is-text-cover {
+    min-height: var(--hero-height-m, var(--hero-height, 70mm));
+    padding: 6mm 5mm;
+  }
+  .proposal-projects { grid-template-columns: 1fr 1fr; }
+  .proposal-tiers,
+  .proposal-tiers.is-two,
+  .proposal-about-body,
+  .proposal-about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .proposal-projects { grid-template-columns: 1fr 1fr; }
+  .proposal-tiers,
+  .proposal-tiers.is-two,
+  .proposal-about-body,
+  .proposal-about-grid {
+    grid-template-columns: 1fr;
   }
 }
 
