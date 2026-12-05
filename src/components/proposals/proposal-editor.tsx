@@ -30,6 +30,11 @@ import { resetDesignDefaults } from "@/lib/proposal-design";
 import { resetAllImageCrops } from "@/lib/proposal-image-crop";
 import { resetAllPhoneSettings } from "@/lib/proposal-mobile";
 import type { DeckCatalog } from "@/lib/proposal-projects";
+import {
+  hiddenIdsForNewDeck,
+  type ProjectCatalogItem,
+  type SharedClient,
+} from "@/lib/proposal-project-catalog";
 import type { ProposalStudioReview } from "@/lib/proposal-reviews";
 import {
   PROPOSAL_SLUG_MAX,
@@ -42,6 +47,7 @@ import {
   proposalWarnings,
   publicUrl,
   sectionLabel,
+  type ProjectTile,
   suggestProposalSlug,
   type Proposal,
 } from "@/lib/proposals";
@@ -60,6 +66,9 @@ export function ProposalEditor({
   films = [],
   takenSlugs = [],
   catalog = { images: [], films: [] },
+  projectCatalog = [],
+  workedWithClients = [],
+  defaultProjectTiles = [],
 }: {
   initial: Proposal;
   /** Ignored when it is a vercel.app host — links always use the canonical domain. */
@@ -69,6 +78,9 @@ export function ProposalEditor({
   /** Other proposals' current and previous slugs, for Suggest uniqueness. */
   takenSlugs?: string[];
   catalog?: DeckCatalog;
+  projectCatalog?: ProjectCatalogItem[];
+  workedWithClients?: SharedClient[];
+  defaultProjectTiles?: ProjectTile[];
 }) {
   return (
     <EditorViewportProvider>
@@ -79,6 +91,9 @@ export function ProposalEditor({
         films={films}
         takenSlugs={takenSlugs}
         catalog={catalog}
+        projectCatalog={projectCatalog}
+        workedWithClients={workedWithClients}
+        defaultProjectTiles={defaultProjectTiles}
       />
     </EditorViewportProvider>
   );
@@ -91,6 +106,9 @@ function ProposalEditorInner({
   films = [],
   takenSlugs = [],
   catalog = { images: [], films: [] },
+  projectCatalog = [],
+  workedWithClients = [],
+  defaultProjectTiles = [],
 }: {
   initial: Proposal;
   origin?: string;
@@ -98,6 +116,9 @@ function ProposalEditorInner({
   films?: Film[];
   takenSlugs?: string[];
   catalog?: DeckCatalog;
+  projectCatalog?: ProjectCatalogItem[];
+  workedWithClients?: SharedClient[];
+  defaultProjectTiles?: ProjectTile[];
 }) {
   const { viewport, isPhone } = useEditorViewport();
   const [proposal, setProposal] = useState(initial);
@@ -547,6 +568,8 @@ function ProposalEditorInner({
               isPhone={isPhone}
               onChange={(sections) => setProposal((prev) => ({ ...prev, sections }))}
               onSelect={setSelectedId}
+              defaultProjectTiles={defaultProjectTiles}
+              defaultHiddenIds={hiddenIdsForNewDeck(workedWithClients)}
             />
           </div>
 
@@ -564,6 +587,8 @@ function ProposalEditorInner({
                   reviewSelectRef={reviewSelectRef}
                   catalog={catalog}
                   deckSections={proposal.sections}
+                  projectCatalog={projectCatalog}
+                  workedWithClients={workedWithClients}
                 />
               </div>
             </div>
@@ -589,6 +614,8 @@ function ProposalEditorInner({
               proposal={proposal}
               mode="admin"
               showPdfButton={false}
+              projectCatalog={projectCatalog}
+              workedWithClients={workedWithClients}
               onSelectSection={(id) => {
                 skipPreviewScroll.current = true;
                 setSelectedId(id);

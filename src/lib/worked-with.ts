@@ -1,8 +1,12 @@
 import type { Locale } from "@/i18n/routing";
 import type { WorkedWithView } from "@/lib/live-public";
 
+export function publicWorkedWithClients(workedWith: WorkedWithView) {
+  return workedWith.clients.filter((client) => client.enabled !== false);
+}
+
 export function shouldShowWorkedWith(workedWith: WorkedWithView) {
-  return workedWith.enabled && workedWith.clients.length > 0;
+  return workedWith.enabled && publicWorkedWithClients(workedWith).length > 0;
 }
 
 export function workedWithLabelForLocale(

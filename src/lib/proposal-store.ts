@@ -3,7 +3,8 @@ import path from "node:path";
 import { getFilms, getPortfolioImages } from "@/lib/live-public";
 import { builtinTemplates } from "@/lib/proposal-defaults";
 import { toDeckCatalog } from "@/lib/proposal-catalog";
-import { resolveProjectTiles } from "@/lib/proposal-projects";
+import { isFactoryProjectTiles } from "@/lib/proposal-project-catalog";
+import { DEFAULT_PROJECT_TILES, resolveProjectTiles } from "@/lib/proposal-projects";
 import {
   NORTE_NOSARA_EXAMPLE_ID,
   norteNosaraExample,
@@ -31,6 +32,7 @@ import {
   parseProposal,
   parseTemplate,
   todayIsoDate,
+  type ProjectTile,
   type Proposal,
   type ProposalSlugMatch,
   type ProposalStatus,
@@ -40,8 +42,10 @@ import { storageMode } from "@/lib/store";
 
 const TEMPLATES_BLOB = "site/proposal-templates.json";
 const PROPOSALS_BLOB = "site/proposals.json";
+const DEFAULTS_BLOB = "site/proposal-deck-defaults.json";
 const TEMPLATES_LOCAL = path.join(process.cwd(), "data", "proposal-templates.json");
 const PROPOSALS_LOCAL = path.join(process.cwd(), "data", "proposals.json");
+const DEFAULTS_LOCAL = path.join(process.cwd(), "data", "proposal-deck-defaults.json");
 
 type TemplatesFile = { templates: ProposalTemplate[] };
 type ProposalsFile = { proposals: Proposal[] };
@@ -104,14 +108,88 @@ function mergeExamples(saved: Proposal[]): Proposal[] {
   return saved;
 }
 
-function mergeBuiltins(saved: ProposalTemplate[]): ProposalTemplate[] {
+export function factoryProjectTiles(): ProjectTile[] {
+  return DEFAULT_PROJECT_TILES.map((seed, index) => ({
+    id: `seed_${index + 1}`,
+    kind: seed.kind,
+    title: seed.title,
+    descriptor: "",
+    image: null,
+    href: seed.href,
+    match: { ...seed.match },
+  }));
+}
+
+export function parseDeckDefaultTiles(raw: unknown): ProjectTile[] | null {
+  if (!raw || typeof raw !== "object") return null;
+  const tiles = (raw as { projectTiles?: unknown }).projectTiles;
+  if (!Array.isArray(tiles)) return null;
+  return tiles.slice(0, 24).flatMap((tile) => {
+    if (!tile || typeof tile !== "object") return [];
+    const row = tile as Record<string, unknown>;
+    const id = typeof row.id === "string" ? row.id.slice(0, 64) : "";
+    if (!id) return [];
+    const kind = row.kind === "film" ? "film" : "photos";
+    const match = (row.match && typeof row.match === "object" ? row.match : {}) as Record<string, unknown>;
+    const sourceId = typeof row.sourceId === "string" ? row.sourceId.slice(0, 80) : "";
+    const titleOverride = typeof row.titleOverride === "string" ? row.titleOverride.slice(0, 200) : "";
+    return [
+      {
+        id,
+        kind,
+        title: typeof row.title === "string" ? row.title.slice(0, 200) : "",
+        descriptor: typeof row.descriptor === "string" ? row.descriptor.slice(0, 300) : "",
+        image: null,
+        href: typeof row.href === "string" ? row.href.slice(0, 400) : "",
+        match: {
+          ...(typeof match.client === "string" ? { client: match.client.slice(0, 120) } : {}),
+          ...(typeof match.service === "string" ? { service: match.service.slice(0, 40) } : {}),
+          ...(typeof match.url === "string" ? { url: match.url.slice(0, 400) } : {}),
+        },
+        ...(sourceId ? { sourceId } : {}),
+        ...(titleOverride ? { titleOverride } : {}),
+      } satisfies ProjectTile,
+    ];
+  });
+}
+
+export async function readDeckDefaults(): Promise<ProjectTile[]> {
+  const mode = storageMode();
+  if (mode === "readonly") return factoryProjectTiles();
+  const raw = mode === "blob" ? await readJsonBlob(DEFAULTS_BLOB) : await readJsonLocal(DEFAULTS_LOCAL);
+  const parsed = parseDeckDefaultTiles(raw);
+  if (parsed) return parsed;
+  const seed = factoryProjectTiles();
+  await writeDeckDefaults(seed);
+  return seed;
+}
+
+export async function writeDeckDefaults(projectTiles: ProjectTile[]) {
+  const mode = storageMode();
+  if (mode === "readonly") throw new Error("Connect Vercel Blob before saving proposal defaults.");
+  const payload = { projectTiles };
+  if (mode === "blob") await writeJsonBlob(DEFAULTS_BLOB, payload);
+  else await writeJsonLocal(DEFAULTS_LOCAL, payload);
+}
+
+function applyFactoryProjectDefaults(template: ProposalTemplate, defaults: ProjectTile[]): ProposalTemplate {
+  let changed = false;
+  const sections = template.sections.map((section) => {
+    if (section.type !== "projectsGrid" || !isFactoryProjectTiles(section.data.tiles)) return section;
+    changed = true;
+    return { ...section, data: { ...section.data, tiles: structuredClone(defaults) } };
+  });
+  return changed ? { ...template, sections } : template;
+}
+
+function mergeBuiltins(saved: ProposalTemplate[], defaults: ProjectTile[]): ProposalTemplate[] {
   const builtins = builtinTemplates();
   const byId = new Map(saved.map((t) => [t.id, t]));
   const merged: ProposalTemplate[] = builtins.map((b) => {
     const existing = byId.get(b.id);
     // Keep Agota's edits to builtin templates; refresh only if missing.
     if (existing) return existing;
-    return b;
+    return applyFactoryProjectDefaults(b, defaults);
   });
   for (const t of saved) {
     if (!merged.some((m) => m.id === t.id)) merged.push(t);
@@ -121,9 +199,13 @@ function mergeBuiltins(saved: ProposalTemplate[]): ProposalTemplate[] {
 
 export async function readTemplates(): Promise<ProposalTemplate[]> {
   const mode = storageMode();
-  if (mode === "readonly") return builtinTemplates();
+  if (mode === "readonly") {
+    const defaults = await readDeckDefaults().catch(() => factoryProjectTiles());
+    return mergeBuiltins([], defaults);
+  }
   const raw = mode === "blob" ? await readJsonBlob(TEMPLATES_BLOB) : await readJsonLocal(TEMPLATES_LOCAL);
-  return mergeBuiltins(asTemplates(raw));
+  const defaults = await readDeckDefaults().catch(() => factoryProjectTiles());
+  return mergeBuiltins(asTemplates(raw), defaults);
 }
 
 export async function writeTemplates(templates: ProposalTemplate[]) {
@@ -291,11 +373,13 @@ export async function createProposalFromTemplate(templateId: string, clientName 
   }
   const investment = findSection(sections, "investment");
   if (investment) investment.data.clientLabel = `For ${clientName}`;
-  if (template.kind === "firstEmail") {
+  const grid = findSection(sections, "projectsGrid");
+  if (grid && (grid.data.tiles.length === 0 || isFactoryProjectTiles(grid.data.tiles))) {
+    grid.data.tiles = structuredClone(await readDeckDefaults());
+  } else if (template.kind === "firstEmail" && grid) {
     const images = await getPortfolioImages().catch(() => []);
     const films = await getFilms("portfolio").catch(() => []);
-    const grid = findSection(sections, "projectsGrid");
-    if (grid) grid.data.tiles = resolveProjectTiles(grid.data.tiles, toDeckCatalog(images, films));
+    grid.data.tiles = resolveProjectTiles(grid.data.tiles, toDeckCatalog(images, films));
   }
 
   const proposal: Proposal = {

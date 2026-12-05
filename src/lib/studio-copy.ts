@@ -550,6 +550,7 @@ export function studioCopy(lang: StudioLang) {
           : "Solo este ordenador hasta conectar Vercel Blob.",
       },
       templatesTitle: en ? "Proposal templates" : "Plantillas de propuesta",
+      defaultsTitle: en ? "Default project tiles" : "Fotos de proyectos por defecto",
       editTemplateTitle: en ? "Edit template" : "Editar plantilla",
       templatesIntro: en
         ? "A template is only layout, section set and short generic starter copy. Client text lives on each proposal."
@@ -860,6 +861,7 @@ export function studioCopy(lang: StudioLang) {
         save: en ? "Save" : "Guardar",
         drag: en ? "Drag to reorder" : "Arrastra para reordenar",
         name: en ? "Name" : "Nombre",
+        shown: en ? "Show this name" : "Mostrar este nombre",
         link: en ? "Link (optional)" : "Enlace (opcional)",
         logo: en ? "Logo (optional)" : "Logo (opcional)",
         addLogo: en ? "Add" : "Añadir",

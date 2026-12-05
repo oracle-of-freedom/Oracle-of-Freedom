@@ -14,7 +14,13 @@ import {
   resolveColourSchemeWithPhone,
 } from "@/lib/proposal-colours";
 import { resolveDeckVersion, sectionVisibleInDeck } from "@/lib/proposal-deck";
-import { isTileMatched } from "@/lib/proposal-projects";
+import {
+  deckWorkedWithClients,
+  resolveStoredTile,
+  upgradeWorkedWithDeck,
+  type ProjectCatalogItem,
+  type SharedClient,
+} from "@/lib/proposal-project-catalog";
 import { computeTier } from "@/lib/proposal-tiers";
 import {
   cardLayoutVars,
@@ -45,7 +51,6 @@ import {
   resolveHeadingEmphasis,
   sceneShowsBody,
   type Proposal,
-  type ProposalImage,
   type ProposalSection,
   type ProposalSectionOf,
   type ReviewSlot,
@@ -433,6 +438,33 @@ function ReviewCard({ slot }: { slot: ReviewSlot }) {
   );
 }
 
+function visibleProjectTiles(
+  tiles: Extract<ProposalSection, { type: "projectsGrid" }>["data"]["tiles"],
+  catalog: ProjectCatalogItem[],
+) {
+  return tiles.flatMap((tile) => {
+    const resolved = resolveStoredTile(tile, catalog);
+    if (tile.sourceId) return resolved.matched ? [{ ...resolved, frozenImage: null }] : [];
+    if (resolved.matched && catalog.length) return [{ ...resolved, frozenImage: null }];
+    const src = imageSrc(tile.image);
+    if (!src) return [];
+    return [
+      {
+        id: tile.id,
+        sourceId: "",
+        kind: tile.kind,
+        title: tile.titleOverride?.trim() || tile.title,
+        descriptor: tile.descriptor,
+        imageSrc: src,
+        imageAlt: tile.image?.alt || tile.title,
+        href: tile.href,
+        matched: true,
+        frozenImage: tile.image,
+      },
+    ];
+  });
+}
+
 function renderSection(
   section: ProposalSection,
   proposal: Proposal,
@@ -445,6 +477,8 @@ function renderSection(
     coverImageSide?: "behind" | "top";
     deckVersion: "full" | "short";
     nested?: boolean;
+    projectCatalog?: ProjectCatalogItem[];
+    workedWithClients?: SharedClient[];
   },
 ) {
   if (!section.enabled) return null;
@@ -627,7 +661,7 @@ function renderSection(
       );
     }
     case "projectsGrid": {
-      const tiles = section.data.tiles.filter((tile) => isTileMatched(tile));
+      const tiles = visibleProjectTiles(section.data.tiles, options.projectCatalog || []);
       return (
         <section key={section.id} className={shell} {...sectionProps}>
           <Title section={section}>{section.data.heading}</Title>
@@ -635,7 +669,6 @@ function renderSection(
           {tiles.length ? (
             <div className="proposal-projects">
               {tiles.map((tile) => {
-                const src = imageSrc(tile.image);
                 const href = tile.href || "#";
                 return (
                   <a
@@ -645,17 +678,17 @@ function renderSection(
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {src ? (
+                    {tile.imageSrc ? (
                       <span className="proposal-project-photo">
                         <Image
-                          src={src}
-                          alt={tile.image?.alt || tile.title}
+                          src={tile.imageSrc}
+                          alt={tile.imageAlt || tile.title}
                           width={640}
                           height={480}
-                          className="proposal-cropped"
-                          style={imageResponsiveStyle(tile.image)}
+                          className={tile.frozenImage ? "proposal-cropped" : undefined}
+                          style={tile.frozenImage ? imageResponsiveStyle(tile.frozenImage) : undefined}
                           sizes="(max-width: 767px) 45vw, 160px"
-                          unoptimized={src.startsWith("/api/media/")}
+                          unoptimized={tile.imageSrc.startsWith("/api/media/")}
                         />
                         {tile.kind === "film" ? <span className="proposal-play" aria-hidden="true" /> : null}
                       </span>
@@ -714,22 +747,41 @@ function renderSection(
       );
     }
     case "workedWith": {
-      const names = section.data.items.filter((item) => item.enabled && item.name.trim());
+      const shared = options.workedWithClients;
+      const names: { id: string; name: string; url?: string; logoSrc?: string }[] = shared
+        ? deckWorkedWithClients(shared, upgradeWorkedWithDeck(section.data, shared).hiddenIds)
+        : section.data.items
+            .filter((item) => item.enabled && item.name.trim())
+            .map((item) => ({
+              id: item.id,
+              name: item.name,
+              url: item.href,
+            }));
       return (
         <section key={section.id} className={shell} {...sectionProps}>
           <Title section={section}>{section.data.heading}</Title>
           <ul className="proposal-names">
             {names.map((item) => (
               <li key={item.id}>
-                {item.href ? (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer">
-                    {item.name}
-                  </a>
-                ) : (
-                  item.name
-                )}
-                {item.descriptor?.trim() ? <span className="proposal-name-note">{item.descriptor}</span> : null}
-                {item.place?.trim() ? <span className="proposal-name-note">{item.place}</span> : null}
+                <span className="proposal-name-row">
+                  {item.logoSrc ? (
+                    <Image
+                      src={item.logoSrc}
+                      alt=""
+                      width={32}
+                      height={32}
+                      className="proposal-name-logo"
+                      unoptimized={item.logoSrc.startsWith("/api/media/")}
+                    />
+                  ) : null}
+                  {item.url ? (
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.name}
+                    </a>
+                  ) : (
+                    item.name
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -1270,6 +1322,8 @@ function renderDeck(
     onChooseReview?: () => void;
     onSelectSection?: (id: string) => void;
     coverImageSide?: "behind" | "top";
+    projectCatalog?: ProjectCatalogItem[];
+    workedWithClients?: SharedClient[];
   },
 ) {
   const deckVersion = resolveDeckVersion(proposal);
@@ -1317,6 +1371,8 @@ export function ProposalView({
   showPdfButton = true,
   onChooseReview,
   onSelectSection,
+  projectCatalog,
+  workedWithClients,
 }: {
   proposal: Proposal;
   mode?: ProposalViewMode;
@@ -1326,6 +1382,8 @@ export function ProposalView({
   onChooseReview?: () => void;
   /** Admin editor only: select a section when the preview is clicked. */
   onSelectSection?: (id: string) => void;
+  projectCatalog?: ProjectCatalogItem[];
+  workedWithClients?: SharedClient[];
 }) {
   const hidePrices = mode === "preview";
   const design = resolveProposalDesign(proposal.design);
@@ -1356,6 +1414,8 @@ export function ProposalView({
         coverImageSide: proposal.design?.mobile?.cover?.imageSide,
         onChooseReview: mode === "admin" ? onChooseReview : undefined,
         onSelectSection: mode === "admin" ? onSelectSection : undefined,
+        projectCatalog,
+        workedWithClients,
       })}
     </article>
   );

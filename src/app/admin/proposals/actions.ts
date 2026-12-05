@@ -16,8 +16,10 @@ import {
   getTemplate,
   reopenProposal,
   renameTemplate,
+  parseDeckDefaultTiles,
   saveProposal,
   saveTemplate,
+  writeDeckDefaults,
   setProposalStatus,
   setTemplatesHidden,
   updateProposalSlug,
@@ -398,6 +400,25 @@ export async function markExpiredIfNeeded(proposal: Proposal) {
 
 export async function touchTemplateMeta(template: ProposalTemplate) {
   return saveTemplate(template);
+}
+
+export async function saveDeckDefaultsAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  if (!(await isAdmin())) redirect("/admin/login");
+  try {
+    const raw = JSON.parse(String(formData.get("tiles") || "{}"));
+    const tiles = parseDeckDefaultTiles(raw);
+    if (!tiles) return { ok: false, error: "Those tiles could not be read." };
+    await writeDeckDefaults(tiles);
+    revalidatePath("/admin/proposals");
+    revalidatePath("/admin/proposals/templates");
+    revalidatePath("/admin/proposals/defaults");
+    return { ok: true, message: "Default project tiles saved." };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not save." };
+  }
 }
 
 export async function loadTemplateOrThrow(id: string) {

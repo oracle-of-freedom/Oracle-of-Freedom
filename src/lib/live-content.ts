@@ -234,6 +234,8 @@ export type WorkedWithClient = {
   url?: string;
   logoMediaId?: string;
   logoContentType?: string;
+  /** Missing or true means the name is on. False hides it on the site and on new decks. */
+  enabled?: boolean;
 };
 
 export type WorkedWith = {
@@ -540,6 +542,7 @@ function parseWorkedWithClient(value: unknown): WorkedWithClient | null {
     ...(url ? { url } : {}),
     ...(logoMediaId ? { logoMediaId } : {}),
     ...(logoContentType ? { logoContentType } : {}),
+    ...(item.enabled === false ? { enabled: false } : {}),
   };
 }
 

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Locale } from "@/i18n/routing";
 import type { WorkedWithView } from "@/lib/live-public";
-import { workedWithLabelForLocale } from "@/lib/worked-with";
+import { publicWorkedWithClients, workedWithLabelForLocale } from "@/lib/worked-with";
 
 export function WorkedWithStrip({
   locale,
@@ -11,6 +11,7 @@ export function WorkedWithStrip({
   workedWith: WorkedWithView;
 }) {
   const label = workedWithLabelForLocale(workedWith, locale);
+  const clients = publicWorkedWithClients(workedWith);
   return (
     <section className="mx-auto max-w-6xl border-y border-ink/12 px-4 py-14 md:px-6 md:py-20">
       <h2 className="text-center text-[11px] tracking-[0.22em] text-ember uppercase">
@@ -18,10 +19,10 @@ export function WorkedWithStrip({
       </h2>
 
       <ul className="mt-8 hidden flex-wrap items-center justify-center gap-x-4 gap-y-5 md:flex">
-        {workedWith.clients.map((client, index) => (
+        {clients.map((client, index) => (
           <li key={client.id} className="inline-flex items-center">
             <WorkedWithItem client={client} originalLogos={workedWith.originalLogos} mobile={false} />
-            {index < workedWith.clients.length - 1 ? (
+            {index < clients.length - 1 ? (
               <span
                 aria-hidden="true"
                 className="ml-4 inline-block h-[3px] w-[3px] rounded-full bg-ink/28"
@@ -32,7 +33,7 @@ export function WorkedWithStrip({
       </ul>
 
       <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-4 md:hidden">
-        {workedWith.clients.map((client) => (
+        {clients.map((client) => (
           <li key={client.id} className="min-w-0">
             <WorkedWithItem client={client} originalLogos={workedWith.originalLogos} mobile />
           </li>

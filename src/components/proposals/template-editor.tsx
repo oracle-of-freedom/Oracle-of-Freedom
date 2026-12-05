@@ -26,6 +26,11 @@ import { resetDesignDefaults } from "@/lib/proposal-design";
 import { resetAllImageCrops } from "@/lib/proposal-image-crop";
 import { resetAllPhoneSettings } from "@/lib/proposal-mobile";
 import type { DeckCatalog } from "@/lib/proposal-projects";
+import {
+  hiddenIdsForNewDeck,
+  type ProjectCatalogItem,
+  type SharedClient,
+} from "@/lib/proposal-project-catalog";
 import type { ProposalStudioReview } from "@/lib/proposal-reviews";
 import {
   buildTemplateExport,
@@ -35,6 +40,7 @@ import {
   findSection,
   sectionLabel,
   todayIsoDate,
+  type ProjectTile,
   type Proposal,
   type ProposalTemplate,
 } from "@/lib/proposals";
@@ -66,15 +72,29 @@ export function TemplateEditor({
   films = [],
   reviews = [],
   catalog = { images: [], films: [] },
+  projectCatalog = [],
+  workedWithClients = [],
+  defaultProjectTiles = [],
 }: {
   initial: ProposalTemplate;
   films?: Film[];
   reviews?: ProposalStudioReview[];
   catalog?: DeckCatalog;
+  projectCatalog?: ProjectCatalogItem[];
+  workedWithClients?: SharedClient[];
+  defaultProjectTiles?: ProjectTile[];
 }) {
   return (
     <EditorViewportProvider>
-      <TemplateEditorInner initial={initial} films={films} reviews={reviews} catalog={catalog} />
+      <TemplateEditorInner
+        initial={initial}
+        films={films}
+        reviews={reviews}
+        catalog={catalog}
+        projectCatalog={projectCatalog}
+        workedWithClients={workedWithClients}
+        defaultProjectTiles={defaultProjectTiles}
+      />
     </EditorViewportProvider>
   );
 }
@@ -84,11 +104,17 @@ function TemplateEditorInner({
   films = [],
   reviews = [],
   catalog = { images: [], films: [] },
+  projectCatalog = [],
+  workedWithClients = [],
+  defaultProjectTiles = [],
 }: {
   initial: ProposalTemplate;
   films?: Film[];
   reviews?: ProposalStudioReview[];
   catalog?: DeckCatalog;
+  projectCatalog?: ProjectCatalogItem[];
+  workedWithClients?: SharedClient[];
+  defaultProjectTiles?: ProjectTile[];
 }) {
   const router = useRouter();
   const { viewport, isPhone } = useEditorViewport();
@@ -314,6 +340,8 @@ function TemplateEditorInner({
               isPhone={isPhone}
               onChange={(sections) => setTemplate((prev) => ({ ...prev, sections }))}
               onSelect={setSelectedId}
+              defaultProjectTiles={defaultProjectTiles}
+              defaultHiddenIds={hiddenIdsForNewDeck(workedWithClients)}
             />
           </div>
           {selected ? (
@@ -329,6 +357,8 @@ function TemplateEditorInner({
                 reviewSelectRef={reviewSelectRef}
                 catalog={catalog}
                 deckSections={template.sections}
+                projectCatalog={projectCatalog}
+                workedWithClients={workedWithClients}
               />
             </div>
           ) : null}
@@ -353,6 +383,8 @@ function TemplateEditorInner({
               proposal={asPreviewProposal(template)}
               mode="admin"
               showPdfButton={false}
+              projectCatalog={projectCatalog}
+              workedWithClients={workedWithClients}
               onSelectSection={(id) => {
                 skipPreviewScroll.current = true;
                 setSelectedId(id);

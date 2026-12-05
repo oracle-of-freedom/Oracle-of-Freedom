@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/admin-auth";
 import { readLiveContent } from "@/lib/live-content-store";
 import { bundledReviews, getFilms, getPortfolioImages } from "@/lib/live-public";
 import { toDeckCatalog } from "@/lib/proposal-catalog";
+import { loadDeckSources } from "@/lib/proposal-deck-sources";
 import { listProposalStudioReviews } from "@/lib/proposal-reviews";
 import { getProposal, readProposals } from "@/lib/proposal-store";
 import { collectedProposalSlugs, proposalBaseUrl } from "@/lib/proposals";
@@ -26,6 +27,7 @@ export default async function ProposalEditPage({ params }: { params: Promise<{ i
   const films = await getFilms("portfolio").catch(() => []);
   const images = await getPortfolioImages().catch(() => []);
   const catalog = toDeckCatalog(images, films);
+  const sources = await loadDeckSources();
   const takenSlugs = [...collectedProposalSlugs(await readProposals(), proposal.id)];
 
   return (
@@ -41,6 +43,9 @@ export default async function ProposalEditPage({ params }: { params: Promise<{ i
           films={films}
           takenSlugs={takenSlugs}
           catalog={catalog}
+          projectCatalog={sources.catalog}
+          workedWithClients={sources.workedWithClients}
+          defaultProjectTiles={sources.defaultProjectTiles}
         />
       </div>
     </main>

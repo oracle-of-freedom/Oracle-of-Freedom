@@ -4,6 +4,7 @@ import { ProposalExpired } from "@/components/proposals/proposal-expired";
 import { ProposalView } from "@/components/proposals/proposal-view";
 import { ProposalViewBeacon } from "@/components/proposals/proposal-view-beacon";
 import { isAdmin } from "@/lib/admin-auth";
+import { loadDeckSources } from "@/lib/proposal-deck-sources";
 import { archiveIfExpired, resolveProposalBySlug } from "@/lib/proposal-store";
 import { effectiveStatus, previousSlugRedirectPath } from "@/lib/proposals";
 
@@ -39,6 +40,11 @@ export default async function PublicProposalPage({ params, searchParams }: PageP
 
   let proposal = match.proposal;
   const admin = await isAdmin();
+  const sources = await loadDeckSources();
+  const viewProps = {
+    projectCatalog: sources.catalog,
+    workedWithClients: sources.workedWithClients,
+  };
   const status = effectiveStatus(proposal);
 
   if (status === "expired" || proposal.status === "archived") {
@@ -46,16 +52,16 @@ export default async function PublicProposalPage({ params, searchParams }: PageP
       proposal = await archiveIfExpired(proposal);
       return <ProposalExpired clientName={proposal.clientName} />;
     }
-    return <ProposalView proposal={proposal} mode="admin" />;
+    return <ProposalView proposal={proposal} mode="admin" {...viewProps} />;
   }
 
   if (proposal.status === "draft") {
     const previewOk = Boolean(preview && preview === proposal.previewToken);
     if (admin) {
-      return <ProposalView proposal={proposal} mode="admin" />;
+      return <ProposalView proposal={proposal} mode="admin" {...viewProps} />;
     }
     if (previewOk) {
-      return <ProposalView proposal={proposal} mode="preview" />;
+      return <ProposalView proposal={proposal} mode="preview" {...viewProps} />;
     }
     notFound();
   }
@@ -65,7 +71,7 @@ export default async function PublicProposalPage({ params, searchParams }: PageP
   return (
     <>
       <ProposalViewBeacon slug={proposal.slug} enabled={!admin} />
-      <ProposalView proposal={proposal} mode="public" />
+      <ProposalView proposal={proposal} mode="public" {...viewProps} />
     </>
   );
 }

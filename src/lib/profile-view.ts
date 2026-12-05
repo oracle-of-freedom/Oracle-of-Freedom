@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/routing";
 import type { GalleryImage, Testimonial } from "@/lib/content";
 import { pickText, type LocalText } from "@/lib/live-content";
 import type { WorkedWithView } from "@/lib/live-public";
+import { publicWorkedWithClients } from "@/lib/worked-with";
 import {
   PROFILE_SERVICE_NAMES,
   formatProfileFromPrice,
@@ -115,7 +116,7 @@ export function buildProfileView({
     portrait: portraitImage ? toPhotoRow(portraitImage, locale) : null,
     photos,
     services,
-    workedWith: workedWith.clients,
+    workedWith: publicWorkedWithClients(workedWith),
     workedWithOriginalLogos: workedWith.originalLogos,
     testimonials,
     terms: resolveProfileTerms(profile.terms, locale),

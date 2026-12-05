@@ -24,6 +24,9 @@ export default async function TemplatesPage() {
         <Link href="/admin/proposals" className="text-sm underline underline-offset-4">
           {t.proposals.backToProposals}
         </Link>
+        <Link href="/admin/proposals/defaults" className="text-sm underline underline-offset-4">
+          {t.proposals.defaultsTitle}
+        </Link>
         <form action={createTemplateAction}>
           <Button type="submit">{t.proposals.createTemplate}</Button>
         </form>

@@ -215,6 +215,10 @@ export type ProjectTile = {
   image: ProposalImage | null;
   href: string;
   match: ProjectTileMatch;
+  /** Portfolio catalog id. When set, title, image and link come from the live catalog. */
+  sourceId?: string;
+  /** Blank means the live catalog title is used. */
+  titleOverride?: string;
 };
 export type ProjectsGridData = {
   heading: string;
@@ -241,6 +245,8 @@ export type WorkedWithItem = {
 export type WorkedWithData = {
   heading: string;
   items: WorkedWithItem[];
+  /** Shared-list client ids hidden on this deck. Missing means the legacy items list is still in use. */
+  hiddenIds?: string[];
 };
 
 export const TIER_LINE_KINDS = ["creative", "licence", "gear", "travel", "rush", "addon", "other"] as const;
@@ -916,7 +922,12 @@ export function proposalWarnings(proposal: Proposal): ProposalWarning[] {
       }
     }
     const worked = findSection(proposal.sections, "workedWith");
-    if (worked?.enabled && worked.data.items.filter((item) => item.enabled && item.name.trim()).length < 3) {
+    const usesSharedList = Boolean(worked?.data.hiddenIds && worked.data.items.length === 0);
+    if (
+      worked?.enabled &&
+      !usesSharedList &&
+      worked.data.items.filter((item) => item.enabled && item.name.trim()).length < 3
+    ) {
       warnings.push({
         id: "worked-with-thin",
         message: "Worked with looks thin with fewer than 3 names.",
@@ -1279,13 +1290,15 @@ function parseSection(raw: unknown): ProposalSection | null {
           heading: asString(data.heading, 120) || "Recent projects",
           subline: asString(data.subline, 200) || "Tap a tile to open it.",
           tiles: Array.isArray(data.tiles)
-            ? data.tiles.slice(0, 8).map((tile) => {
+            ? data.tiles.slice(0, 24).map((tile) => {
                 const row = (tile || {}) as Record<string, unknown>;
                 const match = (row.match && typeof row.match === "object" ? row.match : {}) as Record<string, unknown>;
                 const kind = asString(row.kind, 20) === "film" ? "film" : "photos";
                 const client = asString(match.client, 120);
                 const service = asString(match.service, 40);
                 const url = asString(match.url, 400);
+                const sourceId = asString(row.sourceId, 80);
+                const titleOverride = asString(row.titleOverride, 200);
                 return {
                   id: asString(row.id, 64) || newId("tile"),
                   kind,
@@ -1298,6 +1311,8 @@ function parseSection(raw: unknown): ProposalSection | null {
                     ...(service ? { service } : {}),
                     ...(url ? { url } : {}),
                   },
+                  ...(sourceId ? { sourceId } : {}),
+                  ...(titleOverride ? { titleOverride } : {}),
                 };
               })
             : [],
@@ -1327,6 +1342,14 @@ function parseSection(raw: unknown): ProposalSection | null {
         ...common,
         data: {
           heading: asString(data.heading, 120) || "Worked with",
+          ...(Array.isArray(data.hiddenIds)
+            ? {
+                hiddenIds: data.hiddenIds
+                  .map((id) => asString(id, 64))
+                  .filter(Boolean)
+                  .slice(0, 120),
+              }
+            : {}),
           items: Array.isArray(data.items)
             ? data.items.slice(0, 6).map((item) => {
                 const row = (item || {}) as Record<string, unknown>;

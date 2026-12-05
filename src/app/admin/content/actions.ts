@@ -552,6 +552,7 @@ type WorkedWithRowInput = {
   url?: string;
   logoMediaId?: string;
   logoContentType?: string;
+  enabled?: boolean;
 };
 
 function parseWorkedWithRows(raw: string): { rows: WorkedWithRowInput[]; error?: "save" | "url" } {
@@ -590,6 +591,7 @@ function parseWorkedWithRows(raw: string): { rows: WorkedWithRowInput[]; error?:
         ...(url ? { url } : {}),
         ...(logoMediaId ? { logoMediaId } : {}),
         ...(logoContentType ? { logoContentType } : {}),
+        ...(row.enabled === false ? { enabled: false } : {}),
       });
     }
     return { rows: rows.slice(0, LIMITS.workedWithClients) };
@@ -625,6 +627,7 @@ export async function saveWorkedWith(
       ...(row.url ? { url: row.url } : {}),
       ...(row.logoMediaId ? { logoMediaId: row.logoMediaId } : {}),
       ...(row.logoContentType ? { logoContentType: row.logoContentType } : {}),
+      ...(row.enabled === false ? { enabled: false } : {}),
     }));
     const kept = new Set(
       nextClients
