@@ -1506,6 +1506,43 @@ dialog.fx-dialog[open]::backdrop {
   font-size: 8.5pt;
   color: var(--p-muted, rgba(42, 33, 28, 0.65));
 }
+.proposal-tier.is-compact {
+  display: flex;
+  flex-direction: column;
+}
+.proposal-tier-includes {
+  margin: 1.6mm 0 0;
+}
+.proposal-tier-includes li {
+  font-size: 11pt;
+  margin-bottom: 1.15mm;
+}
+.proposal-tier-includes li:last-child { margin-bottom: 0; }
+.proposal-tier-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6mm 2.2mm;
+  margin-top: auto;
+  padding-top: 2.6mm;
+  border-top: 1px solid rgba(42, 33, 28, 0.1);
+}
+.proposal-tier.is-compact .proposal-price { margin: 0; }
+.proposal-tier.is-compact .proposal-tier-worth {
+  /* Three-up cards are narrow, so the worth line sits under the price. */
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 10pt;
+  line-height: 1.2;
+  color: var(--p-muted, rgba(42, 33, 28, 0.62));
+}
+.proposal-tier.is-compact .proposal-tier-worth s { text-decoration: line-through; }
+@container proposal (max-width: 767px) {
+  .proposal-tier.is-compact .proposal-tier-worth { flex-basis: auto; }
+}
+@media (max-width: 767px) {
+  .proposal-tier.is-compact .proposal-tier-worth { flex-basis: auto; }
+}
 .proposal-tier-foot {
   margin-top: 4mm;
   font-size: 10pt;

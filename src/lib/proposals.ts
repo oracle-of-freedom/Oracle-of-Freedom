@@ -266,6 +266,11 @@ export type ProposalTier = {
   lines: TierLine[];
   discountPercent: number;
   priceOverrideUsd?: number;
+  /**
+   * Short "what's included" lines for compact cards. Two to four.
+   * When omitted, a compact card reuses the line labels and hides their prices.
+   */
+  includes?: string[];
 };
 export type TiersData = {
   heading: string;
@@ -278,6 +283,11 @@ export type TiersData = {
   footerLine: string;
   depositPercent: number;
   currencyNote: string;
+  /**
+   * Opt-in. True shows name, included lines, package price, and a worth line.
+   * Missing or false keeps the full price breakdown.
+   */
+  compact?: boolean;
 };
 
 export type HowIWorkData = {
@@ -1165,6 +1175,16 @@ export function ensureSignOffSection(sections: ProposalSection[]): ProposalSecti
   return [...sections, { id: newId("sec"), type: "signOff", enabled: true, data: { intro: "" } }];
 }
 
+/** Two to four short lines. Blanks and anything past four are dropped. Non-arrays are ignored. */
+function parseTierIncludes(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const lines = value
+    .map((item) => asString(item, 200).trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  return lines.length ? lines : undefined;
+}
+
 function parseSection(raw: unknown): ProposalSection | null {
   if (!raw || typeof raw !== "object") return null;
   const record = raw as Record<string, unknown>;
@@ -1445,6 +1465,7 @@ function parseSection(raw: unknown): ProposalSection | null {
             ? data.tiers.slice(0, 3).map((tier) => {
                 const row = (tier || {}) as Record<string, unknown>;
                 const override = asNumber(row.priceOverrideUsd, Number.NaN);
+                const includes = parseTierIncludes(row.includes);
                 return {
                   id: asString(row.id, 64) || newId("tier"),
                   name: asString(row.name, 160),
@@ -1453,6 +1474,7 @@ function parseSection(raw: unknown): ProposalSection | null {
                   ...(Number.isFinite(override) && row.priceOverrideUsd != null
                     ? { priceOverrideUsd: Math.max(0, Math.round(override)) }
                     : {}),
+                  ...(includes ? { includes } : {}),
                   lines: Array.isArray(row.lines)
                     ? row.lines.slice(0, 16).map((line) => {
                         const item = (line || {}) as Record<string, unknown>;
@@ -1476,6 +1498,7 @@ function parseSection(raw: unknown): ProposalSection | null {
           footerLine: asString(data.footerLine, 400),
           depositPercent: percent,
           currencyNote: asString(data.currencyNote, 80) || "All prices in USD",
+          ...(data.compact === true ? { compact: true } : {}),
         },
       };
     }
