@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/proposals/confirm-dialog";
+import { ToggleControl } from "@/components/proposals/visual-controls";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { eurToUsd, PUBLISHED_RATES, rateById } from "@/lib/proposal-rates";
@@ -10,6 +11,7 @@ import {
   computeTier,
   defaultDiscountPercent,
   presetTiers,
+  tierIncludedLines,
   tierIssues,
   type RatePresetId,
 } from "@/lib/proposal-tiers";
@@ -63,6 +65,17 @@ function Stepper({
       </button>
     </div>
   );
+}
+
+function draftIncludes(value: string): string[] | undefined {
+  const lines = value.replace(/\r\n/g, "\n").split("\n").slice(0, 4);
+  if (!lines.some((line) => line.trim())) return undefined;
+  return lines.map((line) => line.slice(0, 200));
+}
+
+function cleanIncludes(lines: string[] | undefined): string[] | undefined {
+  const next = (lines || []).map((line) => line.trim()).filter(Boolean).slice(0, 4);
+  return next.length ? next : undefined;
 }
 
 function toStoredTiers(preset: RatePresetId): ProposalTier[] {
@@ -126,6 +139,14 @@ export function TiersFields({
   return (
     <div id="deck-tiers" className="grid min-w-0 gap-4">
       <p className="text-xs text-ink/55">Tailored, from my normal rates. Lower a discount if you need to. Do not raise a value above the published rate.</p>
+      <ToggleControl
+        label="Compact cards"
+        hint="Clients see the name, two to four included lines, the package price, and what it is worth. The deposit stays in the terms."
+        checked={data.compact === true}
+        onLabel="On"
+        offLabel="Off"
+        onChange={(on) => onChange({ ...data, compact: on ? true : undefined })}
+      />
       {issues.map((issue) => (
         <p key={issue.id} className="text-sm text-terracotta-ink">
           {issue.message}
@@ -168,6 +189,30 @@ export function TiersFields({
               Tagline
               <Input value={tier.tagline} onChange={(e) => patchTier(index, { tagline: e.target.value })} />
             </label>
+            {data.compact ? (
+              <label className="grid gap-1 text-sm">
+                Included lines
+                <Textarea
+                  value={(tier.includes || []).join("\n")}
+                  placeholder="One short line each"
+                  rows={4}
+                  onChange={(e) => patchTier(index, { includes: draftIncludes(e.target.value) })}
+                  onBlur={(e) => {
+                    const includes = cleanIncludes(draftIncludes(e.currentTarget.value) || []);
+                    const current = tier.includes || [];
+                    const next = includes || [];
+                    const same = next.length === current.length && next.every((line, i) => line === current[i]);
+                    if (!same) patchTier(index, { includes });
+                  }}
+                />
+                <span className="text-xs text-ink/55">
+                  One line each, two to four. Leave blank to use the line labels as plain included lines.
+                  {tierIncludedLines(tier).length
+                    ? ` ${tierIncludedLines(tier).length} on the card.`
+                    : ""}
+                </span>
+              </label>
+            ) : null}
             {tier.lines.map((line, lineIndex) => (
               <div key={line.id} className="grid gap-2 rounded-xl bg-sand/60 p-3">
                 <label className="grid gap-1 text-sm">

@@ -21,7 +21,7 @@ import {
   type ProjectCatalogItem,
   type SharedClient,
 } from "@/lib/proposal-project-catalog";
-import { computeTier } from "@/lib/proposal-tiers";
+import { computeTier, tierIncludedLines } from "@/lib/proposal-tiers";
 import {
   cardLayoutVars,
   resolveProposalDesign,
@@ -888,6 +888,29 @@ function renderSection(
           <div className={`proposal-tiers ${shown.length === 2 ? "is-two" : ""}`.trim()}>
             {shown.map((tier) => {
               const quote = computeTier(tier, section.data.depositPercent);
+              if (section.data.compact) {
+                const included = tierIncludedLines(tier);
+                return (
+                  <article key={tier.id} className="proposal-card proposal-tier is-compact">
+                    <h3>{tier.name}</h3>
+                    {included.length ? (
+                      <ul className="proposal-dots proposal-tier-includes">
+                        {included.map((line, index) => (
+                          <li key={`${tier.id}-${index}`}>{line}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <div className="proposal-tier-offer">
+                      <p className="proposal-price">{formatUsdPlain(quote.priceUsd)}</p>
+                      {quote.valueTotalUsd > 0 ? (
+                        <p className="proposal-tier-worth">
+                          worth <s>{formatUsdPlain(quote.valueTotalUsd)}</s>
+                        </p>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              }
               return (
                 <article key={tier.id} className="proposal-card proposal-tier">
                   <h3>{tier.name}</h3>

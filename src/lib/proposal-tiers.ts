@@ -59,6 +59,18 @@ export function tierPriceUsd(valueUsd: number, discountPercent: number, priceOve
   return roundHalfUp(value * keep, 1000) * 10;
 }
 
+const MAX_INCLUDED_LINES = 4;
+
+/**
+ * Lines shown on a compact tier card.
+ * Custom `includes` win. Otherwise the priced line labels are reused, with no prices.
+ */
+export function tierIncludedLines(tier: { includes?: string[]; lines: { label: string }[] }): string[] {
+  const custom = (tier.includes || []).map((line) => line.trim()).filter(Boolean);
+  const source = custom.length ? custom : tier.lines.map((line) => line.label.trim()).filter(Boolean);
+  return source.slice(0, MAX_INCLUDED_LINES);
+}
+
 export function computeTier(tier: TierInput, depositPercent = 50): TierQuote {
   const valueTotalUsd = tier.lines.reduce((sum, line) => {
     const value = Number.isFinite(line.valueUsd) ? Math.round(line.valueUsd) : 0;
