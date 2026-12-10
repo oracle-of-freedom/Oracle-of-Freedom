@@ -59,7 +59,7 @@ export async function ServiceView({
   const [images, reviews, filmList, stored, galleryLayout] = await Promise.all([
     getImagesForPage(page).then((list) => list.filter((image) => image.id !== "cover-wide")),
     getReviews(page as ReviewPageId),
-    group === "festivals" ? getFilms("festivals") : Promise.resolve([]),
+    getFilms(page),
     getSettings(),
     getGalleryLayout(page),
   ]);
@@ -336,6 +336,17 @@ export async function ServiceView({
               placeholder: a11y.photoPlaceholder,
             }}
           />
+          {!showVideos && filmList.length > 0 ? (
+            <div className="mt-16">
+              <VideoGrid
+                films={filmList}
+                locale={locale}
+                variant="plain"
+                foldMobile
+                tone={dark ? "night" : "light"}
+              />
+            </div>
+          ) : null}
         </section>
 
         {showVideos && copy.videosTitle ? (

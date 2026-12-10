@@ -82,6 +82,11 @@ export type VideoItem = {
 export type Film = {
   video: VideoItem;
   poster: { src: string; width: number; height: number };
+  /**
+   * Portfolio filters this film plays in.
+   * When omitted, the film stays in the Film filter, which is where films played before sections existed.
+   */
+  sections?: string[];
 };
 
 export const settings = settingsJson;

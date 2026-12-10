@@ -4,7 +4,7 @@ import { AdminHeader } from "@/components/admin-header";
 import { VideosManager, type AdminVideo } from "@/components/admin-content/videos-manager";
 import { isAdmin } from "@/lib/admin-auth";
 import { imageById } from "@/lib/content";
-import { emptyLiveContent, mediaSrc } from "@/lib/live-content";
+import { defaultFilmSections, emptyLiveContent, mediaSrc } from "@/lib/live-content";
 import { emptyPhotoCredit } from "@/lib/photo-credit";
 import { readLiveContent } from "@/lib/live-content-store";
 import { DEFAULT_FILM_PAGES, bundledFilms } from "@/lib/live-public";
@@ -36,6 +36,7 @@ export default async function VideosPage() {
       defaultCaption: "",
       credit: video.credit ?? emptyPhotoCredit(),
       pages: video.pages,
+      tabs: video.tabs,
       first: video.first,
     }));
 
@@ -53,6 +54,7 @@ export default async function VideosPage() {
       defaultCaption: film.label.en,
       credit: tweak?.credit ?? emptyPhotoCredit(),
       pages: tweak ? tweak.pages : DEFAULT_FILM_PAGES,
+      tabs: tweak ? tweak.tabs : defaultFilmSections(DEFAULT_FILM_PAGES),
       first: tweak?.first === true,
     };
   });

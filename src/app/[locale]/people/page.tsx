@@ -1,12 +1,13 @@
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { GalleryGrid } from "@/components/gallery";
+import { VideoGrid } from "@/components/video-grid";
 import { StayBanners } from "@/components/stay-banners";
 import { Testimonials } from "@/components/testimonials";
 import { getCopy } from "@/content";
 import type { Locale } from "@/i18n/routing";
 import { formatEuro } from "@/lib/content";
-import { getGalleryLayout, getImagesForPage, getReviews } from "@/lib/live-public";
+import { getFilms, getGalleryLayout, getImagesForPage, getReviews } from "@/lib/live-public";
 import { getCatalog } from "@/lib/offers";
 import { openingPrice } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
@@ -28,11 +29,12 @@ export default async function PeoplePage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
   const copy = getCopy(locale);
-  const [catalog, images, reviews, galleryLayout] = await Promise.all([
+  const [catalog, images, reviews, galleryLayout, films] = await Promise.all([
     getCatalog(),
     getImagesForPage("people"),
     getReviews("people"),
     getGalleryLayout("people"),
+    getFilms("people"),
   ]);
   const portraitsFrom = openingPrice(catalog, "portraits") ?? 175;
   const elopementFrom = openingPrice(catalog, "elopements") ?? 690;
@@ -83,6 +85,11 @@ export default async function PeoplePage({ params }: { params: Promise<{ locale:
             placeholder: copy.a11y.photoPlaceholder,
           }}
         />
+        {films.length > 0 ? (
+          <div className="mt-16">
+            <VideoGrid films={films} locale={loc} variant="plain" foldMobile tone="light" />
+          </div>
+        ) : null}
       </section>
       <Testimonials items={reviews} locale={loc} title={copy.people.wordsTitle} foldAfter={4} />
     </article>

@@ -35,6 +35,12 @@ export function PortfolioBrowser({
     const published = images.filter((image) => !image.placeholder);
     return published.filter((image) => matchesPortfolioFilter(image, filter));
   }, [filter, images]);
+  // Films never sat under All. They play only in the sections chosen for them.
+  // A film with no sections recorded still plays in Film, which is where it played before.
+  const sectionFilms = useMemo(() => {
+    if (filter === "all") return [];
+    return films.filter((film) => (film.sections ?? ["film"]).includes(filter));
+  }, [filter, films]);
 
   return (
     <div>
@@ -60,14 +66,13 @@ export function PortfolioBrowser({
         <div key={filter} className="fx-enter">
           <GalleryGrid images={visible} locale={locale} labels={labels} />
         </div>
-      ) : filter === "film" ? null : (
-        <p>{empty}</p>
-      )}
-      {filter === "film" ? (
+      ) : null}
+      {sectionFilms.length ? (
         <div className={visible.length ? "mt-10" : undefined}>
-          <VideoGrid films={films} locale={locale} variant="plain" />
+          <VideoGrid films={sectionFilms} locale={locale} variant="plain" />
         </div>
       ) : null}
+      {!visible.length && !sectionFilms.length ? <p>{empty}</p> : null}
     </div>
   );
 }

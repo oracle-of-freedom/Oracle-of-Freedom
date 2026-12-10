@@ -14,6 +14,7 @@ import {
   PHOTO_PAGE_IDS,
   PORTFOLIO_TAB_IDS,
   VIDEO_PAGE_IDS,
+  defaultFilmSections,
   emptyLiveContent,
   mediaSrc,
   orderNumber,
@@ -31,7 +32,6 @@ import {
   type LiveVideo,
   type WorkedWith,
   type ReviewPageId,
-  type VideoPageId,
 } from "@/lib/live-content";
 import { readLiveContent } from "@/lib/live-content-store";
 import { isPublishedPhoto } from "@/lib/utils";
@@ -295,22 +295,36 @@ function liveVideoToFilm(video: LiveVideo): Film {
   return {
     video: item,
     poster: { src: mediaSrc(video.posterMediaId), width: video.posterWidth, height: video.posterHeight },
+    sections: video.tabs,
   };
 }
 
-/** The films for a page. The ones that ship with the site show everywhere they did before. */
-export async function getFilms(page: VideoPageId): Promise<Film[]> {
+/**
+ * The films for one page.
+ * Films that ship with the site stay on the pages they already used, until Agota moves them.
+ */
+export async function getFilms(page: string): Promise<Film[]> {
+  if (!(VIDEO_PAGE_IDS as readonly string[]).includes(page)) return [];
   const live = await getLiveContent();
   const bundled = videos.items
     .filter((video) => {
       const tweak = live.videoTweaks[video.id];
-      if (!tweak) return true;
-      return !tweak.hidden && tweak.pages.includes(page);
+      if (tweak?.hidden) return false;
+      const pages = tweak?.pages ?? DEFAULT_FILM_PAGES;
+      return pages.includes(page);
     })
     .map((video) => ({ video: applyVideoTweak(video, live.videoTweaks[video.id]), tweak: live.videoTweaks[video.id] }))
     .map(({ video, tweak }) => {
       const poster = imageById(video.posterId);
-      return { first: tweak?.first === true, film: { video, poster: { src: poster.src, width: poster.width, height: poster.height } } };
+      const pages = tweak?.pages ?? DEFAULT_FILM_PAGES;
+      return {
+        first: tweak?.first === true,
+        film: {
+          video,
+          poster: { src: poster.src, width: poster.width, height: poster.height },
+          sections: tweak?.tabs ?? defaultFilmSections(pages),
+        },
+      };
     });
   const added = live.videos
     .filter((video) => video.pages.includes(page))
@@ -323,8 +337,11 @@ export async function getFilms(page: VideoPageId): Promise<Film[]> {
   ];
 }
 
-/** Where the films that ship with the site show until Agota moves them. */
-export const DEFAULT_FILM_PAGES: string[] = [...VIDEO_PAGE_IDS];
+/**
+ * Where the films that ship with the site show until Agota moves them.
+ * Kept to these three pages so new page choices do not pull the older films onto them.
+ */
+export const DEFAULT_FILM_PAGES: string[] = ["festivals", "experiences", "portfolio"];
 
 /** The films that ship with the site. */
 export function bundledFilms() {

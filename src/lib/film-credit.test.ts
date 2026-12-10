@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { emptyLiveContent, parseLiveContent, writeFilmCredit } from "./live-content";
+import { AERIAL_FILM_ID, emptyLiveContent, parseLiveContent, storedFilmSections, writeFilmCredit } from "./live-content";
 import { emptyPhotoCredit, filmCaptionView, formatPhotoCreditLine } from "./photo-credit";
 
 const posterId = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
@@ -64,7 +64,9 @@ test("older films with no caption fields stay empty and keep photo captions", ()
   assert.deepEqual(content.videoTweaks["ig-2"]?.credit, emptyPhotoCredit());
   assert.equal(content.videoTweaks["ig-2"]?.caption.en, "Fire reel");
   assert.deepEqual(content.videoTweaks["ig-2"]?.pages, ["festivals"]);
+  assert.deepEqual(content.videoTweaks["ig-2"]?.tabs, []);
   assert.equal(content.videoTweaks["ig-2"]?.first, true);
+  assert.deepEqual(content.videos[0]?.tabs, ["film"]);
   assert.deepEqual(content.photos[0]?.credit, photoCredit);
   assert.equal(filmCaptionView("Festival aftermovie", content.videos[0]?.credit, "en").kind, "label");
 });
@@ -116,6 +118,7 @@ test("saving a caption on a film that ships with the site keeps its placement", 
   const content = emptyLiveContent();
   content.videoTweaks["ig-2"] = {
     pages: ["experiences"],
+    tabs: [],
     caption: { en: "Named film", es: "Película", pt: "Filme" },
     hidden: false,
     first: true,
@@ -132,6 +135,7 @@ test("saving a caption on a film that ships with the site keeps its placement", 
   );
 
   assert.deepEqual(content.videoTweaks["ig-2"]?.pages, ["experiences"]);
+  assert.deepEqual(content.videoTweaks["ig-2"]?.tabs, []);
   assert.deepEqual(content.videoTweaks["ig-2"]?.caption, { en: "Named film", es: "Película", pt: "Filme" });
   assert.equal(content.videoTweaks["ig-2"]?.first, true);
   assert.equal(content.videoTweaks["ig-2"]?.hidden, false);
@@ -147,6 +151,7 @@ test("a first caption on a built-in film uses the built-in pages and a blank wri
     true,
   );
   assert.deepEqual(content.videoTweaks["ig-1"]?.pages, defaults);
+  assert.deepEqual(content.videoTweaks["ig-1"]?.tabs, ["film"]);
   assert.deepEqual(content.videoTweaks["ig-1"]?.caption, { en: "", es: "", pt: "" });
   assert.equal(content.videoTweaks["ig-1"]?.hidden, false);
   assert.deepEqual(content.photos, []);
@@ -163,6 +168,56 @@ test("a missing studio film is not created by a caption save", () => {
   );
   assert.equal(content.videos.length, 0);
   assert.deepEqual(content.videoTweaks, {});
+});
+
+test("a film with no sections stored still plays in the Film filter", () => {
+  assert.deepEqual(storedFilmSections(["portfolio"], undefined, false), ["film"]);
+  assert.deepEqual(storedFilmSections(["festivals"], undefined, false), []);
+  assert.deepEqual(storedFilmSections(["portfolio", "places"], ["aerial"], true), ["aerial"]);
+  assert.deepEqual(storedFilmSections(["portfolio"], [], true), []);
+});
+
+test("an aerial film can sit on Places and the aerial section without the Film filter", () => {
+  const content = parseLiveContent({
+    videos: [
+      storedFilm({
+        id: "ea946c3c-9c98-40f9-8b30-7c9675c9a80d",
+        createdAt: "2026-12-10T20:46:44.621Z",
+        platform: "instagram",
+        url: "https://www.instagram.com/reel/DgxzWfDB-oX/",
+        embedUrl: "https://www.instagram.com/reel/DgxzWfDB-oX/embed/",
+        caption: { en: "Aerial film", es: "", pt: "" },
+        pages: ["places", "portfolio"],
+        tabs: ["aerial"],
+        credit: { location: "Portugal", client: "", service: "places" },
+      }),
+    ],
+  });
+  const film = content.videos[0];
+  assert.deepEqual(film?.pages, ["portfolio", "places"]);
+  assert.deepEqual(film?.tabs, ["aerial"]);
+  assert.equal(film?.tabs.includes("film"), false);
+  assert.equal(film?.caption.en, "Aerial film");
+});
+
+test("the 10 Dec 2026 aerial film moves to Places and Aerial while it still has its original placement", () => {
+  const content = parseLiveContent({
+    videos: [
+      storedFilm({
+        id: AERIAL_FILM_ID,
+        pages: ["portfolio"],
+        caption: { en: "Aerial film", es: "", pt: "" },
+      }),
+    ],
+  });
+  assert.deepEqual(content.videos[0]?.pages, ["portfolio", "places"]);
+  assert.deepEqual(content.videos[0]?.tabs, ["aerial"]);
+
+  const chosen = parseLiveContent({
+    videos: [storedFilm({ id: AERIAL_FILM_ID, pages: ["festivals"], tabs: ["film"] })],
+  });
+  assert.deepEqual(chosen.videos[0]?.pages, ["festivals"]);
+  assert.deepEqual(chosen.videos[0]?.tabs, ["film"]);
 });
 
 test("film caption fields strip dashes and drop an unknown service", () => {
