@@ -661,7 +661,7 @@ export function studioCopy(lang: StudioLang) {
         djs: en ? "DJs & Music" : "DJs y música",
         fire: en ? "Fire" : "Fuego",
         places: en ? "Places" : "Lugares",
-        aerial: en ? "Aerial" : "Aéreo",
+        aerial: en ? "Aerial / Drone" : "Aéreo / Dron",
       } as Record<string, string>,
       selectAll: en ? "Select all" : "Marcar todas",
       clear: en ? "Clear" : "Quitar todas",
@@ -836,12 +836,14 @@ export function studioCopy(lang: StudioLang) {
         posterChoose: en ? "Choose a cover" : "Elegir portada",
         posterChange: en ? "Change the cover" : "Cambiar la portada",
         pages: en ? "Play it on" : "Mostrar en",
-        pagesHelp: en ? "Tick every page where this film should play." : "Marca cada página donde debe verse este vídeo.",
-        filmPages: {
-          festivals: en ? "Festivals & artists page" : "Página Festivales y artistas",
-          experiences: en ? "Experiences page" : "Página Experiencias",
-          portfolio: en ? "Portfolio · Film filter" : "Portafolio · filtro Vídeo",
-        } as Record<string, string>,
+        pagesHelp: en
+          ? "Tick every page where this film should play. Same pages as photos."
+          : "Marca cada página donde debe verse. Las mismas páginas que las fotos.",
+        sections: en ? "Portfolio sections" : "Secciones del portafolio",
+        sectionsHelp: en
+          ? "Shown when Portfolio is ticked. Film is the general film filter. Aerial / Drone is the aerial section that already exists. A film plays only in the sections you tick, not under All."
+          : "Se muestra si marcas Portafolio. Vídeo es el filtro general. Aéreo / Dron es la sección aérea que ya existe. El vídeo sale solo en las secciones que marques, no en Todo.",
+        sectionFilm: en ? "Film" : "Vídeo",
         save: en ? "Save film" : "Guardar vídeo",
         add: en ? "Add film" : "Añadir vídeo",
         saved: en ? "Saved. It is on the site within a minute." : "Guardado. Está en el sitio en menos de un minuto.",
@@ -947,6 +949,7 @@ export function studioCopy(lang: StudioLang) {
       errors: {
         quote: en ? "Paste the review first." : "Pega primero la reseña.",
         pages: en ? "Tick at least one page." : "Marca al menos una página.",
+        sections: en ? "Tick at least one portfolio section." : "Marca al menos una sección del portafolio.",
         missing: en ? "That item is no longer here." : "Eso ya no está aquí.",
         full: en ? "There is no room for more. Delete an old one." : "No hay espacio para más. Borra una antigua.",
         link: en

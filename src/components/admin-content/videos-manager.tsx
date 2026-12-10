@@ -10,7 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { prepareImage, uploadImage, type UploadedImage } from "@/lib/client-image";
 import { posterFromVideo, uploadVideo, type UploadedVideo } from "@/lib/client-video";
-import { LIMITS, VIDEO_PAGE_IDS, parseVideoUrl, type LocalText, type PhotoCredit } from "@/lib/live-content";
+import {
+  FILM_SECTION_IDS,
+  LIMITS,
+  VIDEO_PAGE_IDS,
+  parseVideoUrl,
+  type LocalText,
+  type PhotoCredit,
+} from "@/lib/live-content";
 import { emptyPhotoCredit, formatPhotoCreditLine } from "@/lib/photo-credit";
 import type { StorageMode } from "@/lib/pricing";
 
@@ -31,6 +38,7 @@ export type AdminVideo = {
   defaultCaption: string;
   credit: PhotoCredit;
   pages: string[];
+  tabs: string[];
   first: boolean;
 };
 
@@ -60,6 +68,7 @@ function VideoForm({
   const [url, setUrl] = useState(video?.platform === "file" ? "" : (video?.url ?? ""));
   const [caption, setCaption] = useState<LocalText>(video?.caption ?? blank);
   const [pages, setPages] = useState<string[]>(video?.pages ?? ["portfolio"]);
+  const [tabs, setTabs] = useState<string[]>(video?.tabs ?? ["film"]);
   const [poster, setPoster] = useState<UploadedImage | null>(null);
   const [film, setFilm] = useState<UploadedVideo | null>(
     video?.platform === "file" && video.videoMediaId
@@ -281,12 +290,24 @@ function VideoForm({
       <PagePicker
         name="pages"
         ids={VIDEO_PAGE_IDS}
-        labels={t.content.videos.filmPages}
+        labels={t.content.pages}
         value={pages}
         onChange={setPages}
         legend={t.content.videos.pages}
         help={t.content.videos.pagesHelp}
       />
+
+      {pages.includes("portfolio") ? (
+        <PagePicker
+          name="tabs"
+          ids={FILM_SECTION_IDS}
+          labels={{ ...t.content.tabs, film: t.content.videos.sectionFilm }}
+          value={tabs}
+          onChange={setTabs}
+          legend={t.content.videos.sections}
+          help={t.content.videos.sectionsHelp}
+        />
+      ) : null}
 
       <div>
         <Label htmlFor={`video-position-${video?.id ?? "new"}`}>{t.content.position}</Label>
@@ -412,11 +433,20 @@ function FilmCard({
                 ) : video.pages.length === 0 ? (
                   <span className="rounded-full bg-clay px-3 py-1">{t.content.noPages}</span>
                 ) : (
-                  video.pages.map((page) => (
-                    <span key={page} className="rounded-full bg-clay/70 px-3 py-1">
-                      {t.content.videos.filmPages[page] ?? page}
-                    </span>
-                  ))
+                  <>
+                    {video.pages.map((page) => (
+                      <span key={`page-${page}`} className="rounded-full bg-clay/70 px-3 py-1">
+                        {t.content.pages[page] ?? page}
+                      </span>
+                    ))}
+                    {video.pages.includes("portfolio")
+                      ? video.tabs.map((tab) => (
+                          <span key={`section-${tab}`} className="rounded-full bg-sand px-3 py-1 ring-1 ring-ink/10">
+                            {(tab === "film" ? t.content.videos.sectionFilm : t.content.tabs[tab]) ?? tab}
+                          </span>
+                        ))
+                      : null}
+                  </>
                 )}
                 {video.bundled ? (
                   <span className="rounded-full border border-ink/15 px-3 py-1 text-ink/60">
@@ -486,12 +516,18 @@ export function VideosManager({ videos, mode }: { videos: AdminVideo[]; mode: St
   const [note, setNote] = useState(false);
   const disabled = mode === "readonly";
   const [filter, setFilter] = useState("all");
+  const sectionLabels: Record<string, string> = { ...t.content.tabs, film: t.content.videos.sectionFilm };
   const shown = videos.filter((video) => {
     if (filter === "all") return true;
     if (filter === "mine") return !video.bundled;
     if (filter === "site") return video.bundled;
     if (filter === "hidden") return video.hidden;
-    return !video.hidden && video.pages.includes(filter);
+    if (filter.startsWith("page:")) return !video.hidden && video.pages.includes(filter.slice(5));
+    if (filter.startsWith("section:")) {
+      const section = filter.slice(8);
+      return !video.hidden && video.pages.includes("portfolio") && video.tabs.includes(section);
+    }
+    return false;
   });
 
   return (
@@ -531,11 +567,20 @@ export function VideosManager({ videos, mode }: { videos: AdminVideo[]; mode: St
             <option value="mine">{t.content.videos.filterMine}</option>
             <option value="site">{t.content.videos.filterSite}</option>
             <option value="hidden">{t.content.videos.filterHidden}</option>
-            {VIDEO_PAGE_IDS.map((page) => (
-              <option key={page} value={page}>
-                {t.content.videos.filmPages[page] ?? page}
-              </option>
-            ))}
+            <optgroup label={t.content.videos.pages}>
+              {VIDEO_PAGE_IDS.map((page) => (
+                <option key={page} value={`page:${page}`}>
+                  {t.content.pages[page] ?? page}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={t.content.videos.sections}>
+              {FILM_SECTION_IDS.map((section) => (
+                <option key={section} value={`section:${section}`}>
+                  {sectionLabels[section] ?? section}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
         {shown.length === 0 ? <p className="mt-4 text-ink/70">{t.content.videos.empty}</p> : null}

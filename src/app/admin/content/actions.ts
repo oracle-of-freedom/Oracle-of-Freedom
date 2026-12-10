@@ -13,6 +13,7 @@ import {
   GALLERY_MOBILE_VISIBLE,
   GALLERY_STYLES,
   LIMITS,
+  FILM_SECTION_IDS,
   PHOTO_PAGE_IDS,
   PHOTO_SERVICE_IDS,
   PORTFOLIO_TAB_IDS,
@@ -84,6 +85,13 @@ function journalLocalField(formData: FormData, prefix: string, max: number): Jou
 function picked(formData: FormData, name: string, allowed: readonly string[]) {
   const values = formData.getAll(name).map(String);
   return allowed.filter((id) => values.includes(id));
+}
+
+/** Pages, and the portfolio sections that apply only when the portfolio page is ticked. */
+function filmPlacement(formData: FormData) {
+  const pages = picked(formData, "pages", VIDEO_PAGE_IDS);
+  const tabs = pages.includes("portfolio") ? picked(formData, "tabs", FILM_SECTION_IDS) : [];
+  return { pages, tabs };
 }
 
 function checked(formData: FormData, name: string) {
@@ -349,18 +357,29 @@ export async function saveVideo(_state: ActionState, formData: FormData): Promis
 
   if (formData.get("bundled") === "1") {
     if (!bundledFilms().some((item) => item.id === id)) return { error: t.content.errors.missing };
-    const filmPages = picked(formData, "pages", VIDEO_PAGE_IDS);
+    const placed = filmPlacement(formData);
     const hide = checked(formData, "hidden");
-    if (filmPages.length === 0 && !hide) return { error: t.content.errors.pages };
+    if (placed.pages.length === 0 && !hide) return { error: t.content.errors.pages };
+    if (placed.pages.includes("portfolio") && placed.tabs.length === 0 && !hide) {
+      return { error: t.content.errors.sections };
+    }
     const filmCaption = localField(formData, "caption", LIMITS.caption);
     const pinned = formData.get("position") === "first";
     return change((content) => {
-      content.videoTweaks[id] = { pages: filmPages, caption: filmCaption, hidden: hide, first: pinned, credit };
+      content.videoTweaks[id] = {
+        pages: placed.pages,
+        tabs: placed.tabs,
+        caption: filmCaption,
+        hidden: hide,
+        first: pinned,
+        credit,
+      };
     });
   }
 
-  const pages = picked(formData, "pages", VIDEO_PAGE_IDS);
+  const { pages, tabs } = filmPlacement(formData);
   if (pages.length === 0) return { error: t.content.errors.pages };
+  if (pages.includes("portfolio") && tabs.length === 0) return { error: t.content.errors.sections };
   const caption = localField(formData, "caption", LIMITS.caption);
   const first = formData.get("position") === "first";
   const source = field(formData, "source", 20) === "file" ? "file" : "link";
@@ -410,6 +429,7 @@ export async function saveVideo(_state: ActionState, formData: FormData): Promis
         caption,
         credit,
         pages,
+        tabs,
         first,
       };
       if (found) {
@@ -453,6 +473,7 @@ export async function saveVideo(_state: ActionState, formData: FormData): Promis
       caption,
       credit,
       pages,
+      tabs,
       first,
     } as const;
     if (found) {

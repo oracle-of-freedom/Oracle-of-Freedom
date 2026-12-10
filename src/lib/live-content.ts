@@ -91,8 +91,48 @@ export const PORTFOLIO_TAB_IDS = [
 ] as const;
 export type PortfolioTabId = (typeof PORTFOLIO_TAB_IDS)[number];
 
-export const VIDEO_PAGE_IDS = ["festivals", "experiences", "portfolio"] as const;
+/** Same pages a photo can be placed on. The portfolio page then uses sections. */
+export const VIDEO_PAGE_IDS = PHOTO_PAGE_IDS;
 export type VideoPageId = (typeof VIDEO_PAGE_IDS)[number];
+
+/**
+ * Portfolio filters a film can play in.
+ * "film" is the Film filter. The rest are the same sections as photos, including aerial.
+ */
+export const FILM_SECTION_IDS = ["film", ...PORTFOLIO_TAB_IDS] as const;
+export type FilmSectionId = (typeof FILM_SECTION_IDS)[number];
+
+/** Films saved before sections existed played in the Film filter when they were on the portfolio. */
+export function defaultFilmSections(pages: readonly string[]) {
+  return pages.includes("portfolio") ? ["film"] : [];
+}
+
+/** Read stored sections. A missing field keeps the old Film-filter behaviour. An empty list is intentional. */
+export function storedFilmSections(pages: readonly string[], tabs: unknown, present: boolean) {
+  if (!present) return defaultFilmSections(pages);
+  if (!Array.isArray(tabs)) return [];
+  return FILM_SECTION_IDS.filter((id) => tabs.includes(id));
+}
+
+/**
+ * Aerial film uploaded 10 Dec 2026. It was saved before sections existed, on the portfolio page only,
+ * which made it play in the Film filter. Place it on Places and Aerial / Drone until Agota saves a new choice.
+ * A later save writes `tabs`, and this stops applying.
+ */
+export const AERIAL_FILM_ID = "ea946c3c-9c98-40f9-8b30-7c9675c9a80d";
+
+export function migrateAerialFilmPlacement(
+  id: string,
+  pages: string[],
+  tabs: string[],
+  tabsPresent: boolean,
+) {
+  const stillOriginal = !tabsPresent && pages.length === 1 && pages[0] === "portfolio";
+  if (id === AERIAL_FILM_ID && stillOriginal) {
+    return { pages: ["portfolio", "places"], tabs: ["aerial"] };
+  }
+  return { pages, tabs };
+}
 
 export type LocalText = Record<Locale, string>;
 
@@ -169,6 +209,8 @@ export type PhotoTweak = {
  */
 export type VideoTweak = {
   pages: string[];
+  /** Portfolio filters. The Film filter is "film". Aerial is "aerial". */
+  tabs: string[];
   /** A language left empty keeps the built-in caption. */
   caption: LocalText;
   hidden: boolean;
@@ -194,6 +236,8 @@ export type LiveVideo = {
   /** Optional portfolio caption. Missing on older saves means empty. */
   credit: PhotoCredit;
   pages: string[];
+  /** Portfolio filters, used when pages includes portfolio. */
+  tabs: string[];
   first: boolean;
 };
 
@@ -399,6 +443,14 @@ function parseVideo(value: unknown): LiveVideo | null {
   } else if (!url.startsWith("https://")) {
     return null;
   }
+  const pages = ids(item.pages, VIDEO_PAGE_IDS);
+  const tabsPresent = Object.prototype.hasOwnProperty.call(item, "tabs");
+  const placement = migrateAerialFilmPlacement(
+    item.id,
+    pages,
+    storedFilmSections(pages, item.tabs, tabsPresent),
+    tabsPresent,
+  );
   return {
     id: item.id,
     createdAt: stamp(item.createdAt),
@@ -412,7 +464,8 @@ function parseVideo(value: unknown): LiveVideo | null {
     posterHeight: dimension(item.posterHeight) || 720,
     caption: localText(item.caption, LIMITS.caption),
     credit: item.credit != null ? parsePhotoCredit(item.credit) : emptyPhotoCredit(),
-    pages: ids(item.pages, VIDEO_PAGE_IDS),
+    pages: placement.pages,
+    tabs: placement.tabs,
     first: item.first === true,
   };
 }
@@ -460,8 +513,10 @@ function parseVideoTweaks(value: unknown): Record<string, VideoTweak> {
     if (!/^[a-z0-9-]{2,60}$/.test(id)) continue;
     if (!raw || typeof raw !== "object") continue;
     const item = raw as Record<string, unknown>;
+    const pages = ids(item.pages, VIDEO_PAGE_IDS);
     out[id] = {
-      pages: ids(item.pages, VIDEO_PAGE_IDS),
+      pages,
+      tabs: storedFilmSections(pages, item.tabs, Object.prototype.hasOwnProperty.call(item, "tabs")),
       caption: localText(item.caption, LIMITS.caption),
       hidden: item.hidden === true,
       first: item.first === true,
@@ -486,8 +541,10 @@ export function writeFilmCredit(
 ): boolean {
   if (options.bundled) {
     const previous = content.videoTweaks[id];
+    const pages = previous?.pages ?? [...options.defaultPages];
     content.videoTweaks[id] = {
-      pages: previous?.pages ?? [...options.defaultPages],
+      pages,
+      tabs: previous?.tabs ?? defaultFilmSections(pages),
       caption: previous?.caption ?? blankLocalText(),
       hidden: previous?.hidden === true,
       first: previous?.first === true,

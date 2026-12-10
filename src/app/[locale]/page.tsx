@@ -2,6 +2,7 @@ import Image from "next/image";
 import { preload } from "react-dom";
 import { Link } from "@/i18n/navigation";
 import { GalleryGrid } from "@/components/gallery";
+import { VideoGrid } from "@/components/video-grid";
 import { OmMark } from "@/components/om-mark";
 import { StayBanners } from "@/components/stay-banners";
 import { Testimonials } from "@/components/testimonials";
@@ -14,7 +15,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatEuro, imageById, settings } from "@/lib/content";
 import { getPublishedJournalPosts } from "@/lib/journal-public";
 import { homepageJournalPosts } from "@/lib/journal-live";
-import { getFeaturedImages, getGalleryLayout, getReviews, getWorkedWith } from "@/lib/live-public";
+import { getFeaturedImages, getFilms, getGalleryLayout, getReviews, getWorkedWith } from "@/lib/live-public";
 import { getCatalog } from "@/lib/offers";
 import { openingPrice } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
@@ -36,12 +37,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
   const copy = getCopy(locale);
-  const [catalog, featured, reviews, galleryLayout, workedWith] = await Promise.all([
+  const [catalog, featured, reviews, galleryLayout, workedWith, homeFilms] = await Promise.all([
     getCatalog(),
     getFeaturedImages(),
     getReviews("home"),
     getGalleryLayout("home"),
     getWorkedWith(),
+    getFilms("home"),
   ]);
   const journalPosts = homepageJournalPosts(await getPublishedJournalPosts(), loc);
   const hero = imageById(settings.heroImageId);
@@ -211,6 +213,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             placeholder: copy.a11y.photoPlaceholder,
           }}
         />
+        {homeFilms.length > 0 ? (
+          <div className="mt-16">
+            <VideoGrid films={homeFilms} locale={loc} variant="plain" foldMobile tone="light" />
+          </div>
+        ) : null}
       </section>
 
       {shouldShowWorkedWith(workedWith) ? (
