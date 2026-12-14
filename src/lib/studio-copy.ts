@@ -1,5 +1,12 @@
 import type { StudioLang } from "@/lib/studio-locale";
 
+function joinList(items: string[], en: boolean) {
+  if (items.length <= 1) return items[0] ?? "";
+  const head = items.slice(0, -1).join(", ");
+  const tail = items[items.length - 1];
+  return en ? `${head} and ${tail}` : `${head} y ${tail}`;
+}
+
 export function studioCopy(lang: StudioLang) {
   const en = lang === "en";
   return {
@@ -892,6 +899,24 @@ export function studioCopy(lang: StudioLang) {
         preview: en ? "Preview" : "Vista previa",
         charCount: (value: number) => (en ? `${value} characters` : `${value} caracteres`),
         languagesFilled: en ? "Languages filled" : "Idiomas completos",
+        englishMissing: (missing: Array<"title" | "description" | "body" | "slug">) => {
+          const names = {
+            title: en ? "a title" : "un título",
+            description: en ? "a short description" : "una descripción corta",
+            body: en ? "a body" : "un cuerpo",
+            slug: en ? "a web address" : "una dirección web",
+          } as const;
+          const list = joinList(
+            missing.map((key) => names[key]),
+            en,
+          );
+          return en ? `English still needs ${list}.` : `En inglés aún falta ${list}.`;
+        },
+        slugMissing: (language: string) =>
+          en ? `${language} needs a web address.` : `${language} necesita una dirección web.`,
+        slugInUse: en ? "That web address is already in use." : "Esa dirección web ya está en uso.",
+        saveFailed: (reason: string) =>
+          en ? `It could not be saved. ${reason}` : `No se pudo guardar. ${reason}`,
         save: en ? "Save" : "Guardar",
         saved: en ? "Saved. The site updates in a few seconds." : "Guardado. La web se actualiza en unos segundos.",
         noPosts: en ? "No posts yet." : "Todavía no hay guías.",

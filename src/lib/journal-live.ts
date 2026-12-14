@@ -69,7 +69,11 @@ const mediaIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function stripDashPunctuation(value: string) {
-  return value.replace(/[—–]/g, ",").replace(/\s{2,}/g, " ").trim();
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[—–]/g, ",")
+    .replace(/[^\S\n]{2,}/g, " ")
+    .trim();
 }
 
 function text(value: unknown, max: number) {

@@ -56,6 +56,10 @@ test("em dashes are converted to commas", () => {
   assert.equal(stripDashPunctuation("a – b"), "a , b");
 });
 
+test("journal paragraphs keep their line breaks", () => {
+  assert.equal(stripDashPunctuation("## Light\n\n**Bold** line"), "## Light\n\n**Bold** line");
+});
+
 test("homepage shows at most three newest posts", () => {
   const list: JournalPostEntry[] = [
     { ...base, id: "1", date: "2026-01-01", updatedAt: "2026-01-01T00:00:00.000Z", slugs: { en: "1", es: "1", pt: "1" } },

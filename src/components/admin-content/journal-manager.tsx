@@ -7,6 +7,7 @@ import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { prepareImage, uploadImage } from "@/lib/client-image";
+import { journalLocaleField, normalizeJournalSlug, slugifyJournalInput } from "@/lib/journal-editor";
 import type { JournalServiceId, JournalText, JournalStatus } from "@/lib/journal-live";
 import type { StorageMode } from "@/lib/pricing";
 
@@ -30,16 +31,6 @@ const locales: Array<keyof JournalText> = ["en", "es", "pt"];
 
 function clean(value: string) {
   return value.replace(/[—–]/g, ",");
-}
-
-function slugify(value: string) {
-  return clean(value)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 120);
 }
 
 function countLanguages(title: JournalText, body: JournalText) {
@@ -84,7 +75,7 @@ function Editor({
   function setTitleValue(locale: keyof JournalText, value: string) {
     const next = clean(value);
     setTitle((current) => ({ ...current, [locale]: next }));
-    setSlugs((current) => (current[locale].trim() ? current : { ...current, [locale]: slugify(next) }));
+    setSlugs((current) => (current[locale].trim() ? current : { ...current, [locale]: normalizeJournalSlug(next) }));
   }
 
   function wrapSelection(prefix: string, suffix = prefix) {
@@ -131,12 +122,12 @@ function Editor({
       <input type="hidden" name="coverMediaId" value={coverMediaId} />
       {locales.map((locale) => (
         <div key={locale} className="hidden">
-          <input type="hidden" name={`title${locale.toUpperCase()}`} value={title[locale]} />
-          <input type="hidden" name={`description${locale.toUpperCase()}`} value={description[locale]} />
-          <input type="hidden" name={`keywords${locale.toUpperCase()}`} value={keywords[locale]} />
-          <input type="hidden" name={`body${locale.toUpperCase()}`} value={body[locale]} />
-          <input type="hidden" name={`slug${locale.toUpperCase()}`} value={slugs[locale]} />
-          <input type="hidden" name={`coverAlt${locale.toUpperCase()}`} value={coverAlt[locale]} />
+          <input type="hidden" name={journalLocaleField("title", locale)} value={title[locale]} />
+          <input type="hidden" name={journalLocaleField("description", locale)} value={description[locale]} />
+          <input type="hidden" name={journalLocaleField("keywords", locale)} value={keywords[locale]} />
+          <input type="hidden" name={journalLocaleField("body", locale)} value={body[locale]} />
+          <input type="hidden" name={journalLocaleField("slug", locale)} value={slugs[locale]} />
+          <input type="hidden" name={journalLocaleField("coverAlt", locale)} value={coverAlt[locale]} />
         </div>
       ))}
 
@@ -177,7 +168,11 @@ function Editor({
 
       <div>
         <Label>{t.content.journal.slugLabel} · {localeLabel}</Label>
-        <Input value={slugs[tab]} onChange={(event) => setSlugs((value) => ({ ...value, [tab]: slugify(event.target.value) }))} />
+        <Input
+          value={slugs[tab]}
+          onChange={(event) => setSlugs((value) => ({ ...value, [tab]: slugifyJournalInput(event.target.value) }))}
+          onBlur={() => setSlugs((value) => ({ ...value, [tab]: normalizeJournalSlug(value[tab]) }))}
+        />
       </div>
 
       <div>
@@ -300,7 +295,11 @@ function Editor({
       </div>
 
       <p className="text-sm text-ink/60">{t.content.journal.languagesFilled}: {languageCount}</p>
-      {state?.error ? <p className="rounded-2xl bg-clay px-4 py-3 text-sm text-terracotta-ink">{state.error}</p> : null}
+      {state?.error ? (
+        <p className="rounded-2xl bg-clay px-4 py-3 text-sm text-terracotta-ink" role="alert">
+          {state.error}
+        </p>
+      ) : null}
       {state?.ok ? <p className="rounded-2xl bg-moss/15 px-4 py-3 text-sm text-moss">{t.content.journal.saved}</p> : null}
       <Button type="submit" disabled={pending || disabled} className="w-full sm:w-auto">
         {pending ? t.content.saving : t.content.journal.save}
