@@ -63,7 +63,7 @@ export default config({
         whatsappIsPlaceholder: fields.checkbox({ label: "Number is still a placeholder" }),
         baseArea: fields.text({
           label: "Base area",
-          description: "No longer shown on the site. Dates and places come from the homepage stays.",
+          description: "Fills {baseArea} only if a line still uses that token. Public pages describe travel, not a home base. Dates and places come from Places and dates.",
         }),
         depositPercent: fields.text({ label: "Deposit" }),
         languagesSpoken: fields.text({

@@ -4,6 +4,7 @@ import {
   hasLocaleContent,
   hasSlugConflict,
   homepageJournalPosts,
+  inquiryServiceForJournal,
   publishedJournalPosts,
   stripDashPunctuation,
   type JournalPostEntry,
@@ -58,6 +59,17 @@ test("em dashes are converted to commas", () => {
 
 test("journal paragraphs keep their line breaks", () => {
   assert.equal(stripDashPunctuation("## Light\n\n**Bold** line"), "## Light\n\n**Bold** line");
+});
+
+test("inquiry preselect follows the related service in every locale", () => {
+  assert.equal(inquiryServiceForJournal("portraits"), "portraits");
+  assert.equal(inquiryServiceForJournal("elopements"), "elopement");
+  assert.equal(inquiryServiceForJournal("retreats"), "retreat");
+  assert.equal(inquiryServiceForJournal("festivals"), "festival");
+  assert.equal(inquiryServiceForJournal("places"), "place");
+  assert.equal(inquiryServiceForJournal("experiences"), undefined);
+  assert.equal(inquiryServiceForJournal(undefined), undefined);
+  assert.equal(inquiryServiceForJournal(""), undefined);
 });
 
 test("homepage shows at most three newest posts", () => {

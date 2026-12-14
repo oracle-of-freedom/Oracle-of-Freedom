@@ -41,64 +41,64 @@ const budgets = {
 export const pt: Copy = {
   meta: {
     home: {
-      title: "Oracle of Freedom · Fotógrafa em Torrevieja, Espanha e Portugal",
+      title: "Fotógrafa de retiros e elopements · América Latina e o mundo",
       description:
-        "Fotógrafa e videógrafa em Torrevieja, na Costa Blanca, em Espanha e em Portugal. Luz suave para espíritos livres, encontros sagrados e lugares com alma.",
-      keywords: "fotógrafa Torrevieja; fotógrafa Costa Blanca; fotógrafa Espanha; fotógrafa Portugal",
+        "Fotógrafa e cineasta viajante para retiros, festivais, elopements e retratos. Agora na Costa Rica e na América Latina, disponível em todo o mundo.",
+      keywords: "fotógrafa de retiros América Latina; fotógrafa de elopements Costa Rica; fotógrafa viajante",
     },
     about: {
-      title: "Sobre a Agota · Torrevieja, Espanha e Portugal",
+      title: "Sobre a Agota · Fotógrafa e cineasta viajante",
       description:
-        "Conhece a Agota Urbikaite, fotógrafa e cineasta com base em Torrevieja, na Costa Blanca, que trabalha em Espanha e Portugal com espíritos livres todo o ano.",
-      keywords: "Agota Urbikaite fotógrafa; fotógrafa Torrevieja; Costa Blanca; Espanha; Portugal",
+        "Conhece a Agota Urbikaite, fotógrafa e cineasta viajante. Agora na Costa Rica e na América Latina, disponível em todo o mundo.",
+      keywords: "Agota Urbikaite fotógrafa; fotógrafa viajante Costa Rica; cineasta América Latina",
     },
     people: {
-      title: "Pessoas · Retratos e casamentos boho em Espanha e Portugal",
+      title: "Retratos e casamentos boho · América Latina e o mundo",
       description:
-        "Fotógrafa de retratos e casamentos íntimos boho em Torrevieja, Costa Blanca, Espanha e Portugal. Luz suave, círculos pequenos e momentos reais desde 175 €.",
-      keywords: "Torrevieja; Costa Blanca; fotógrafa de casamentos boho Espanha; Portugal",
+        "Fotógrafa de retratos e casamentos íntimos boho na América Latina, disponível em todo o mundo. Luz suave e momentos reais desde 175 €.",
+      keywords: "fotógrafa de retratos América Latina; casamento boho Costa Rica; fotógrafa de casais",
     },
     portraits: {
-      title: "Fotógrafa de casais · Torrevieja e Costa Blanca",
+      title: "Fotógrafa de casais · América Latina e o mundo",
       description:
-        "Fotógrafa de casais e retratos em Torrevieja e ao longo da Costa Blanca. Luz suave, momentos naturais e sem poses rígidas. Sessões disponíveis desde 175 €.",
-      keywords: "fotógrafa de casais Torrevieja; sessão de noivado Costa Blanca; retratos Espanha",
+        "Fotógrafa de casais e retratos, agora na Costa Rica e na América Latina, disponível em todo o mundo. Luz suave, sem poses rígidas. Desde 175 €.",
+      keywords: "fotógrafa de casais Costa Rica; retratos América Latina; sessão de noivado",
     },
     elopements: {
-      title: "Fotógrafa de elopements boho · Espanha e Portugal",
+      title: "Fotógrafa de elopements boho · América Latina e o mundo",
       description:
-        "Fotógrafa de elopements boho em Espanha e Portugal. Círculos íntimos, votos descalços e lugares selvagens ou à beira-mar, até 30 convidados. Desde 690 €.",
-      keywords: "elopement boho Espanha; fotógrafa de elopements Portugal; casamento íntimo Espanha",
+        "Fotógrafa de elopements boho na América Latina, disponível em todo o mundo. Círculos íntimos, votos descalços, até 30 convidados. Desde 690 €.",
+      keywords: "elopement boho América Latina; fotógrafa de elopements Costa Rica; casamento íntimo",
     },
     experiences: {
-      title: "Experiências · Retiros, festivais e artistas em Espanha e Portugal",
+      title: "Retiros e festivais · América Latina e o mundo",
       description:
-        "Fotógrafa de retiros, festivais e artistas em Espanha e Portugal. Cobertura com consentimento para encontros que sabem a liberdade. Dia completo desde 190 €.",
-      keywords: "fotógrafa de retiros Espanha; fotógrafa de festivais Portugal",
+        "Fotografia e filme de retiros, festivais e artistas na América Latina e no mundo. Cobertura com consentimento de cerimónias, fogo e noites.",
+      keywords: "fotógrafa de retiros América Latina; fotógrafa de festivais Costa Rica",
     },
     retreats: {
-      title: "Fotógrafa de retiros · Espanha e Portugal",
+      title: "Fotógrafa de retiros · América Latina e o mundo",
       description:
-        "Fotógrafa e videógrafa de retiros em Espanha e Portugal. Cobertura com consentimento e licença comercial incluída para o teu marketing. Desde 400 € por dia.",
-      keywords: "fotógrafa de retiros Espanha; videógrafa de retiros Portugal",
+        "Fotógrafa e cineasta de retiros na América Latina e no mundo. Cobertura com consentimento e licença comercial. Desde 400 € por dia.",
+      keywords: "fotógrafa de retiros Costa Rica; cineasta de retiros América Latina",
     },
     festivals: {
-      title: "Fotógrafa de festivais e DJs · Espanha e Portugal",
+      title: "Fotógrafa de festivais · América Latina e o mundo",
       description:
-        "Fotógrafa de festivais, DJs e fogo em Espanha e Portugal. Fotos de imprensa, sets ao vivo, retratos de fogo e videoclipes. Dia completo desde 190 €.",
-      keywords: "fotógrafa de festivais Espanha; fotógrafa de DJs Portugal; fotografia de espetáculos de fogo",
+        "Fotógrafa de festivais, DJs e fogo na América Latina e em todo o mundo. Fotos de imprensa, sets ao vivo, retratos de fogo e videoclipes. Desde 190 €.",
+      keywords: "fotógrafa de festivais América Latina; fotógrafa de DJs Costa Rica; fotografia de fogo",
     },
     places: {
-      title: "Fotógrafa de eco-alojamentos · Espanha e Portugal",
+      title: "Eco-alojamentos · América Latina e o mundo",
       description:
-        "Fotógrafa de eco-alojamentos em Espanha e Portugal. Fotografias e reels para surf houses e espaços boutique conscientes. Conteúdo para hóspedes desde 475 €.",
-      keywords: "fotógrafa de eco-alojamentos Espanha; fotografia de alojamento Portugal",
+        "Fotógrafa de eco-alojamentos na América Latina e em todo o mundo. Fotografias e reels para surf houses e espaços boutique conscientes. Desde 475 €.",
+      keywords: "fotógrafa de eco-alojamentos América Latina; fotografias de surf houses Costa Rica",
     },
     portfolio: {
-      title: "Portefólio · Torrevieja, Espanha, Portugal e mais",
+      title: "Portefólio · Costa Rica, América Latina e o mundo",
       description:
-        "Portefólio de Torrevieja, da Costa Blanca, de Espanha, de Portugal e de outras viagens: retratos, encontros, festivais, fogo, DJs e vídeo de Agota Urbikaite.",
-      keywords: "portefólio Agota Urbikaite; portefólio fotógrafa Torrevieja; Espanha; Portugal",
+        "Portefólio de retratos, encontros, festivais, fogo, DJs e vídeo de Agota Urbikaite, fotógrafa viajante agora na Costa Rica e na América Latina.",
+      keywords: "portefólio Agota Urbikaite; portefólio fotógrafa Costa Rica; América Latina",
     },
     journal: {
       title: "Journal · Guias para espíritos livres",
@@ -107,16 +107,16 @@ export const pt: Copy = {
       keywords: "elopement boho Algarve; sessão de casal Lisboa; fotografia de retiros",
     },
     inquire: {
-      title: "Contacto · Fotógrafa em Espanha e Portugal",
+      title: "Contacto · Fotógrafa viajante na América Latina",
       description:
-        "Conta-me a tua história: data, local e sonho em Torrevieja, Espanha, Portugal ou mais longe. Respondo pessoalmente em 48 horas por WhatsApp ou por email.",
-      keywords: "contactar fotógrafa Torrevieja; reservar fotógrafa Espanha; Portugal",
+        "Conta-me a data, o local e o sonho. Fotógrafa viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Resposta em 48 horas.",
+      keywords: "marcar fotógrafa Costa Rica; contactar fotógrafa viajante; elopement América Latina",
     },
     book: {
-      title: "Marca uma chamada · Oracle of Freedom",
+      title: "Marca uma chamada · Fotógrafa e cineasta viajante",
       description:
-        "Escolhe uma hora para falar com a fotógrafa e videógrafa Agota Urbikaite sobre a tua sessão em Torrevieja, na Costa Blanca, em Espanha ou em Portugal.",
-      keywords: "marcar Agota Urbikaite; Torrevieja; Espanha; Portugal",
+        "Escolhe uma hora para falar com a fotógrafa e cineasta Agota Urbikaite. Agora na Costa Rica e na América Latina, disponível em todo o mundo.",
+      keywords: "marcar Agota Urbikaite; chamada fotógrafa Costa Rica; América Latina",
     },
     privacy: {
       title: "Privacidade · Oracle of Freedom",
@@ -125,28 +125,28 @@ export const pt: Copy = {
       keywords: "privacidade Oracle of Freedom; RGPD",
     },
     torrevieja: {
-      title: "Fotógrafa em Torrevieja e Costa Blanca · Oracle of Freedom",
+      title: "Fotógrafa em Torrevieja e Costa Blanca · Com antecedência",
       description:
-        "Fotógrafa e videógrafa em Torrevieja e na Costa Blanca. Casais, elopements, retiros e festivais junto ao Mediterrâneo, tudo nas mãos de uma só pessoa.",
+        "Fotógrafa viajante que volta a Torrevieja e à Costa Blanca. Casais, elopements, retiros e festivais, com datas marcadas antecipadamente.",
       keywords: "fotógrafa Torrevieja; videógrafa Costa Blanca; fotógrafa Alicante",
     },
     spainElopements: {
-      title: "Fotógrafa de elopements boho em Espanha · Oracle of Freedom",
+      title: "Fotógrafa de elopements boho em Espanha · Marca antes",
       description:
-        "Fotógrafa de elopements boho por toda a Espanha. Lugares à beira-mar e selvagens para casamentos pequenos, votos e dias descalços que sabem a liberdade.",
+        "Fotógrafa viajante de elopements boho que volta a Espanha. Costa e lugares selvagens para casamentos pequenos, com a data marcada antes.",
       keywords: "fotógrafa de elopements Espanha; casamento boho Espanha; elopement Costa Blanca",
     },
     portugalElopements: {
-      title: "Fotógrafa de casais e elopements em Portugal · Oracle of Freedom",
+      title: "Casais e elopements em Portugal · Marca antes",
       description:
-        "Fotógrafa de casais e elopements em Portugal. Ericeira, Sintra, a costa do Algarve e lugares selvagens para dias de espírito livre com luz atlântica.",
+        "Fotógrafa viajante de casais e elopements que volta a Portugal. Ericeira, Sintra e o Algarve, com datas marcadas antecipadamente.",
       keywords: "fotógrafa de elopements Portugal; fotógrafa de casais Ericeira; elopement Algarve",
     },
     costaRica: {
-      title: "Portefólio da Costa Rica · Retiros, casais e festivais",
+      title: "Fotógrafa na Costa Rica · Retiros, festivais e retratos",
       description:
-        "Portefólio da Costa Rica: retiros, casais, festivais e lugares fotografados lá. Trabalhos anteriores e histórias da fotógrafa Agota Urbikaite, em imagens.",
-      keywords: "fotógrafa de retiros Costa Rica; fotografia de festivais Costa Rica; fotos de casal Costa Rica",
+        "Agora na Costa Rica e com datas abertas. Fotografia e filme de retiros, festivais, casais e retratos, reservados na página de contacto.",
+      keywords: "fotógrafa de retiros Costa Rica; fotografia de festivais Costa Rica; fotógrafa de casais Costa Rica",
     },
   },
   a11y: {
@@ -173,7 +173,7 @@ export const pt: Copy = {
   },
   footer: {
     blurb:
-      "Fotografia e vídeo por Agota Urbikaite. Sessões na Europa e na América Latina. O lugar muda com a viagem.",
+      "Fotografia e vídeo por Agota Urbikaite. Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo.",
     privacy: "Privacidade",
     rights: "Todos os direitos reservados.",
   },
@@ -215,7 +215,7 @@ export const pt: Copy = {
   },
   home: {
     title: "Para espíritos livres, encontros sagrados e lugares com alma.",
-    dek: "Fotografia e vídeo para espíritos livres: casais apaixonados, encontros sagrados, almas de festival e os lugares que os acolhem. Sessões na Europa e na América Latina. O lugar muda com a viagem.",
+    dek: "Fotografia e vídeo para espíritos livres: casais apaixonados, encontros sagrados, almas de festival e os lugares que os acolhem. Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo.",
     stayNear: "Reserva enquanto está perto.",
     bookDates: "Reservar estas datas",
     next: "Seguinte",
@@ -258,6 +258,7 @@ export const pt: Copy = {
       "Trabalho com fotografia e vídeo há mais de 10 anos, tanto a nível profissional como em projetos de paixão. Especializo-me em captar momentos espontâneos a sério e em dar vida à magia de um evento ou de uma comunidade, em imagens fixas e em edições de vídeo.",
       "O meu estilo é fluido e orgânico: um equilíbrio delicado entre energias opostas, a ação e a calma. Não se trata apenas de captar o momento, mas de estar nele; não apenas de estar à volta da ação, mas de fazer parte dela. É isso que dá profundidade ao meu trabalho, e é aí que se captam os momentos mais doces e genuínos, aqueles em que quem vê passa a fazer parte de tudo.",
       "Sinto-me atraída por pessoas e lugares de espírito livre: encontros na selva, cerimónias junto ao rio, votos descalços na praia, DJs perdidos no seu set, casas ecológicas construídas com amor. E é essa a magia que quero captar.",
+      "Viajo pelo trabalho. Agora estou na Costa Rica, sigo pela América Latina e estou disponível em todo o mundo. As datas na Europa marcam-se com antecedência, para quando eu voltar.",
     ],
     promise: "Oracle of Freedom é a minha promessa: ver-te como realmente és e libertar esse momento.",
     valuesTitle: "Aquilo em que acredito",
@@ -297,9 +298,9 @@ export const pt: Copy = {
   },
   portraits: {
     eyebrow: "Sessões de retrato",
-    title: "Fotógrafa de casais e retratos em Torrevieja e na Costa Blanca",
+    title: "Fotógrafa de casais e retratos na América Latina e em todo o mundo",
     tagline: "Para os descalços, os incendiados e os livres.",
-    subtitle: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade.",
+    subtitle: "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem.",
     dek: "Uma sessão para ti, para dois ou para as pessoas que amas. Pessoas, casais, noivado, famílias e amigos.",
     cta: "Marcar sessão",
     personalizeCta: "Personaliza a tua sessão",
@@ -353,7 +354,7 @@ export const pt: Copy = {
     },
     whereTitle: "Onde podemos fotografar",
     where:
-      "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade.",
+      "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem.",
     processTitle: "Como funciona",
     process: [
       { title: "Diz olá", body: "Envia o formulário ou uma mensagem de WhatsApp com a data que imaginas e aquilo que sonhas." },
@@ -370,7 +371,7 @@ export const pt: Copy = {
       { q: "Qual é a melhor hora?", a: "A hora dourada, logo a seguir ao nascer do sol ou antes do pôr do sol. Eu escolho o horário conforme a data e o local." },
       { q: "E se chover?", a: "Mudamos a sessão para outro dia ou abraçamos o drama das nuvens: vocês decidem." },
       { q: "Ajudas num pedido de casamento surpresa?", a: "Sim. Ajudo-te a escolher o sítio e o momento, e escondo-me à vista de todos." },
-      { q: "Onde fotografas?", a: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade." },
+      { q: "Onde fotografas?", a: "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem." },
       { q: "Como marco?", a: "Envia o formulário. Um sinal de {deposit} garante a tua data." },
       { q: "Quando chega a galeria?", a: "As fotografias, em {artistWeeks}. Os filmes e as coleções foto+vídeo, em {artistFilmWeeks}. A entrega expressa é uma percentagem do pacote com um mínimo ({expressRush}): fotografias em {expressPhoto}, filme ou o combo completo em {expressFilm}." },
     ],
@@ -378,9 +379,9 @@ export const pt: Copy = {
   },
   elopements: {
     eyebrow: "Casamentos boho e elopements",
-    title: "Fotógrafa de elopements boho em Espanha e Portugal",
+    title: "Fotógrafa de elopements boho na América Latina e em todo o mundo",
     tagline: "Para os descalços, os incendiados e os livres.",
-    subtitle: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade.",
+    subtitle: "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem.",
     dek: "Votos descalços. Meia dúzia de pessoas que amam. Um dia que sabe a liberdade.",
     cta: "Ver a minha data",
     inquiry: "elopement",
@@ -473,7 +474,7 @@ export const pt: Copy = {
       { q: "Ainda não sabemos onde. Ajudas?", a: "É uma das minhas partes preferidas. Digam-me a vossa vibe (oceano, floresta, planícies de ar desértico, montanhas) e desenhamos a visão juntos." },
       { q: "Também fazes vídeo?", a: "Sim. O filme de elopement e o highlight de casamento íntimo reservam-se sozinhos, mas como sou só uma pessoa, não consigo captar os vossos momentos especiais ao mesmo tempo em foto e em vídeo." },
       { q: "Fotografas a noite e a celebração depois da cerimónia?", a: "Sim, adoro captar a noite e a dança. A vossa festa está em boas mãos." },
-      { q: "Viajas?", a: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade." },
+      { q: "Viajas?", a: "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem." },
       { q: "Com quanta antecedência devemos reservar?", a: "Cerca de 6 meses antes é o ideal, mas às vezes bastam algumas semanas, por isso é só perguntarem." },
       { q: "Quando chegam as fotografias e o filme?", a: "As fotografias, em {weeks}. Os filmes seguem o prazo do filme, {filmWeeks}. A antevisão sai em 48 horas. A entrega expressa é uma percentagem do pacote com um mínimo ({expressRush}): fotografias em {expressPhoto}, filme em {expressFilm}." },
     ],
@@ -481,9 +482,9 @@ export const pt: Copy = {
   },
   retreats: {
     eyebrow: "Retiros e encontros",
-    title: "Fotógrafa de retiros em Espanha e Portugal",
+    title: "Fotógrafa de retiros na América Latina e em todo o mundo",
     tagline: "Para os descalços, os incendiados e os livres.",
-    subtitle: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade.",
+    subtitle: "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem.",
     dek: "O teu próximo retiro vende-se com a sensação do anterior. Vamos captá-la.",
     cta: "Planear a cobertura do meu retiro",
     inquiry: "retreat",
@@ -571,7 +572,7 @@ export const pt: Copy = {
       { q: "Posso usar as imagens em anúncios e plataformas?", a: "Sim, a licença comercial para o teu próprio marketing está incluída." },
       { q: "Também filmas?", a: "Sim. O pacote de 3 dias inclui 5 reels verticais curtos, e num retiro de 1 dia podes acrescentar 3 reels ou vídeo de drone." },
       { q: "Os participantes têm de assinar alguma coisa?", a: "Antes do retiro partilho contigo um sistema simples de consentimento, e qualquer pessoa pode dizer que não." },
-      { q: "Viajas para o estrangeiro?", a: "Sessões na Europa e na América Latina. Se o evento for noutro lugar, escreve-me cedo para eu poder verificar a minha disponibilidade." },
+      { q: "Viajas para o estrangeiro?", a: "Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo. Se a tua data for noutro lugar, escreve-me cedo para eu planear a viagem." },
       { q: "Com quanta antecedência devo marcar?", a: "Cerca de 4 meses antes é o ideal, mas às vezes bastam algumas semanas, por isso é só perguntarem." },
     ],
     guide: { post: "retreat", label: "Como fotografar o teu retiro para encher o próximo" },

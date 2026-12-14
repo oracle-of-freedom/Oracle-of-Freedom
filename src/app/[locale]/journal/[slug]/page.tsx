@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/routing";
 import { applyTokens } from "@/lib/delivery";
 import { liveTokenMap } from "@/components/token-text";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { inquiryServiceForJournal } from "@/lib/journal-live";
 import { getJournalPostBySlug, getPublishedJournalPosts } from "@/lib/journal-public";
 
 export async function generateMetadata({
@@ -51,6 +52,7 @@ export default async function JournalPostPage({
   const post = await getJournalPostBySlug(loc, slug);
   if (!post) notFound();
   const copy = getCopy(locale);
+  const inquiryService = inquiryServiceForJournal(post.service);
   const body = applyTokens(post.body[loc], await liveTokenMap(loc));
   const related = (await getPublishedJournalPosts(loc)).filter((item) => item.id !== post.id).slice(0, 3);
   const postUrl = absoluteUrl(`/${loc}/journal/${post.slugs[loc]}`);
@@ -94,7 +96,11 @@ export default async function JournalPostPage({
           </Link>
         </Button>
         <Link
-          href={{ pathname: "/inquire", query: { service: post.id === "ericeira" ? "couple" : post.id === "retreat" ? "retreat" : "elopement" } }}
+          href={
+            inquiryService
+              ? { pathname: "/inquire", query: { service: inquiryService } }
+              : { pathname: "/inquire" }
+          }
           className="text-sm text-terracotta-ink underline underline-offset-4"
         >
           {copy.journal.cta}
