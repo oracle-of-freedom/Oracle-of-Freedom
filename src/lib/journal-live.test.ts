@@ -4,6 +4,7 @@ import {
   hasLocaleContent,
   hasSlugConflict,
   homepageJournalPosts,
+  inquiryServiceForJournal,
   publishedJournalPosts,
   stripDashPunctuation,
   type JournalPostEntry,
@@ -54,6 +55,17 @@ test("slug uniqueness checks all locales", () => {
 test("em dashes are converted to commas", () => {
   assert.equal(stripDashPunctuation("hello — world"), "hello , world");
   assert.equal(stripDashPunctuation("a – b"), "a , b");
+});
+
+test("inquiry preselect follows the related service in every locale", () => {
+  assert.equal(inquiryServiceForJournal("portraits"), "portraits");
+  assert.equal(inquiryServiceForJournal("elopements"), "elopement");
+  assert.equal(inquiryServiceForJournal("retreats"), "retreat");
+  assert.equal(inquiryServiceForJournal("festivals"), "festival");
+  assert.equal(inquiryServiceForJournal("places"), "place");
+  assert.equal(inquiryServiceForJournal("experiences"), undefined);
+  assert.equal(inquiryServiceForJournal(undefined), undefined);
+  assert.equal(inquiryServiceForJournal(""), undefined);
 });
 
 test("homepage shows at most three newest posts", () => {
