@@ -1,6 +1,6 @@
 import { settings, siteUrl } from "@/lib/content";
 
-/** Stable ProfessionalService node reused across pages. Spain and Portugal only in areaServed. */
+/** Stable ProfessionalService node reused across pages. Costa Rica and Latin America now, available worldwide. */
 export function professionalServiceSchema(description: string) {
   const url = siteUrl();
   return {
@@ -13,11 +13,12 @@ export function professionalServiceSchema(description: string) {
     image: `${url}/images/portfolio/palm-fronds-sunset-silhouette-wide.jpg`,
     founder: { "@type": "Person" as const, name: settings.founder },
     areaServed: [
-      { "@type": "City" as const, name: "Torrevieja" },
-      { "@type": "AdministrativeArea" as const, name: "Alicante" },
-      { "@type": "AdministrativeArea" as const, name: "Costa Blanca" },
-      { "@type": "Country" as const, name: "Spain" },
-      { "@type": "Country" as const, name: "Portugal" },
+      { "@type": "Country" as const, name: "Costa Rica" },
+      { "@type": "Country" as const, name: "Panama" },
+      { "@type": "Country" as const, name: "Guatemala" },
+      { "@type": "Country" as const, name: "Nicaragua" },
+      { "@type": "Place" as const, name: "Latin America" },
+      { "@type": "Place" as const, name: "Worldwide" },
     ],
     sameAs: [settings.instagramUrl],
     priceRange: "€€",

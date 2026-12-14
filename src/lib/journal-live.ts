@@ -18,6 +18,20 @@ export const JOURNAL_SERVICE_PATHS: Record<JournalServiceId, StaticPathname> = {
   experiences: "/experiences",
 };
 
+/** Inquiry form values. Same keys in EN, ES and PT. Experiences has no single form option. */
+const JOURNAL_INQUIRY_SERVICE: Partial<Record<JournalServiceId, string>> = {
+  portraits: "portraits",
+  elopements: "elopement",
+  retreats: "retreat",
+  festivals: "festival",
+  places: "place",
+};
+
+export function inquiryServiceForJournal(service: JournalServiceId | "" | undefined) {
+  if (!service) return undefined;
+  return JOURNAL_INQUIRY_SERVICE[service];
+}
+
 export type JournalStatus = "draft" | "published";
 export type JournalText = Record<Locale, string>;
 

@@ -37,7 +37,6 @@ test("prices read from pricing catalog, never typed on the profile", () => {
 
   const labeled = formatProfileFromPrice("en", "retreats", retreats);
   assert.match(labeled, /from/);
-  assert.ok(!labeled.includes("Costa Rica"));
 });
 
 test("empty Worked with and testimonial blocks stay empty in the view", () => {

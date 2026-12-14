@@ -31,11 +31,11 @@ export type CostaRicaCopy = {
 const torrevieja: Record<Locale, LocationPageCopy> = {
   en: {
     eyebrow: "Torrevieja · Costa Blanca",
-    title: "Photographer and videographer in Torrevieja and the Costa Blanca",
-    dek: "Based by the Mediterranean for couples, elopements, retreats and festivals that want soft light and a calm presence.",
+    title: "Photographer returning to Torrevieja and the Costa Blanca",
+    dek: "A travelling photographer for couples, elopements, retreats and festivals. I come back to this Mediterranean coast, and the dates are booked ahead.",
     body: [
       "Torrevieja and the Costa Blanca hold salt flats, quiet coves and golden evenings that suit barefoot days and small gatherings.",
-      "From here I photograph portraits, intimate weddings, retreats and festivals along the Alicante coast, and I travel for sessions across Spain and Portugal.",
+      "I photograph portraits, intimate weddings, retreats and festivals along the Alicante coast when I return. I am travelling in Costa Rica and Latin America now, and these dates are planned ahead.",
     ],
     servicesTitle: "Ways we can work together",
     services: [
@@ -61,11 +61,11 @@ const torrevieja: Record<Locale, LocationPageCopy> = {
   },
   es: {
     eyebrow: "Torrevieja · Costa Blanca",
-    title: "Fotógrafa y videógrafa en Torrevieja y la Costa Blanca",
-    dek: "Con base junto al Mediterráneo para parejas, elopements, retiros y festivales que buscan luz suave y una presencia calmada.",
+    title: "Fotógrafa que vuelve a Torrevieja y la Costa Blanca",
+    dek: "Fotógrafa viajera para parejas, elopements, retiros y festivales. Vuelvo a esta costa mediterránea y las fechas se reservan con antelación.",
     body: [
       "Torrevieja y la Costa Blanca guardan salinas, calas quietas y atardeceres dorados para días descalzos y encuentros pequeños.",
-      "Desde aquí fotografío retratos, bodas íntimas, retiros y festivales en la costa de Alicante, y viajo para sesiones por España y Portugal.",
+      "Fotografío retratos, bodas íntimas, retiros y festivales en la costa de Alicante cuando vuelvo. Ahora viajo por Costa Rica y América Latina, y estas fechas se planean por adelantado.",
     ],
     servicesTitle: "Cómo podemos trabajar",
     services: [
@@ -91,11 +91,11 @@ const torrevieja: Record<Locale, LocationPageCopy> = {
   },
   pt: {
     eyebrow: "Torrevieja · Costa Blanca",
-    title: "Fotógrafa e videógrafa em Torrevieja e na Costa Blanca",
-    dek: "Com base junto ao Mediterrâneo para casais, elopements, retiros e festivais que querem luz suave e uma presença calma.",
+    title: "Fotógrafa que volta a Torrevieja e à Costa Blanca",
+    dek: "Fotógrafa viajante para casais, elopements, retiros e festivais. Volto a esta costa mediterrânica e as datas marcam-se com antecedência.",
     body: [
       "Torrevieja e a Costa Blanca guardam salinas, enseadas quietas e entardeceres dourados para dias descalços e encontros pequenos.",
-      "Daqui fotografo retratos, casamentos íntimos, retiros e festivais na costa de Alicante, e viajo para sessões por Espanha e Portugal.",
+      "Fotografo retratos, casamentos íntimos, retiros e festivais na costa de Alicante quando volto. Agora viajo pela Costa Rica e pela América Latina, e estas datas planeiam-se antecipadamente.",
     ],
     servicesTitle: "Como podemos trabalhar",
     services: [
@@ -124,17 +124,17 @@ const torrevieja: Record<Locale, LocationPageCopy> = {
 const spain: Record<Locale, LocationPageCopy> = {
   en: {
     eyebrow: "Spain elopements",
-    title: "Boho elopement photographer in Spain",
-    dek: "Small weddings and barefoot vows on the Spanish coast and in wild places, held close and without a ballroom script.",
+    title: "Boho elopement photographer returning to Spain",
+    dek: "Small weddings and barefoot vows on the Spanish coast and in wild places. I travel, and Spain dates are booked ahead.",
     body: [
       "Spain gives cliff light, pine shade and long evenings for a circle of the people you actually want nearby.",
-      "I photograph intimate elopements and small boho weddings here, with the same calm presence whether you are on the Costa Blanca or further along the coast.",
+      "I photograph intimate elopements and small boho weddings here when I return, on the Costa Blanca or further along the coast. Write ahead so the date can fit the journey.",
     ],
     servicesTitle: "Related services",
     services: [
       { href: "/boho-elopements", label: "Boho elopements and small weddings" },
       { href: "/portraits-engagement", label: "Couple and engagement sessions" },
-      { href: "/torrevieja-costa-blanca", label: "Photographer in Torrevieja and the Costa Blanca" },
+      { href: "/torrevieja-costa-blanca", label: "Photographer returning to Torrevieja and the Costa Blanca" },
       { href: "/portugal-elopements", label: "Couples and elopements in Portugal" },
     ],
     journalTitle: "From the journal",
@@ -150,17 +150,17 @@ const spain: Record<Locale, LocationPageCopy> = {
   },
   es: {
     eyebrow: "Elopements en España",
-    title: "Fotógrafa de elopements boho en España",
-    dek: "Bodas pequeñas y votos descalzos en la costa española y en lugares salvajes, de cerca y sin guion de salón.",
+    title: "Fotógrafa de elopements boho que vuelve a España",
+    dek: "Bodas pequeñas y votos descalzos en la costa española y en lugares salvajes. Viajo, y las fechas en España se reservan con antelación.",
     body: [
       "España ofrece luz de acantilado, sombra de pinos y atardeceres largos para un círculo con la gente que de verdad queréis cerca.",
-      "Fotografío elopements íntimos y bodas boho pequeñas aquí, con la misma calma en la Costa Blanca o más lejos por la costa.",
+      "Fotografío elopements íntimos y bodas boho pequeñas aquí cuando vuelvo, en la Costa Blanca o más lejos por la costa. Escribe con antelación para que la fecha encaje en el viaje.",
     ],
     servicesTitle: "Servicios relacionados",
     services: [
       { href: "/boho-elopements", label: "Elopements boho y bodas íntimas" },
       { href: "/portraits-engagement", label: "Sesiones de pareja y preboda" },
-      { href: "/torrevieja-costa-blanca", label: "Fotógrafa en Torrevieja y la Costa Blanca" },
+      { href: "/torrevieja-costa-blanca", label: "Fotógrafa que vuelve a Torrevieja y la Costa Blanca" },
       { href: "/portugal-elopements", label: "Parejas y elopements en Portugal" },
     ],
     journalTitle: "Del journal",
@@ -176,17 +176,17 @@ const spain: Record<Locale, LocationPageCopy> = {
   },
   pt: {
     eyebrow: "Elopements em Espanha",
-    title: "Fotógrafa de elopements boho em Espanha",
-    dek: "Casamentos pequenos e votos descalços na costa espanhola e em lugares selvagens, de perto e sem guião de salão.",
+    title: "Fotógrafa de elopements boho que volta a Espanha",
+    dek: "Casamentos pequenos e votos descalços na costa espanhola e em lugares selvagens. Viajo, e as datas em Espanha marcam-se com antecedência.",
     body: [
       "Espanha oferece luz de falésia, sombra de pinheiros e noites longas para um círculo com as pessoas que realmente queres perto.",
-      "Fotografo elopements íntimos e casamentos boho pequenos aqui, com a mesma calma na Costa Blanca ou mais longe pela costa.",
+      "Fotografo elopements íntimos e casamentos boho pequenos aqui quando volto, na Costa Blanca ou mais longe pela costa. Escreve com antecedência para a data caber na viagem.",
     ],
     servicesTitle: "Serviços relacionados",
     services: [
       { href: "/boho-elopements", label: "Elopements boho e casamentos íntimos" },
       { href: "/portraits-engagement", label: "Sessões de casal e de noivado" },
-      { href: "/torrevieja-costa-blanca", label: "Fotógrafa em Torrevieja e na Costa Blanca" },
+      { href: "/torrevieja-costa-blanca", label: "Fotógrafa que volta a Torrevieja e à Costa Blanca" },
       { href: "/portugal-elopements", label: "Casais e elopements em Portugal" },
     ],
     journalTitle: "Do journal",
@@ -205,11 +205,11 @@ const spain: Record<Locale, LocationPageCopy> = {
 const portugal: Record<Locale, LocationPageCopy> = {
   en: {
     eyebrow: "Portugal couples & elopements",
-    title: "Couple and elopement photographer in Portugal",
-    dek: "Ericeira, Sintra, the Algarve coast and wild places for free-spirited days by Atlantic light.",
+    title: "Couple and elopement photographer returning to Portugal",
+    dek: "Ericeira, Sintra, the Algarve coast and wild places. I travel, and Portugal dates are booked ahead.",
     body: [
       "Portugal is kind to a small wedding and to a golden-hour couple session: black rock, forest weather, and cliffs that catch the last light.",
-      "I photograph couples and elopements here, from the fishing-town edge of Ericeira to quieter western Algarve shores.",
+      "I photograph couples and elopements here when I return, from the fishing-town edge of Ericeira to quieter western Algarve shores. Book the dates ahead.",
     ],
     servicesTitle: "Related services",
     services: [
@@ -235,11 +235,11 @@ const portugal: Record<Locale, LocationPageCopy> = {
   },
   es: {
     eyebrow: "Parejas y elopements en Portugal",
-    title: "Fotógrafa de parejas y elopements en Portugal",
-    dek: "Ericeira, Sintra, la costa del Algarve y lugares salvajes para días libres con luz atlántica.",
+    title: "Fotógrafa de parejas y elopements que vuelve a Portugal",
+    dek: "Ericeira, Sintra, la costa del Algarve y lugares salvajes. Viajo, y las fechas en Portugal se reservan con antelación.",
     body: [
       "Portugal trata bien a una boda pequeña y a una sesión de pareja a la hora dorada: roca negra, tiempo de bosque y acantilados con la última luz.",
-      "Fotografío parejas y elopements aquí, desde el borde de Ericeira hasta playas más quietas del Algarve occidental.",
+      "Fotografío parejas y elopements aquí cuando vuelvo, desde el borde de Ericeira hasta playas más quietas del Algarve occidental. Reserva las fechas con antelación.",
     ],
     servicesTitle: "Servicios relacionados",
     services: [
@@ -265,11 +265,11 @@ const portugal: Record<Locale, LocationPageCopy> = {
   },
   pt: {
     eyebrow: "Casais e elopements em Portugal",
-    title: "Fotógrafa de casais e elopements em Portugal",
-    dek: "Ericeira, Sintra, a costa do Algarve e lugares selvagens para dias livres com luz atlântica.",
+    title: "Fotógrafa de casais e elopements que volta a Portugal",
+    dek: "Ericeira, Sintra, a costa do Algarve e lugares selvagens. Viajo, e as datas em Portugal marcam-se com antecedência.",
     body: [
       "Portugal trata bem um casamento pequeno e uma sessão de casal à hora dourada: rocha negra, tempo de floresta e falésias com a última luz.",
-      "Fotografo casais e elopements aqui, desde a orla da Ericeira até praias mais quietas do Algarve ocidental.",
+      "Fotografo casais e elopements aqui quando volto, desde a orla da Ericeira até praias mais quietas do Algarve ocidental. Marca as datas com antecedência.",
     ],
     servicesTitle: "Serviços relacionados",
     services: [
@@ -297,33 +297,36 @@ const portugal: Record<Locale, LocationPageCopy> = {
 
 const costaRica: Record<Locale, CostaRicaCopy> = {
   en: {
-    eyebrow: "Past work · Costa Rica",
-    title: "Costa Rica portfolio: retreats, couples, festivals and places",
-    dek: "Photographs made in Costa Rica: gatherings, festivals, couples and places already shot, kept here as stories from the road.",
+    eyebrow: "Now in Costa Rica",
+    title: "Costa Rica photographer for retreats, couples, festivals and places",
+    dek: "Travelling photographer and filmmaker, now in Costa Rica. Retreats, festivals, couples and places, bookable through the inquire page.",
     body: [
-      "These frames are from past work in Costa Rica, including retreats, festivals, couples and places photographed there.",
+      "I am in Costa Rica, open for retreats, festivals, couples and places, and for dates across Latin America.",
+      "The frames below are from work in Costa Rica. If you are planning a gathering, an elopement or a portrait while I am here, write through the inquire page.",
     ],
-    inquireLabel: "Planning something? Get in touch",
+    inquireLabel: "Inquire about dates in Costa Rica",
     backToPortfolio: "Back to portfolio",
   },
   es: {
-    eyebrow: "Trabajo pasado · Costa Rica",
-    title: "Portafolio de Costa Rica: retiros, parejas, festivales y lugares",
-    dek: "Fotografías hechas en Costa Rica: encuentros, festivales, parejas y lugares ya fotografiados, guardados aquí como historias del camino.",
+    eyebrow: "Ahora en Costa Rica",
+    title: "Fotógrafa en Costa Rica para retiros, parejas, festivales y lugares",
+    dek: "Fotógrafa y cineasta viajera, ahora en Costa Rica. Retiros, festivales, parejas y lugares, reservables desde la página de contacto.",
     body: [
-      "Estas fotos son de trabajo pasado en Costa Rica, incluidos retiros, festivales, parejas y lugares fotografiados allí.",
+      "Estoy en Costa Rica, con fechas abiertas para retiros, festivales, parejas y lugares, y para fechas por América Latina.",
+      "Las fotos de abajo son de trabajo en Costa Rica. Si preparas un encuentro, un elopement o un retrato mientras estoy aquí, escríbeme desde la página de contacto.",
     ],
-    inquireLabel: "¿Planeáis algo? Escríbeme",
+    inquireLabel: "Consultar fechas en Costa Rica",
     backToPortfolio: "Volver al portafolio",
   },
   pt: {
-    eyebrow: "Trabalho passado · Costa Rica",
-    title: "Portefólio da Costa Rica: retiros, casais, festivais e lugares",
-    dek: "Fotografias feitas na Costa Rica: encontros, festivais, casais e lugares já fotografados, guardados aqui como histórias da estrada.",
+    eyebrow: "Agora na Costa Rica",
+    title: "Fotógrafa na Costa Rica para retiros, casais, festivais e lugares",
+    dek: "Fotógrafa e cineasta viajante, agora na Costa Rica. Retiros, festivais, casais e lugares, reserváveis na página de contacto.",
     body: [
-      "Estes fotogramas são de trabalho passado na Costa Rica, incluindo retiros, festivais, casais e lugares fotografados lá.",
+      "Estou na Costa Rica, com datas abertas para retiros, festivais, casais e lugares, e para datas pela América Latina.",
+      "Os fotogramas abaixo são de trabalho na Costa Rica. Se estás a planear um encontro, um elopement ou um retrato enquanto estou aqui, escreve pela página de contacto.",
     ],
-    inquireLabel: "A planear algo? Escreve-me",
+    inquireLabel: "Perguntar por datas na Costa Rica",
     backToPortfolio: "Voltar ao portefólio",
   },
 };
