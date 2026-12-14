@@ -35,15 +35,8 @@ import { normalizePhotoCredit } from "@/lib/photo-credit";
 import { readLiveContent, writeLiveContent } from "@/lib/live-content-store";
 import { DEFAULT_FILM_PAGES, bundledFilms, bundledReviews, builtInPlacement, editableBundledPhotos } from "@/lib/live-public";
 import { deleteMedia, saveMedia } from "@/lib/media-store";
-import {
-  JOURNAL_SERVICE_PATHS,
-  JOURNAL_TEXT_LIMITS,
-  hasSlugConflict,
-  mergedJournalPosts,
-  stripDashPunctuation,
-  type JournalServiceId,
-  type JournalText,
-} from "@/lib/journal-live";
+import { readJournalForm, type JournalFormProblem } from "@/lib/journal-form";
+import { hasSlugConflict, mergedJournalPosts, stripDashPunctuation } from "@/lib/journal-live";
 import { readLiveJournal, writeLiveJournal } from "@/lib/journal-live-store";
 import { PROFILE_LIMITS, parseProfileSettings, type ProfileSettings } from "@/lib/profile";
 import { studioCopy } from "@/lib/studio-copy";
@@ -67,14 +60,6 @@ function field(formData: FormData, name: string, max: number) {
 }
 
 function localField(formData: FormData, prefix: string, max: number): LocalText {
-  return {
-    en: field(formData, `${prefix}En`, max),
-    es: field(formData, `${prefix}Es`, max),
-    pt: field(formData, `${prefix}Pt`, max),
-  };
-}
-
-function journalLocalField(formData: FormData, prefix: string, max: number): JournalText {
   return {
     en: field(formData, `${prefix}En`, max),
     es: field(formData, `${prefix}Es`, max),
@@ -692,91 +677,60 @@ export async function saveProfile(
   });
 }
 
-function serviceFromForm(formData: FormData): JournalServiceId {
-  const value = String(formData.get("service") || "");
-  if (value in JOURNAL_SERVICE_PATHS) return value as JournalServiceId;
-  return "portraits";
+function journalProblemMessage(t: ReturnType<typeof studioCopy>, problem: JournalFormProblem) {
+  if (problem.code === "slug") {
+    const language =
+      problem.locale === "es"
+        ? t.content.journal.spanish
+        : problem.locale === "pt"
+          ? t.content.journal.portuguese
+          : t.content.journal.english;
+    return t.content.journal.slugMissing(language);
+  }
+  return t.content.journal.englishMissing(problem.missing);
 }
 
-function slugify(value: string) {
-  const cleaned = stripDashPunctuation(value)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, JOURNAL_TEXT_LIMITS.slug);
-  return cleaned || "post";
-}
-
-function localeSlugSet(formData: FormData): JournalText {
-  const title = journalLocalField(formData, "title", JOURNAL_TEXT_LIMITS.title);
-  const fromForm = journalLocalField(formData, "slug", JOURNAL_TEXT_LIMITS.slug);
-  return {
-    en: fromForm.en || slugify(title.en),
-    es: fromForm.es || (title.es ? slugify(title.es) : ""),
-    pt: fromForm.pt || (title.pt ? slugify(title.pt) : ""),
-  };
-}
-
-function hasText(value: string) {
-  return Boolean(value.trim());
-}
-
-function languagesFilled(title: JournalText, body: JournalText) {
-  return (["en", "es", "pt"] as const).filter((locale) => hasText(title[locale]) && hasText(body[locale]));
+function thrownSaveReason(error: unknown) {
+  const raw = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  const cleaned = stripDashPunctuation(raw);
+  if (!cleaned) return "";
+  return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
 }
 
 export async function saveJournalPost(_state: ActionState, formData: FormData): Promise<ActionState> {
   await guard();
   const t = studioCopy(await studioLang());
-  const id = field(formData, "id", 80);
-  const title = journalLocalField(formData, "title", JOURNAL_TEXT_LIMITS.title);
-  const description = journalLocalField(formData, "description", JOURNAL_TEXT_LIMITS.description);
-  const keywords = journalLocalField(formData, "keywords", JOURNAL_TEXT_LIMITS.keywords);
-  const body = journalLocalField(formData, "body", JOURNAL_TEXT_LIMITS.body);
-  const slugs = localeSlugSet(formData);
-  const coverAlt = journalLocalField(formData, "coverAlt", JOURNAL_TEXT_LIMITS.alt);
-  const coverMediaId = field(formData, "coverMediaId", 64);
-  const date = field(formData, "date", 10) || new Date().toISOString().slice(0, 10);
-  const status = formData.get("status") === "draft" ? "draft" : "published";
-  const service = serviceFromForm(formData);
-
-  if (!title.en || !body.en || !description.en || !slugs.en) {
-    return { error: t.content.errors.save };
-  }
-
-  const locales = languagesFilled(title, body);
-  for (const locale of locales) {
-    if (!slugs[locale]) return { error: t.content.errors.save };
-  }
+  const { draft, problem } = readJournalForm(formData);
+  if (problem) return { error: journalProblemMessage(t, problem) };
 
   try {
     const current = await readLiveJournal();
     const all = mergedJournalPosts(current);
-    if (hasSlugConflict(all, id || undefined, slugs)) return { error: "Slug already in use." };
+    if (hasSlugConflict(all, draft.id || undefined, draft.slugs)) return { error: t.content.journal.slugInUse };
 
     const now = new Date().toISOString();
-    const existing = current.find((post) => post.id === id);
+    const existing = current.find((post) => post.id === draft.id);
     if (existing) {
       const previousCover = existing.coverMediaId;
       Object.assign(existing, {
         updatedAt: now,
-        date,
-        status,
-        service,
-        slugs,
-        title,
-        description,
-        keywords,
-        body,
-        coverAlt,
-        ...(coverMediaId ? { coverMediaId } : {}),
+        date: draft.date,
+        status: draft.status,
+        service: draft.service,
+        slugs: draft.slugs,
+        title: draft.title,
+        description: draft.description,
+        keywords: draft.keywords,
+        body: draft.body,
+        coverAlt: draft.coverAlt,
+        ...(draft.coverMediaId ? { coverMediaId: draft.coverMediaId } : {}),
       });
-      if (!coverMediaId) delete existing.coverMediaId;
+      if (!draft.coverMediaId) delete existing.coverMediaId;
       await writeLiveJournal(current);
       refresh();
-      if (previousCover && previousCover !== coverMediaId) await deleteMedia(previousCover).catch(() => undefined);
+      if (previousCover && previousCover !== draft.coverMediaId) {
+        await deleteMedia(previousCover).catch(() => undefined);
+      }
       return { ok: true };
     }
 
@@ -784,23 +738,24 @@ export async function saveJournalPost(_state: ActionState, formData: FormData): 
       id: randomUUID(),
       createdAt: now,
       updatedAt: now,
-      date,
-      status,
-      service,
-      slugs,
-      title,
-      description,
-      keywords,
-      body,
-      coverAlt,
-      ...(coverMediaId ? { coverMediaId } : {}),
+      date: draft.date,
+      status: draft.status,
+      service: draft.service,
+      slugs: draft.slugs,
+      title: draft.title,
+      description: draft.description,
+      keywords: draft.keywords,
+      body: draft.body,
+      coverAlt: draft.coverAlt,
+      ...(draft.coverMediaId ? { coverMediaId: draft.coverMediaId } : {}),
     });
     await writeLiveJournal(current);
     refresh();
     return { ok: true };
   } catch (error) {
     console.error("[journal] save failed", error);
-    return { error: t.content.errors.save };
+    const reason = thrownSaveReason(error);
+    return { error: reason ? t.content.journal.saveFailed(reason) : t.content.errors.save };
   }
 }
 

@@ -57,6 +57,10 @@ test("em dashes are converted to commas", () => {
   assert.equal(stripDashPunctuation("a – b"), "a , b");
 });
 
+test("journal paragraphs keep their line breaks", () => {
+  assert.equal(stripDashPunctuation("## Light\n\n**Bold** line"), "## Light\n\n**Bold** line");
+});
+
 test("inquiry preselect follows the related service in every locale", () => {
   assert.equal(inquiryServiceForJournal("portraits"), "portraits");
   assert.equal(inquiryServiceForJournal("elopements"), "elopement");
