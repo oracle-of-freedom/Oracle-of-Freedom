@@ -1,3 +1,4 @@
+import { instagramPostUrl } from "@/lib/film-playback";
 import { imageSrc, type ProposalImage } from "@/lib/proposals";
 
 /** Parse a proposal video URL or uploaded media id. */
@@ -73,7 +74,7 @@ export function resolveProposalVideo(input: {
   if (!url) return null;
   const parsed = parseYouTubeOrVimeo(url);
   if (parsed) return parsed;
-  if (/^https:\/\//i.test(url)) return { kind: "link", href: url };
+  if (/^https:\/\//i.test(url)) return { kind: "link", href: instagramPostUrl(url) ?? url };
   return null;
 }
 

@@ -42,6 +42,7 @@ import {
   sectionPhoneClass,
 } from "@/lib/proposal-mobile";
 import { isReviewPlaceholder, reviewSlotHasContent } from "@/lib/proposal-reviews";
+import { instagramPostUrl } from "@/lib/film-playback";
 import { resolveProposalVideo } from "@/lib/proposal-video";
 import {
   SIGN_OFF,
@@ -669,7 +670,7 @@ function renderSection(
           {tiles.length ? (
             <div className="proposal-projects">
               {tiles.map((tile) => {
-                const href = tile.href || "#";
+                const href = instagramPostUrl(tile.href) || tile.href || "#";
                 return (
                   <a
                     key={tile.id}
