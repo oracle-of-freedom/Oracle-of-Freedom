@@ -29,14 +29,16 @@ export async function StayBanners({
   const onPhoto = tone === "photo";
   const warm = tone === "peach";
   const bannerClass = onPhoto
-    ? "flex items-center justify-between gap-3 rounded-2xl bg-sand/55 px-4 py-2.5 text-ink backdrop-blur-sm"
+    ? "flex items-center justify-between gap-3 rounded-2xl bg-sand/55 px-3 py-2 text-ink backdrop-blur-sm md:px-4 md:py-2.5"
     : warm
-      ? "flex items-center justify-between gap-3 rounded-2xl bg-terracotta/10 px-4 py-2.5 text-ink ring-1 ring-terracotta/30 backdrop-blur-sm"
-      : "flex items-center justify-between gap-3 rounded-2xl bg-white/55 px-4 py-2.5 text-ink shadow-sm backdrop-blur-sm";
-  const placeClass = warm ? "font-serif text-2xl leading-tight text-terracotta" : "font-serif text-2xl leading-tight";
-  const whenClass = warm ? "mt-0.5 text-sm font-medium text-terracotta" : "mt-0.5 text-sm font-medium";
+      ? "flex items-center justify-between gap-3 rounded-2xl bg-terracotta/10 px-3 py-2 text-ink ring-1 ring-terracotta/30 backdrop-blur-sm md:px-4 md:py-2.5"
+      : "flex items-center justify-between gap-3 rounded-2xl bg-white/55 px-3 py-2 text-ink shadow-sm backdrop-blur-sm md:px-4 md:py-2.5";
+  const placeClass = warm
+    ? "font-serif text-xl leading-tight text-terracotta md:text-2xl"
+    : "font-serif text-xl leading-tight md:text-2xl";
+  const whenClass = warm ? "mt-0.5 text-xs font-medium text-terracotta md:text-sm" : "mt-0.5 text-xs font-medium md:text-sm";
   const buttonClass =
-    "inline-flex shrink-0 items-center rounded-full bg-terracotta px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#9a4522] hover:shadow-[0_12px_25px_-10px_rgba(140,62,30,0.7)] active:scale-95";
+    "inline-flex shrink-0 items-center rounded-full bg-terracotta px-3 py-2 text-xs font-medium text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#9a4522] hover:shadow-[0_12px_25px_-10px_rgba(140,62,30,0.7)] active:scale-95 md:px-4 md:py-2.5 md:text-sm";
   const chipClass = onPhoto
     ? "rounded-full bg-sand/45 px-3 py-1 text-sm text-ink backdrop-blur-sm"
     : warm
@@ -52,23 +54,21 @@ export async function StayBanners({
     : "max-w-xl text-sm leading-relaxed text-ink underline decoration-ink/30 underline-offset-4";
 
   const several = featured.countries.length > 1;
+  const joinedPlace = featured.countries.map((code) => placeTitle(locale, featured, code)).join(" & ");
 
   return (
-    <div className={several ? "mt-5 grid max-w-xl gap-3 md:max-w-3xl" : "mt-5 grid max-w-xl gap-3"}>
-      <div className={several ? "grid gap-2 md:grid-cols-2" : "grid gap-2"}>
-        {featured.countries.map((code) => (
-          <div key={code} className={bannerClass}>
+    <div className="mt-5 grid max-w-xl gap-3">
+      <div className="grid gap-2">
+        {several ? (
+          <div className={bannerClass}>
             <div className="min-w-0">
-              <p className={placeClass}>{placeTitle(locale, featured, code)}</p>
-              {placeDetail(locale, featured, code) ? (
-                <p className="text-sm text-ink/70">{placeDetail(locale, featured, code)}</p>
-              ) : null}
+              <p className={placeClass}>{joinedPlace}</p>
               <p className={whenClass}>{shortWhen(locale, featured.starts, featured.ends)}</p>
             </div>
             <Link
               href={{
                 pathname: "/inquire",
-                query: { place: placeTitle(locale, featured, code), from: featured.starts, to: featured.ends },
+                query: { place: joinedPlace, from: featured.starts, to: featured.ends },
                 hash: "form",
               }}
               className={buttonClass}
@@ -76,7 +76,29 @@ export async function StayBanners({
               {copy.bookDates}
             </Link>
           </div>
-        ))}
+        ) : (
+          featured.countries.map((code) => (
+            <div key={code} className={bannerClass}>
+              <div className="min-w-0">
+                <p className={placeClass}>{placeTitle(locale, featured, code)}</p>
+                {placeDetail(locale, featured, code) ? (
+                  <p className="text-sm text-ink/70">{placeDetail(locale, featured, code)}</p>
+                ) : null}
+                <p className={whenClass}>{shortWhen(locale, featured.starts, featured.ends)}</p>
+              </div>
+              <Link
+                href={{
+                  pathname: "/inquire",
+                  query: { place: placeTitle(locale, featured, code), from: featured.starts, to: featured.ends },
+                  hash: "form",
+                }}
+                className={buttonClass}
+              >
+                {copy.bookDates}
+              </Link>
+            </div>
+          ))
+        )}
       </div>
       {later.length > 0 ? (
         <StayDateChips

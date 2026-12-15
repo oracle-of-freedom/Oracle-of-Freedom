@@ -228,7 +228,7 @@ export const en: Copy = {
     showMore: "Show more",
     showLess: "Show less",
     elsewhere:
-      "Have an event somewhere else, outside the locations above? Contact us as soon as possible to check availability and schedule your event.",
+      "Have an event somewhere else? Contact us as soon as possible to check availability and schedule your event.",
     manifesto:
       "I don't stand on the outside looking in. I dance at the edge of the fire, I walk into the sea with you, I sit in the circle. That's where the real moments live - and that's where my camera is.",
     doorsTitle: "Three ways in",

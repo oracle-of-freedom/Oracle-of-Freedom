@@ -223,7 +223,7 @@ export const pt: Copy = {
     showMore: "Ver mais",
     showLess: "Ver menos",
     elsewhere:
-      "Tens um evento noutro lugar, fora das locações acima? Contacta-nos o mais cedo possível para verificar a disponibilidade e agendar o teu evento.",
+      "Tens um evento noutro lugar? Contacta-nos o mais cedo possível para verificar a disponibilidade e agendar o teu evento.",
     manifesto:
       "Não olho de fora. Danço à beira do fogo, entro no mar contigo, sento-me no círculo. É aí que vivem os momentos verdadeiros, e é aí que está a minha câmara.",
     doorsTitle: "Três portas",
