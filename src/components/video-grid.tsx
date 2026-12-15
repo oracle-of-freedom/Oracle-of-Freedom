@@ -6,6 +6,7 @@ import { readConsent } from "@/components/cookie-banner";
 import { MobileMore } from "@/components/mobile-more";
 import type { Film, VideoItem } from "@/lib/content";
 import type { Locale } from "@/i18n/routing";
+import { filmPlayback } from "@/lib/film-playback";
 import { filmCaptionView, formatPhotoCreditLine } from "@/lib/photo-credit";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,9 @@ const chrome = {
     less: "Ver menos",
   },
 } as const;
+
+const cardClass =
+  "group relative block w-full overflow-hidden rounded-3xl text-left shadow-sm transition-shadow duration-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
 function captionOf(video: VideoItem, locale: Locale) {
   return video.label[locale]?.trim() ?? "";
@@ -96,17 +100,9 @@ export function VideoGrid({
       {films.map(({ video, poster }, index) => {
         const caption = filmCaptionView(captionOf(video, locale), video.credit, locale);
         const alt = posterAlt(video, locale);
-        const hosted = video.platform === "file";
-        const wide = video.platform === "youtube" || hosted;
-        const embedSrc = hosted
-          ? ""
-          : wide
-            ? video.youtubeId
-              ? `https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`
-              : ""
-            : video.embedUrl;
-        const canEmbed = Boolean(embedSrc);
-        const playing = canEmbed && active === video.id && (consent || opened.includes(video.id));
+        const target = filmPlayback(video);
+        const wide = video.platform === "youtube" || video.platform === "file";
+        const playing = target.kind === "embed" && active === video.id && (consent || opened.includes(video.id));
         const play = () => {
           setOpened((current) => (current.includes(video.id) ? current : [...current, video.id]));
           setActive(video.id);
@@ -118,7 +114,7 @@ export function VideoGrid({
             id={itemId(index)}
             className={cn(wide && "sm:col-span-2 xl:col-span-4", hide(index) && hiddenClass)}
           >
-            {hosted ? (
+            {target.kind === "file" ? (
               <video
                 controls
                 playsInline
@@ -129,36 +125,31 @@ export function VideoGrid({
               >
                 <source src={video.url} />
               </video>
-            ) : playing ? (
+            ) : target.kind === "embed" && playing ? (
               <iframe
                 title={alt}
-                src={embedSrc}
+                src={target.src}
                 className={cn("w-full rounded-3xl bg-night", wide ? "aspect-video" : "aspect-[9/16]")}
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
               />
-            ) : canEmbed ? (
-              <button
-                type="button"
-                aria-label={words.play}
-                className="group relative block w-full overflow-hidden rounded-3xl text-left shadow-sm transition-shadow duration-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
-                onClick={play}
-              >
+            ) : target.kind === "embed" ? (
+              <button type="button" aria-label={words.play} className={cardClass} onClick={play}>
                 <Poster poster={poster} alt="" wide={wide} />
                 <PlayMark note={consent ? undefined : wide ? words.youtube : words.instagram} />
               </button>
             ) : (
               <a
-                href={video.url}
+                href={target.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={words.play}
-                className="group relative block overflow-hidden rounded-3xl shadow-sm transition-shadow duration-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+                className={cardClass}
               >
                 <Poster poster={poster} alt="" wide={wide} />
-                <PlayMark />
+                <PlayMark note={target.instagram && !consent ? words.instagram : undefined} />
               </a>
             )}
             {caption.kind === "credit" ? (

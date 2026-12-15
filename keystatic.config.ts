@@ -155,7 +155,7 @@ export default config({
             youtubeId: fields.text({ label: "YouTube id", description: "Only for YouTube" }),
             embedUrl: fields.text({
               label: "Embed URL",
-              description: "Official iframe URL, such as an Instagram reel embed. Leave empty to link out instead.",
+              description: "Older Instagram iframe path. The site opens the post instead of embedding it.",
               validation: { isRequired: false },
             }),
             posterId: fields.text({ label: "Poster image id" }),

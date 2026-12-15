@@ -1,5 +1,5 @@
 {
-  "note": "Portfolio films shared by the Portfolio film filter and the Experiences festivals section. label is the public caption in EN, ES and PT. Leave a language empty until Agota names that film. Set embedUrl to play an official iframe after the visitor allows embeds. Instagram films without embedUrl link out. YouTube plays from youtube-nocookie.",
+  "note": "Portfolio films shared by the Portfolio film filter and the Experiences festivals section. label is the public caption in EN, ES and PT. Leave a language empty until Agota names that film. Instagram films open the post in a new tab. YouTube plays from youtube-nocookie. Uploaded films play on the page.",
   "items": [
     {
       "id": "ig-2",

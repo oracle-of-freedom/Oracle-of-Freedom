@@ -208,7 +208,7 @@ export const es: Copy = {
     seeWork: "Ver el trabajo",
   },
   cookies: {
-    text: "Este sitio guarda una preferencia de idioma y, solo si aceptas, carga vídeos de Instagram y YouTube. Sin cookies de marketing.",
+    text: "Este sitio guarda una preferencia de idioma y, solo si aceptas, carga vídeos de YouTube. Sin cookies de marketing.",
     accept: "Aceptar vídeos",
     essential: "Solo lo esencial",
     privacy: "Aviso de privacidad",
@@ -879,7 +879,7 @@ export const es: Copy = {
         title: "Cookies y vídeos",
         body: [
           "Una cookie de idioma recuerda EN, ES o PT. Es necesaria para que el sitio se quede en el idioma que elegiste.",
-          "Instagram y YouTube se cargan cuando pulsas reproducir en un vídeo. Si eliges solo lo esencial, se quedan como imagen y enlace hasta que pulsas reproducir.",
+          "YouTube se carga cuando pulsas reproducir en un vídeo de YouTube. Los de Instagram se abren en Instagram. Si eliges solo lo esencial, los de YouTube se quedan como imagen hasta que pulsas reproducir.",
           "El sitio puede usar Vercel Web Analytics, que no usa cookies de marketing.",
           "El alojamiento es Vercel. Los emails se envían a través de Resend. Se aplican sus propias condiciones.",
         ],

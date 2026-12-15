@@ -20,6 +20,14 @@ test("Instagram and Drive links resolve as link sources, not embeds", () => {
     assert.equal(proposalVideoHostNote(ig), "Plays from Instagram");
   }
 
+  const embed = resolveProposalVideo({
+    videoUrl: "https://www.instagram.com/reel/AbCdEfGhIjK/embed/",
+  });
+  assert.equal(embed?.kind, "link");
+  if (embed?.kind === "link") {
+    assert.equal(embed.href, "https://www.instagram.com/reel/AbCdEfGhIjK/");
+  }
+
   const drive = resolveProposalVideo({
     videoUrl: "https://drive.google.com/file/d/abc123/view",
   });

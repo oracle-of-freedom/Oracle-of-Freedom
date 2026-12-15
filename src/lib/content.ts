@@ -66,7 +66,7 @@ export type VideoItem = {
   platform: string;
   url: string;
   youtubeId?: string;
-  /** Official iframe URL. When set, the film plays here after embeds are allowed. */
+  /** Older Instagram iframe path. Public pages open the post URL instead. */
   embedUrl?: string;
   /** Studio-hosted film file id when platform is "file". */
   videoMediaId?: string;
