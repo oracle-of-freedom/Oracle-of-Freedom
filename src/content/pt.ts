@@ -215,7 +215,7 @@ export const pt: Copy = {
   },
   home: {
     title: "Para espíritos livres, encontros sagrados e lugares com alma.",
-    dek: "Fotografia e vídeo para espíritos livres: casais apaixonados, encontros sagrados, almas de festival e os lugares que os acolhem. Fotógrafa e cineasta viajante, agora na Costa Rica e na América Latina, disponível em todo o mundo.",
+    dek: "Fotógrafa e cineasta viajante de elopements, retiros, festivais e retratos, agora na Costa Rica e na América Latina, disponível em todo o mundo.",
     stayNear: "Reserva enquanto está perto.",
     bookDates: "Reservar estas datas",
     next: "Seguinte",

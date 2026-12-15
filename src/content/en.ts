@@ -220,7 +220,7 @@ export const en: Copy = {
   },
   home: {
     title: "For free spirits, sacred gatherings and places with soul.",
-    dek: "Photo and film for free spirits: couples in love, sacred gatherings, festival souls and the places that hold them. Travelling photographer and filmmaker, now in Costa Rica and Latin America, available worldwide.",
+    dek: "Travelling photographer and filmmaker for elopements, retreats, festivals and portraits, now in Costa Rica and Latin America, available worldwide.",
     stayNear: "Book while she is nearby.",
     bookDates: "Book these dates",
     next: "Next",
