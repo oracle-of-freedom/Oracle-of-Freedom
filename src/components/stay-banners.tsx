@@ -29,25 +29,25 @@ export async function StayBanners({
   const onPhoto = tone === "photo";
   const warm = tone === "peach";
   const bannerClass = onPhoto
-    ? "flex items-center justify-between gap-3 rounded-2xl bg-ink/35 px-3 py-2 text-sand shadow-sm backdrop-blur-md md:px-4 md:py-2.5"
+    ? "flex items-center justify-between gap-3 rounded-2xl bg-[#d6d1c9]/60 px-3 py-2 text-ink shadow-sm backdrop-blur-md md:px-4 md:py-2.5"
     : warm
       ? "flex items-center justify-between gap-3 rounded-2xl bg-terracotta/10 px-3 py-2 text-ink ring-1 ring-terracotta/30 backdrop-blur-sm md:px-4 md:py-2.5"
       : "flex items-center justify-between gap-3 rounded-2xl bg-white/55 px-3 py-2 text-ink shadow-sm backdrop-blur-sm md:px-4 md:py-2.5";
   const placeClass = onPhoto
-    ? "font-serif text-xl leading-tight text-sand md:text-2xl"
+    ? "font-serif text-xl leading-tight text-ink md:text-2xl"
     : warm
       ? "font-serif text-xl leading-tight text-terracotta md:text-2xl"
       : "font-serif text-xl leading-tight md:text-2xl";
   const whenClass = onPhoto
-    ? "mt-0.5 text-xs font-medium text-sand/85 md:text-sm"
+    ? "mt-0.5 text-xs font-medium text-ink/80 md:text-sm"
     : warm
       ? "mt-0.5 text-xs font-medium text-terracotta md:text-sm"
       : "mt-0.5 text-xs font-medium md:text-sm";
-  const detailClass = onPhoto ? "text-sm text-sand/75" : "text-sm text-ink/70";
+  const detailClass = onPhoto ? "text-sm text-ink/70" : "text-sm text-ink/70";
   const buttonClass =
     "inline-flex shrink-0 items-center rounded-full bg-terracotta px-3 py-2 text-xs font-medium text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#9a4522] hover:shadow-[0_12px_25px_-10px_rgba(140,62,30,0.7)] active:scale-95 md:px-4 md:py-2.5 md:text-sm";
   const chipClass = onPhoto
-    ? "rounded-full bg-ink/35 px-3 py-1 text-sm text-sand backdrop-blur-md"
+    ? "rounded-full bg-[#d6d1c9]/55 px-3 py-1 text-sm text-ink backdrop-blur-md"
     : warm
       ? "rounded-full bg-terracotta/10 px-3 py-1 text-sm text-terracotta ring-1 ring-terracotta/30 backdrop-blur-sm"
       : "rounded-full bg-white/45 px-3 py-1 text-sm text-ink shadow-sm backdrop-blur-sm";
