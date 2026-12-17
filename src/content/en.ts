@@ -142,6 +142,12 @@ export const en: Copy = {
         "Travelling couple and elopement photographer who returns to Portugal. Ericeira, Sintra and the Algarve, booked ahead from Latin America.",
       keywords: "elopement photographer Portugal; couple photographer Ericeira; Algarve elopement",
     },
+    costaRicaElopements: {
+      title: "Costa Rica Elopement & Micro-Wedding Photographer",
+      description:
+        "Travelling photographer and filmmaker for barefoot elopements and micro-weddings in Costa Rica: Caribbean, Uvita, Nosara, Santa Teresa and Tamarindo.",
+      keywords: "Costa Rica elopement photographer; Costa Rica micro wedding; Uvita elopement; Nosara wedding photographer; Santa Teresa elopement",
+    },
     costaRica: {
       title: "Costa Rica Photographer · Retreats, Festivals & Portraits",
       description:
@@ -486,7 +492,7 @@ export const en: Copy = {
       "Coming soon: our first full boho elopement story. Until then, these are couple and gathering photographs - not a wedding day.",
     processTitle: "How it works",
     process: [
-      { title: "Tell me your story", body: "Fill in the form: date, place (or \"no idea yet\"), how many people." },
+      { title: "Tell me your story", body: "Fill in the form: date and place (or \"no idea yet\")." },
       { title: "Let's talk", body: "A relaxed video call to feel if we're a fit." },
       { title: "Book", body: "A {deposit} deposit reserves your date. Express delivery can be added then." },
       { title: "Dream together", body: "I help with the location, timing and flow of the day, and I can recommend like-minded celebrants, florists and places." },
@@ -506,6 +512,9 @@ export const en: Copy = {
       { q: "When do we receive the photographs and the film?", a: "Photographs in {weeks}. Films follow the film timeline, {filmWeeks}. A sneak peek goes out within 48 hours. Express delivery is a percentage of the package with a minimum ({expressRush}): photographs in {expressPhoto}, film in {expressFilm}." },
     ],
     guide: { post: "boho", label: "Boho elopement in Portugal: places, seasons & real costs" },
+    relatedLinks: [
+      { href: "/costa-rica-elopements", label: "Costa Rica elopements and micro-weddings" },
+    ],
   },
   retreats: {
     eyebrow: "Retreats & gatherings",

@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/routing";
 import { applyTokens } from "@/lib/delivery";
 import { liveTokenMap } from "@/components/token-text";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
-import { inquiryServiceForJournal } from "@/lib/journal-live";
+import { contentLocales, inquiryServiceForJournal } from "@/lib/journal-live";
 import { getJournalPostBySlug, getPublishedJournalPosts } from "@/lib/journal-public";
 
 export async function generateMetadata({
@@ -28,7 +28,8 @@ export async function generateMetadata({
     title: post.title[loc],
     description: post.description[loc],
     keywords: post.keywords[loc],
-    hrefForLocale: (target) => (post.slugs[target] ? { pathname: "/journal/[slug]", params: { slug: post.slugs[target] } } : "/journal"),
+    locales: contentLocales(post),
+    hrefForLocale: (target) => ({ pathname: "/journal/[slug]", params: { slug: post.slugs[target] } }),
   });
   const image = post.coverMediaId ? absoluteUrl(`/api/media/${post.coverMediaId}`) : undefined;
   return {

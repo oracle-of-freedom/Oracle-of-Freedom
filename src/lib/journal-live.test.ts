@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  contentLocales,
   hasLocaleContent,
   hasSlugConflict,
   homepageJournalPosts,
@@ -35,9 +36,10 @@ test("draft posts are hidden from published list", () => {
 });
 
 test("missing locale title or body is hidden for that locale", () => {
-  const post: JournalPostEntry = { ...base, title: { ...base.title, es: "" } };
+  const post: JournalPostEntry = { ...base, title: { ...base.title, es: "" }, slugs: { ...base.slugs, pt: "" } };
   assert.equal(hasLocaleContent(post, "en"), true);
   assert.equal(hasLocaleContent(post, "es"), false);
+  assert.deepEqual(contentLocales(post), ["en"]);
 });
 
 test("slug uniqueness checks all locales", () => {

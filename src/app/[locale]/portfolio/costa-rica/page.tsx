@@ -113,6 +113,14 @@ export default async function CostaRicaPortfolioPage({ params }: { params: Promi
         </div>
       ) : null}
 
+      {copy.elopementsLabel ? (
+        <p className="mt-8">
+          <Link href="/costa-rica-elopements" className="text-terracotta-ink underline underline-offset-4">
+            {copy.elopementsLabel}
+          </Link>
+        </p>
+      ) : null}
+
       <div className="mt-10 flex flex-wrap gap-4">
         <Button asChild>
           <Link href="/inquire">{copy.inquireLabel}</Link>

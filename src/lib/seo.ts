@@ -21,15 +21,18 @@ export function absoluteUrl(pathname: string) {
   return `${siteUrl()}${pathname}`;
 }
 
-export function languageAlternates(hrefForLocale: (locale: Locale) => Href) {
+export function languageAlternates(
+  hrefForLocale: (locale: Locale) => Href,
+  locales: readonly Locale[] = routing.locales,
+) {
   const languages: Record<string, string> = {};
-  for (const locale of routing.locales) {
+  for (const locale of locales) {
     const href = hrefForLocale(locale);
     const path = localizedPath(locale, href);
     const key = locale === "pt" ? "pt-PT" : locale;
     languages[key] = absoluteUrl(path);
   }
-  languages["x-default"] = languages.en;
+  if (languages.en) languages["x-default"] = languages.en;
   return languages;
 }
 
@@ -39,6 +42,7 @@ export async function pageMetadata({
   description,
   keywords,
   hrefForLocale,
+  locales,
   noIndex = false,
 }: {
   locale: string;
@@ -46,6 +50,8 @@ export async function pageMetadata({
   description: string;
   keywords?: string;
   hrefForLocale: (locale: Locale) => Href;
+  /** When set, hreflang is limited to these locales. Missing translations are omitted. */
+  locales?: readonly Locale[];
   noIndex?: boolean;
 }): Promise<Metadata> {
   const loc = (locale === "es" || locale === "pt" ? locale : "en") as Locale;
@@ -54,9 +60,9 @@ export async function pageMetadata({
   title = resolve(title);
   description = resolve(description);
   keywords = keywords ? resolve(keywords) : keywords;
-  const languages = languageAlternates(hrefForLocale);
-  const canonical =
-    languages[locale === "pt" ? "pt-PT" : locale] ?? languages.en;
+  const languages = languageAlternates(hrefForLocale, locales);
+  const languageKey = loc === "pt" ? "pt-PT" : loc;
+  const canonical = languages[languageKey] ?? languages.en ?? Object.values(languages)[0];
   const image = `/api/og?title=${encodeURIComponent(title)}&locale=${locale}`;
 
   return {

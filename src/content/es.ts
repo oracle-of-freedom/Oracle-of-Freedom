@@ -142,6 +142,12 @@ export const es: Copy = {
         "Fotógrafa viajera de parejas y elopements que vuelve a Portugal. Ericeira, Sintra y el Algarve, con fechas reservadas por adelantado.",
       keywords: "fotógrafa de elopements Portugal; fotógrafa de parejas Ericeira; elopement Algarve",
     },
+    costaRicaElopements: {
+      title: "Fotógrafa de elopements y microbodas en Costa Rica",
+      description:
+        "Fotógrafa y cineasta viajera para elopements descalzos y microbodas en Costa Rica: Caribe, Uvita, Nosara, Santa Teresa y Tamarindo.",
+      keywords: "fotógrafa de elopements Costa Rica; microboda Costa Rica; elopement Uvita; fotógrafa Nosara; elopement Santa Teresa",
+    },
     costaRica: {
       title: "Fotógrafa en Costa Rica · Retiros, festivales y retratos",
       description:
@@ -458,7 +464,7 @@ export const es: Copy = {
     comingSoon: "Próximamente: nuestra primera historia completa de elopement boho. Hasta entonces, estas son fotos de pareja y de encuentros, no un día de boda.",
     processTitle: "Cómo funciona",
     process: [
-      { title: "Contadme vuestra historia", body: "Rellenad el formulario con la fecha, el lugar (o \"ni idea todavía\") y cuántas personas seréis." },
+      { title: "Contadme vuestra historia", body: "Rellenad el formulario con la fecha y el lugar (o \"ni idea todavía\")." },
       { title: "Hablemos", body: "Una videollamada relajada para sentir si encajamos." },
       { title: "Reserva", body: "Una señal del {deposit} asegura vuestra fecha. Entonces se puede añadir la entrega exprés." },
       { title: "Soñamos juntos", body: "Os ayudo con el lugar, el horario y el ritmo del día, y os recomiendo oficiantes, floristas y lugares afines." },
@@ -478,6 +484,9 @@ export const es: Copy = {
       { q: "¿Cuándo llegan las fotografías y el vídeo?", a: "Las fotografías, en {weeks}. El vídeo sigue el plazo del vídeo, {filmWeeks}. El adelanto sale en 48 horas. La entrega exprés es un porcentaje del paquete con un mínimo ({expressRush}): fotografías en {expressPhoto}, vídeo en {expressFilm}." },
     ],
     guide: { post: "boho", label: "Elopement boho en Portugal: lugares, temporadas y precios reales" },
+    relatedLinks: [
+      { href: "/costa-rica-elopements", label: "Elopements y microbodas en Costa Rica" },
+    ],
   },
   retreats: {
     eyebrow: "Retiros y encuentros",

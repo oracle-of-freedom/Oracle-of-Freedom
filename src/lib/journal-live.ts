@@ -186,6 +186,11 @@ export function hasLocaleContent(post: JournalPostEntry, locale: Locale) {
   return Boolean(post.title[locale].trim() && post.body[locale].trim() && post.slugs[locale].trim());
 }
 
+/** Locales that have a real translation, in site order. Used for hreflang. */
+export function contentLocales(post: JournalPostEntry): Locale[] {
+  return (["en", "es", "pt"] as const).filter((locale) => hasLocaleContent(post, locale));
+}
+
 export function publishedJournalPosts(all: JournalPostEntry[]) {
   return all
     .filter((post) => post.status === "published")

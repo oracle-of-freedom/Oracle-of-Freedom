@@ -54,6 +54,20 @@ export async function LocationPageView({
         ))}
       </div>
 
+      {copy.areas && copy.areasTitle ? (
+        <section className="mt-12 max-w-3xl">
+          <h2 className="font-serif text-3xl md:text-4xl">{copy.areasTitle}</h2>
+          <ul className="mt-6 space-y-5">
+            {copy.areas.map((area) => (
+              <li key={area.name}>
+                <h3 className="font-medium">{area.name}</h3>
+                <p className="mt-1 text-ink/85">{area.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {photos.length > 0 ? (
         <section className="mt-14">
           <p className="text-sm text-ink/60">{copy.photoNote}</p>
@@ -66,7 +80,7 @@ export async function LocationPageView({
                 <figure key={image.id} className="overflow-hidden rounded-3xl">
                   <Image
                     src={image.src}
-                    alt={resolvePhotoAlt(image.alt[locale], image.credit, locale)}
+                    alt={copy.photoAlts?.[image.id] || resolvePhotoAlt(image.alt[locale], image.credit, locale)}
                     width={image.width}
                     height={image.height}
                     placeholder="blur"
@@ -114,7 +128,9 @@ export async function LocationPageView({
 
       <div className="mt-12">
         <Button asChild>
-          <Link href={copy.ctaHref}>{copy.ctaLabel}</Link>
+          <Link href={copy.ctaQuery ? { pathname: "/inquire", query: copy.ctaQuery } : copy.ctaHref}>
+            {copy.ctaLabel}
+          </Link>
         </Button>
       </div>
     </article>

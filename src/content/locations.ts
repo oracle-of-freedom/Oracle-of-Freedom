@@ -5,18 +5,28 @@ export type LocationLink = {
   label: string;
 };
 
+export type LocationArea = {
+  name: string;
+  text: string;
+};
+
 export type LocationPageCopy = {
   eyebrow: string;
   title: string;
   dek: string;
   body: string[];
+  areasTitle?: string;
+  areas?: LocationArea[];
   servicesTitle: string;
   services: LocationLink[];
   journalTitle: string;
   journal: LocationLink[];
   ctaLabel: string;
   ctaHref: StaticPathname;
+  ctaQuery?: { service: string };
   photoNote: string;
+  /** Page-specific alt text, keyed by gallery image id. */
+  photoAlts?: Record<string, string>;
 };
 
 export type CostaRicaCopy = {
@@ -25,6 +35,7 @@ export type CostaRicaCopy = {
   dek: string;
   body: string[];
   inquireLabel: string;
+  elopementsLabel?: string;
   backToPortfolio: string;
 };
 
@@ -136,6 +147,7 @@ const spain: Record<Locale, LocationPageCopy> = {
       { href: "/portraits-engagement", label: "Couple and engagement sessions" },
       { href: "/torrevieja-costa-blanca", label: "Photographer returning to Torrevieja and the Costa Blanca" },
       { href: "/portugal-elopements", label: "Couples and elopements in Portugal" },
+      { href: "/costa-rica-elopements", label: "Costa Rica elopements and micro-weddings" },
     ],
     journalTitle: "From the journal",
     journal: [
@@ -162,6 +174,7 @@ const spain: Record<Locale, LocationPageCopy> = {
       { href: "/portraits-engagement", label: "Sesiones de pareja y preboda" },
       { href: "/torrevieja-costa-blanca", label: "Fotógrafa que vuelve a Torrevieja y la Costa Blanca" },
       { href: "/portugal-elopements", label: "Parejas y elopements en Portugal" },
+      { href: "/costa-rica-elopements", label: "Elopements y microbodas en Costa Rica" },
     ],
     journalTitle: "Del journal",
     journal: [
@@ -216,6 +229,7 @@ const portugal: Record<Locale, LocationPageCopy> = {
       { href: "/boho-elopements", label: "Boho elopements and small weddings" },
       { href: "/portraits-engagement", label: "Couple and engagement sessions" },
       { href: "/spain-elopements", label: "Boho elopements in Spain" },
+      { href: "/costa-rica-elopements", label: "Costa Rica elopements and micro-weddings" },
       { href: "/retreats-gatherings", label: "Retreats and gatherings" },
     ],
     journalTitle: "From the journal",
@@ -246,6 +260,7 @@ const portugal: Record<Locale, LocationPageCopy> = {
       { href: "/boho-elopements", label: "Elopements boho y bodas íntimas" },
       { href: "/portraits-engagement", label: "Sesiones de pareja y preboda" },
       { href: "/spain-elopements", label: "Elopements boho en España" },
+      { href: "/costa-rica-elopements", label: "Elopements y microbodas en Costa Rica" },
       { href: "/retreats-gatherings", label: "Retiros y encuentros" },
     ],
     journalTitle: "Del journal",
@@ -305,6 +320,7 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
       "The frames below are from work in Costa Rica. If you are planning a gathering, an elopement or a portrait while I am here, write through the inquire page.",
     ],
     inquireLabel: "Inquire about dates in Costa Rica",
+    elopementsLabel: "Costa Rica elopements and micro-weddings",
     backToPortfolio: "Back to portfolio",
   },
   es: {
@@ -316,6 +332,7 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
       "Las fotos de abajo son de trabajo en Costa Rica. Si preparas un encuentro, un elopement o un retrato mientras estoy aquí, escríbeme desde la página de contacto.",
     ],
     inquireLabel: "Consultar fechas en Costa Rica",
+    elopementsLabel: "Elopements y microbodas en Costa Rica",
     backToPortfolio: "Volver al portafolio",
   },
   pt: {
@@ -331,10 +348,136 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
   },
 };
 
+const costaRicaElopementsEn: LocationPageCopy = {
+  eyebrow: "Costa Rica elopements & micro-weddings",
+  title: "Costa Rica elopement and micro-wedding photographer",
+  dek: "Barefoot vows, a few of your favourite people, and the jungle, the sea or a river close by. Elopements and micro-weddings, in photos or film.",
+  body: [
+    "Costa Rica holds so many kinds of small day: wild Caribbean beaches, Pacific sunsets, green jungle paths and cool rivers. I photograph and film elopements and micro-weddings of up to about 30 guests, with handfastings, cacao ceremonies, flower crowns, drums and fire circles if that is your way.",
+    "I'm a travelling photographer and filmmaker, available in Costa Rica, across Latin America and worldwide. Tell me the mood you want, and I will help with the place, the light and the flow of the day.",
+  ],
+  areasTitle: "Where in Costa Rica",
+  areas: [
+    {
+      name: "Caribbean coast, Puerto Viejo and around",
+      text: "Warm, wild beaches, palms to the sand, jungle right behind. Best light at sunrise.",
+    },
+    {
+      name: "Uvita and Costa Ballena",
+      text: "Long Pacific beaches, jungle hills and ocean views at sunset.",
+    },
+    {
+      name: "Nosara",
+      text: "Laid-back beach and yoga town, soft Pacific sunsets.",
+    },
+    {
+      name: "Santa Teresa",
+      text: "Boho surf coast, big sunsets, jungle paths.",
+    },
+    {
+      name: "Tamarindo",
+      text: "Easy-going Guanacaste beach town, classic Pacific sunset.",
+    },
+  ],
+  servicesTitle: "Related services",
+  services: [
+    { href: "/boho-elopements", label: "Boho elopements and small weddings" },
+    { href: "/portraits-engagement", label: "Couple and engagement sessions" },
+    { href: "/portfolio/costa-rica", label: "Costa Rica portfolio" },
+    { href: "/spain-elopements", label: "Boho elopements in Spain" },
+    { href: "/portugal-elopements", label: "Couples and elopements in Portugal" },
+  ],
+  journalTitle: "From the journal",
+  journal: [
+    {
+      href: { pathname: "/journal/[slug]", params: { slug: "costa-rica-elopement-photographer-beach-jungle-vows" } },
+      label: "Costa Rica elopement photographer: beach and jungle vows",
+    },
+  ],
+  ctaLabel: "Tell me about your Costa Rica day",
+  ctaHref: "/inquire",
+  ctaQuery: { service: "elopement" },
+  photoNote: "Beach, jungle and golden-hour frames for a small Costa Rica day.",
+  photoAlts: {
+    "elopement-01": "Couple at golden hour on a Costa Rica beach",
+    "portrait-05": "Couple kissing in the ocean at golden hour in Costa Rica",
+    "experience-10": "Woman holding a red ginger flower beside a Costa Rica river",
+    "gathering-08": "Man standing in a Costa Rica river at golden hour",
+    "gathering-11": "Woman playing a frame drum at a Costa Rica gathering",
+  },
+};
+
+const costaRicaElopementsEs: LocationPageCopy = {
+  eyebrow: "Elopements y microbodas en Costa Rica",
+  title: "Fotógrafa de elopements y microbodas en Costa Rica",
+  dek: "Votos descalzos, unas pocas de tus personas favoritas, y la selva, el mar o un río cerca. Elopements y microbodas, en foto o en cine.",
+  body: [
+    "Costa Rica guarda muchos tipos de día pequeño: playas salvajes del Caribe, atardeceres del Pacífico, senderos verdes de selva y ríos frescos. Fotografío y filmo elopements y microbodas de hasta unas 30 personas, con handfasting, ceremonias de cacao, coronas de flores, tambores y círculos de fuego, si así lo sientes.",
+    "Soy fotógrafa y cineasta viajera, disponible en Costa Rica, por América Latina y en todo el mundo. Cuéntame el ambiente que quieres y te ayudo con el lugar, la luz y el ritmo del día.",
+  ],
+  areasTitle: "Dónde en Costa Rica",
+  areas: [
+    {
+      name: "Costa del Caribe, Puerto Viejo y alrededores",
+      text: "Playas cálidas y salvajes, palmeras hasta la arena y la selva justo detrás. La mejor luz es al amanecer.",
+    },
+    {
+      name: "Uvita y Costa Ballena",
+      text: "Playas largas del Pacífico, colinas de selva y vistas al océano al atardecer.",
+    },
+    {
+      name: "Nosara",
+      text: "Pueblo de playa y yoga, de ritmo tranquilo, con atardeceres suaves del Pacífico.",
+    },
+    {
+      name: "Santa Teresa",
+      text: "Costa boho de surf, grandes atardeceres y senderos de selva.",
+    },
+    {
+      name: "Tamarindo",
+      text: "Pueblo de playa en Guanacaste, de ritmo fácil, con el atardecer clásico del Pacífico.",
+    },
+  ],
+  servicesTitle: "Servicios relacionados",
+  services: [
+    { href: "/boho-elopements", label: "Elopements boho y bodas íntimas" },
+    { href: "/portraits-engagement", label: "Sesiones de pareja y preboda" },
+    { href: "/portfolio/costa-rica", label: "Portafolio de Costa Rica" },
+    { href: "/spain-elopements", label: "Elopements boho en España" },
+    { href: "/portugal-elopements", label: "Parejas y elopements en Portugal" },
+  ],
+  journalTitle: "Del journal",
+  journal: [
+    {
+      href: { pathname: "/journal/[slug]", params: { slug: "fotografa-elopement-costa-rica-playa-selva" } },
+      label: "Fotógrafa de elopement en Costa Rica: playa y selva",
+    },
+  ],
+  ctaLabel: "Cuéntame tu día en Costa Rica",
+  ctaHref: "/inquire",
+  ctaQuery: { service: "elopement" },
+  photoNote: "Fotos de playa, selva y hora dorada para un día pequeño en Costa Rica.",
+  photoAlts: {
+    "elopement-01": "Pareja a la hora dorada en una playa de Costa Rica",
+    "portrait-05": "Pareja besándose en el mar a la hora dorada en Costa Rica",
+    "experience-10": "Mujer con una flor de ginger roja junto a un río en Costa Rica",
+    "gathering-08": "Hombre de pie en un río de Costa Rica a la hora dorada",
+    "gathering-11": "Mujer tocando un tambor de marco en un encuentro en Costa Rica",
+  },
+};
+
+const costaRicaElopements: Record<Locale, LocationPageCopy> = {
+  en: costaRicaElopementsEn,
+  es: costaRicaElopementsEs,
+  // Portuguese stays on the route so next-intl and the sitemap keep building. Copy is English until a PT translation exists.
+  pt: { ...costaRicaElopementsEn, journal: [] },
+};
+
 export const locationPages = {
   torrevieja,
   spain,
   portugal,
+  costaRicaElopements,
 } as const;
 
 export function getLocationCopy(id: keyof typeof locationPages, locale: Locale) {
@@ -351,4 +494,5 @@ export const locationPhotoIds = {
   spain: ["elopement-01", "portrait-05", "portrait-13", "gathering-14", "portrait-01"],
   portugal: ["portrait-08", "portrait-09", "portrait-06", "elopement-01", "portrait-05"],
   costaRica: ["about-work-01"],
+  costaRicaElopements: ["elopement-01", "portrait-05", "experience-10", "gathering-08", "gathering-11"],
 } as const;
