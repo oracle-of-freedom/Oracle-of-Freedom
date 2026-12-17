@@ -492,7 +492,7 @@ export const en: Copy = {
       "Coming soon: our first full boho elopement story. Until then, these are couple and gathering photographs - not a wedding day.",
     processTitle: "How it works",
     process: [
-      { title: "Tell me your story", body: "Fill in the form: date and place (or \"no idea yet\")." },
+      { title: "Tell me your story", body: "Fill in the form: date, place (or \"no idea yet\"), how many people." },
       { title: "Let's talk", body: "A relaxed video call to feel if we're a fit." },
       { title: "Book", body: "A {deposit} deposit reserves your date. Express delivery can be added then." },
       { title: "Dream together", body: "I help with the location, timing and flow of the day, and I can recommend like-minded celebrants, florists and places." },

@@ -459,7 +459,7 @@ export const pt: Copy = {
     comingSoon: "Em breve: a nossa primeira história completa de elopement boho. Até lá, estas são fotografias de casal e de encontros, não um dia de casamento.",
     processTitle: "Como funciona",
     process: [
-      { title: "Contem-me a vossa história", body: "Preencham o formulário com a data e o local (ou \"ainda não sabemos\")." },
+      { title: "Contem-me a vossa história", body: "Preencham o formulário com a data, o local (ou \"ainda não sabemos\") e quantas pessoas vão ser." },
       { title: "Vamos conversar", body: "Uma videochamada descontraída para sentirmos se há sintonia." },
       { title: "Reserva", body: "Um sinal de {deposit} garante a vossa data. A entrega expressa pode acrescentar-se nessa altura." },
       { title: "Sonhamos juntos", body: "Ajudo com o local, o horário e o ritmo do dia, e recomendo celebrantes, floristas e espaços afins." },
