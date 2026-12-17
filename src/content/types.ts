@@ -1,3 +1,5 @@
+import type { StaticPathname } from "@/i18n/routing";
+
 export type Step = { title: string; body: string };
 export type FaqItem = { q: string; a: string };
 export type PackageCopy = { name: string; items: string[]; badge?: string };
@@ -43,6 +45,7 @@ export type ServiceCopy = {
   faqTitle: string;
   faq: FaqItem[];
   guide?: { post: "boho" | "retreat" | "ericeira"; label: string };
+  relatedLinks?: { href: StaticPathname; label: string }[];
   comingSoon?: string;
   videosTitle?: string;
   videosNote?: string;

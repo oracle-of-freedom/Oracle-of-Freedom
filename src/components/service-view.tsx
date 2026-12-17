@@ -388,6 +388,17 @@ export async function ServiceView({
           </div>
         </section>
 
+        {copy.relatedLinks?.length ? (
+          <ul className="mx-auto max-w-3xl space-y-3 px-4 pb-8 md:px-6">
+            {copy.relatedLinks.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="text-terracotta-ink underline underline-offset-4">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {copy.guide ? (
           <p className="mx-auto max-w-3xl px-4 pb-8 md:px-6">
             <Link

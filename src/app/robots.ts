@@ -17,7 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         "/es/perfil",
         "/pt/perfil",
         "/book",
-        "/p",
+        "/p$",
         "/p/",
       ],
     },

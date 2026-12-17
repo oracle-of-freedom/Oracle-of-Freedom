@@ -142,6 +142,12 @@ export const es: Copy = {
         "Fotógrafa viajera de parejas y elopements que vuelve a Portugal. Ericeira, Sintra y el Algarve, con fechas reservadas por adelantado.",
       keywords: "fotógrafa de elopements Portugal; fotógrafa de parejas Ericeira; elopement Algarve",
     },
+    costaRicaElopements: {
+      title: "Fotógrafa de Bodas Íntimas & Bodas Privadas en Costa Rica",
+      description:
+        "Fotógrafa y cineasta viajera para bodas íntimas y bodas privadas en Costa Rica: Caribe, Uvita, Nosara, Santa Teresa y Tamarindo.",
+      keywords: "fotógrafa de bodas íntimas Costa Rica; bodas privadas Costa Rica; boda íntima Uvita; boda privada Nosara; boda íntima Santa Teresa",
+    },
     costaRica: {
       title: "Fotógrafa en Costa Rica · Retiros, festivales y retratos",
       description:
@@ -478,6 +484,9 @@ export const es: Copy = {
       { q: "¿Cuándo llegan las fotografías y el vídeo?", a: "Las fotografías, en {weeks}. El vídeo sigue el plazo del vídeo, {filmWeeks}. El adelanto sale en 48 horas. La entrega exprés es un porcentaje del paquete con un mínimo ({expressRush}): fotografías en {expressPhoto}, vídeo en {expressFilm}." },
     ],
     guide: { post: "boho", label: "Elopement boho en Portugal: lugares, temporadas y precios reales" },
+    relatedLinks: [
+      { href: "/costa-rica-elopements", label: "Bodas Íntimas & Bodas Privadas en Costa Rica" },
+    ],
   },
   retreats: {
     eyebrow: "Retiros y encuentros",
