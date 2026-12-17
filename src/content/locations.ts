@@ -174,7 +174,7 @@ const spain: Record<Locale, LocationPageCopy> = {
       { href: "/portraits-engagement", label: "Sesiones de pareja y preboda" },
       { href: "/torrevieja-costa-blanca", label: "Fotógrafa que vuelve a Torrevieja y la Costa Blanca" },
       { href: "/portugal-elopements", label: "Parejas y elopements en Portugal" },
-      { href: "/costa-rica-elopements", label: "Elopement y microbodas en Costa Rica" },
+      { href: "/costa-rica-elopements", label: "Bodas Íntimas & Bodas Privadas en Costa Rica" },
     ],
     journalTitle: "Del journal",
     journal: [
@@ -260,7 +260,7 @@ const portugal: Record<Locale, LocationPageCopy> = {
       { href: "/boho-elopements", label: "Elopements boho y bodas íntimas" },
       { href: "/portraits-engagement", label: "Sesiones de pareja y preboda" },
       { href: "/spain-elopements", label: "Elopements boho en España" },
-      { href: "/costa-rica-elopements", label: "Elopement y microbodas en Costa Rica" },
+      { href: "/costa-rica-elopements", label: "Bodas Íntimas & Bodas Privadas en Costa Rica" },
       { href: "/retreats-gatherings", label: "Retiros y encuentros" },
     ],
     journalTitle: "Del journal",
@@ -332,7 +332,7 @@ const costaRica: Record<Locale, CostaRicaCopy> = {
       "Las fotos de abajo son de trabajo en Costa Rica. Si preparas un encuentro, un elopement o un retrato mientras estoy aquí, escríbeme desde la página de contacto.",
     ],
     inquireLabel: "Consultar fechas en Costa Rica",
-    elopementsLabel: "Elopement y microbodas en Costa Rica",
+    elopementsLabel: "Bodas Íntimas & Bodas Privadas en Costa Rica",
     backToPortfolio: "Volver al portafolio",
   },
   pt: {
@@ -408,11 +408,11 @@ const costaRicaElopementsEn: LocationPageCopy = {
 };
 
 const costaRicaElopementsEs: LocationPageCopy = {
-  eyebrow: "Elopement y microbodas en Costa Rica",
-  title: "Fotógrafa de elopement y microbodas en Costa Rica",
-  dek: "Votos descalzos, unas pocas de tus personas favoritas, y la selva, el mar o un río cerca. Un elopement o una microboda, en foto o en cine.",
+  eyebrow: "Bodas Íntimas & Bodas Privadas",
+  title: "Fotógrafa de Bodas Íntimas & Bodas Privadas en Costa Rica",
+  dek: "Votos descalzos, unas pocas de tus personas favoritas, y la selva, el mar o un río cerca. Bodas íntimas y bodas privadas, en foto o en cine.",
   body: [
-    "Costa Rica guarda muchos tipos de día pequeño: playas salvajes del Caribe, atardeceres del Pacífico, senderos verdes de selva y ríos frescos. Fotografío y filmo elopement y microbodas de hasta unas 30 personas, con ceremonias de unir las manos, cacao, coronas de flores, tambores y círculos de fuego, si así lo sientes.",
+    "Costa Rica guarda muchos tipos de día pequeño: playas salvajes del Caribe, atardeceres del Pacífico, senderos verdes de selva y ríos frescos. Fotografío y filmo bodas íntimas y bodas privadas de hasta unas 30 personas, con ceremonias de unir las manos, cacao, coronas de flores, tambores y círculos de fuego, si así lo sientes.",
     "Soy fotógrafa y cineasta viajera, disponible en Costa Rica, por América Latina y en todo el mundo. Cuéntame el ambiente que quieres y te ayudo con el lugar, la luz y el ritmo del día.",
   ],
   areasTitle: "Dónde en Costa Rica",

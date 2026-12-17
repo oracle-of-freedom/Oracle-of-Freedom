@@ -143,10 +143,10 @@ export const es: Copy = {
       keywords: "fotógrafa de elopements Portugal; fotógrafa de parejas Ericeira; elopement Algarve",
     },
     costaRicaElopements: {
-      title: "Fotógrafa de elopement y microbodas en Costa Rica",
+      title: "Fotógrafa de Bodas Íntimas & Bodas Privadas en Costa Rica",
       description:
-        "Fotógrafa y cineasta viajera para elopement descalzo y microbodas en Costa Rica: Caribe, Uvita, Nosara, Santa Teresa y Tamarindo.",
-      keywords: "fotógrafa de elopements Costa Rica; microboda Costa Rica; elopement Uvita; fotógrafa Nosara; elopement Santa Teresa",
+        "Fotógrafa y cineasta viajera para bodas íntimas y bodas privadas en Costa Rica: Caribe, Uvita, Nosara, Santa Teresa y Tamarindo.",
+      keywords: "fotógrafa de bodas íntimas Costa Rica; bodas privadas Costa Rica; boda íntima Uvita; boda privada Nosara; boda íntima Santa Teresa",
     },
     costaRica: {
       title: "Fotógrafa en Costa Rica · Retiros, festivales y retratos",
@@ -485,7 +485,7 @@ export const es: Copy = {
     ],
     guide: { post: "boho", label: "Elopement boho en Portugal: lugares, temporadas y precios reales" },
     relatedLinks: [
-      { href: "/costa-rica-elopements", label: "Elopement y microbodas en Costa Rica" },
+      { href: "/costa-rica-elopements", label: "Bodas Íntimas & Bodas Privadas en Costa Rica" },
     ],
   },
   retreats: {
