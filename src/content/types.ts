@@ -188,6 +188,10 @@ export type Copy = {
     read: string;
     related: string;
     cta: string;
+    retreatInquiry: {
+      body: string;
+      button: string;
+    };
   };
   inquire: {
     title: string;

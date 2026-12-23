@@ -32,6 +32,25 @@ export function inquiryServiceForJournal(service: JournalServiceId | "" | undefi
   return JOURNAL_INQUIRY_SERVICE[service];
 }
 
+const RETREAT_JOURNAL_SLUGS = new Set(["photograph-your-retreat", "fotografiar-tu-retiro", "fotografar-o-teu-retiro"]);
+
+/** Built-in retreat guide, including its Spanish and Portuguese slugs. */
+export function isRetreatJournalPost(post: { id: string; slugs: JournalText }) {
+  if (post.id === "retreat") return true;
+  return (["en", "es", "pt"] as const).some((locale) => RETREAT_JOURNAL_SLUGS.has(post.slugs[locale]));
+}
+
+/** First paragraph, then the rest of the journal body. */
+export function splitJournalIntro(body: string) {
+  const source = body.trim();
+  const match = /\n\n+/.exec(source);
+  if (!match || match.index === undefined) return { intro: source, rest: "" };
+  return {
+    intro: source.slice(0, match.index).trim(),
+    rest: source.slice(match.index).trim(),
+  };
+}
+
 export type JournalStatus = "draft" | "published";
 export type JournalText = Record<Locale, string>;
 
