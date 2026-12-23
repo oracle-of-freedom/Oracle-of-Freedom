@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/json-ld";
+import { JournalRetreatInquiry } from "@/components/journal-retreat-inquiry";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { getCopy } from "@/content";
@@ -11,7 +12,7 @@ import type { Locale } from "@/i18n/routing";
 import { applyTokens } from "@/lib/delivery";
 import { liveTokenMap } from "@/components/token-text";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
-import { contentLocales, inquiryServiceForJournal } from "@/lib/journal-live";
+import { contentLocales, inquiryServiceForJournal, isRetreatJournalPost, splitJournalIntro } from "@/lib/journal-live";
 import { getJournalPostBySlug, getPublishedJournalPosts } from "@/lib/journal-public";
 
 export async function generateMetadata({
@@ -55,6 +56,8 @@ export default async function JournalPostPage({
   const copy = getCopy(locale);
   const inquiryService = inquiryServiceForJournal(post.service);
   const body = applyTokens(post.body[loc], await liveTokenMap(loc));
+  const showRetreatInquiry = isRetreatJournalPost(post);
+  const { intro, rest } = showRetreatInquiry ? splitJournalIntro(body) : { intro: body, rest: "" };
   const related = (await getPublishedJournalPosts(loc)).filter((item) => item.id !== post.id).slice(0, 3);
   const postUrl = absoluteUrl(`/${loc}/journal/${post.slugs[loc]}`);
   const image = post.coverMediaId ? absoluteUrl(`/api/media/${post.coverMediaId}`) : undefined;
@@ -88,7 +91,23 @@ export default async function JournalPostPage({
         </div>
       ) : null}
       <div className="mt-10">
-        <Markdown text={body} />
+        {showRetreatInquiry ? (
+          <>
+            <Markdown text={intro} />
+            <JournalRetreatInquiry
+              body={copy.journal.retreatInquiry.body}
+              button={copy.journal.retreatInquiry.button}
+              inquiryService={inquiryService}
+            />
+            {rest ? (
+              <div className="mt-8">
+                <Markdown text={rest} />
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <Markdown text={body} />
+        )}
       </div>
       <div className="mt-12 flex flex-wrap items-center gap-4">
         <Button asChild>

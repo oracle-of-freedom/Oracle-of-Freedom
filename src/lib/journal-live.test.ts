@@ -6,7 +6,9 @@ import {
   hasSlugConflict,
   homepageJournalPosts,
   inquiryServiceForJournal,
+  isRetreatJournalPost,
   publishedJournalPosts,
+  splitJournalIntro,
   stripDashPunctuation,
   type JournalPostEntry,
 } from "@/lib/journal-live";
@@ -72,6 +74,24 @@ test("inquiry preselect follows the related service in every locale", () => {
   assert.equal(inquiryServiceForJournal("experiences"), undefined);
   assert.equal(inquiryServiceForJournal(undefined), undefined);
   assert.equal(inquiryServiceForJournal(""), undefined);
+});
+
+test("retreat journal post is recognised by id or slug", () => {
+  assert.equal(isRetreatJournalPost({ id: "retreat", slugs: { en: "other", es: "", pt: "" } }), true);
+  assert.equal(
+    isRetreatJournalPost({
+      id: "cms-copy",
+      slugs: { en: "photograph-your-retreat", es: "fotografiar-tu-retiro", pt: "fotografar-o-teu-retiro" },
+    }),
+    true,
+  );
+  assert.equal(isRetreatJournalPost(base), false);
+});
+
+test("journal intro splits after the first paragraph", () => {
+  const split = splitJournalIntro("People book a retreat on a feeling.\n\n## A shot list\n\nThe space.");
+  assert.equal(split.intro, "People book a retreat on a feeling.");
+  assert.equal(split.rest, "## A shot list\n\nThe space.");
 });
 
 test("homepage shows at most three newest posts", () => {

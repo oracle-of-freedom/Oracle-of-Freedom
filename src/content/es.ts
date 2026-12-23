@@ -836,6 +836,10 @@ export const es: Copy = {
     read: "Leer la guía",
     related: "Una guía que puede ayudar",
     cta: "Cuéntame vuestros planes",
+    retreatInquiry: {
+      body: "Si estás preparando un retiro y quieres fotografías que transmitan lo que se vive allí, envía una consulta. Leo cada mensaje y respondo en 48 horas.",
+      button: "Enviar una consulta",
+    },
   },
   inquire: {
     title: "Creemos algo real.",

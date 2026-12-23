@@ -828,6 +828,10 @@ export const pt: Copy = {
     read: "Ler o guia",
     related: "Um guia que pode ajudar",
     cta: "Conta-me os vossos planos",
+    retreatInquiry: {
+      body: "Se estás a preparar um retiro e queres fotografias que transmitam o que se vive ali, envia um pedido. Leio cada mensagem e respondo em 48 horas.",
+      button: "Enviar um pedido",
+    },
   },
   inquire: {
     title: "Vamos criar algo verdadeiro.",

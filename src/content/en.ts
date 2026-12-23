@@ -874,6 +874,10 @@ export const en: Copy = {
     read: "Read the guide",
     related: "A guide that might help",
     cta: "Tell me about your plans",
+    retreatInquiry: {
+      body: "If you are planning a retreat and want photographs that carry the feeling of it, send an inquiry. I read every message and reply within 48 hours.",
+      button: "Send an inquiry",
+    },
   },
   inquire: {
     title: "Let's create something real.",
